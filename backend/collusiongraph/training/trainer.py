@@ -24,6 +24,7 @@ from sklearn.metrics import average_precision_score
 from collusiongraph.eval import load_config, run_eval
 from collusiongraph.features import (
     apply_zscore,
+    award_screens,
     financial_features,
     fit_zscore,
     line_graph_features,
@@ -73,7 +74,11 @@ def _one_family(
         return financial_features(nodes, edges, as_of=as_of)
     if kind == "line":  # §7 step 26a — line-graph flow channel (arm B-LG)
         return line_graph_features(nodes, edges, as_of=as_of)
-    raise ValueError(f"unknown feature kind {kind!r} (expected raw/structural/financial/line)")
+    if kind == "screens":  # procurement: the award screens that B2 to B4 read
+        return award_screens(nodes, edges, as_of=as_of)
+    raise ValueError(
+        f"unknown feature kind {kind!r} (expected raw/structural/financial/line/screens)"
+    )
 
 
 def _feature_frame(

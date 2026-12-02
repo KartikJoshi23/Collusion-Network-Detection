@@ -5,7 +5,8 @@
 # seeded B3 of baselines_elliptic_pp_multiseed.yaml. Item D24 adds the same
 # windows for the per-graph pass of normalisation_rescore_elliptic_pp.yaml.
 # Item B7 adds them for each noise rate of label_noise_elliptic_pp_5seed.yaml
-# and for each regulariser arm, to show where each effect falls.
+# and for each regulariser arm, to show where each effect falls. The OJ-CS
+# version adds the effect of index-broken ties on the procurement queue.
 derived_numbers: true
 output_dir: eval_outputs/derived
 items:
@@ -13,6 +14,11 @@ items:
     op: wilson
     rate: {file: eval_outputs/copilot_goldens.json, key: grounded_rate}
     n: {file: eval_outputs/copilot_goldens.json, key: n_goldens}
+  mendeley_queue_ties:
+    op: queue_tie_effect
+    alerts: eval_outputs/mendeley_eu/alert_queue/alerts.parquet
+    labels: eval_outputs/mendeley_eu/alert_queue/labels_test_window.parquet
+    budgets: [4, 18]
   proc2fin_probe_lift:
     op: ratio
     a: {file: eval_outputs/cross_domain/proc2fin/run.json, key: node_level.auc_pr}

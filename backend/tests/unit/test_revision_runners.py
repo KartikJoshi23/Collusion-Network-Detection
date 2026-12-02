@@ -427,6 +427,37 @@ class TestDerivedNumbers:
         with pytest.raises(ValueError):
             compute_item({"op": "median"})
 
+    def test_queue_tie_effect_separates_rank_order_from_expectation(self, tmp_path) -> None:
+        # four alerts tie at the top; the stored rank lists both hits first
+        alerts = pl.DataFrame(
+            {
+                "alert_id": ["a", "b", "c", "d", "e"],
+                "rank": [1, 2, 3, 4, 5],
+                "risk_score": [0.9, 0.9, 0.9, 0.9, 0.1],
+                "member_node_ids": [["n1"], ["n2"], ["n3"], ["n4"], ["n5"]],
+            }
+        )
+        labels = pl.DataFrame(
+            {
+                "node_id": ["n1", "n2", "n3", "n4", "n5"],
+                "label": ["illicit", "illicit", "licit", "licit", "licit"],
+            }
+        )
+        alerts.write_parquet(tmp_path / "alerts.parquet")
+        labels.write_parquet(tmp_path / "labels.parquet")
+        out = compute_item(
+            {
+                "op": "queue_tie_effect",
+                "alerts": str(tmp_path / "alerts.parquet"),
+                "labels": str(tmp_path / "labels.parquet"),
+                "budgets": [2, 4],
+            }
+        )
+        assert out["n_alerts"] == 5 and out["n_tied_at_top"] == 4
+        assert out["budgets"]["@2"]["by_rank"] == 1.0
+        assert out["budgets"]["@2"]["tie_aware"] == pytest.approx(0.5)
+        assert out["budgets"]["@4"]["by_rank"] == out["budgets"]["@4"]["tie_aware"] == 0.5
+
     def test_window_auc_pr_pools_only_the_window(self, tmp_path) -> None:
         store = toy_financial_store(tmp_path)
         nodes = store.read("toyfin", "nodes")
@@ -530,6 +561,49 @@ class TestLabelAssociation:
             self._assoc(store, {"w": {"side": "both"}})
         with pytest.raises(ValueError, match="train_end"):
             self._assoc(store, {"w": {"side": "train", "until": 6}})
+
+
+class TestScreensFamily:
+    """OJ-CS version: the procurement GNN can read the trees' award screens."""
+
+    def test_family_is_the_as_of_award_screens(self, tmp_path) -> None:
+        from collusiongraph.features import award_screens
+        from collusiongraph.training.trainer import _feature_frame, _one_family
+
+        from .test_transfer import procurement_store
+
+        store = procurement_store(tmp_path)
+        nodes, edges = store.read("toyproc", "nodes"), store.read("toyproc", "edges")
+        expected = award_screens(nodes, edges, as_of=2011)
+        assert _one_family("screens", nodes, edges, 2011, 0).equals(expected)
+        frame, spans = _feature_frame(["structural", "screens"], nodes, edges, None, 0)
+        assert {"degree_out", "n_awards", "market_share", "buyer_hhi"} <= set(frame.columns)
+        assert len(spans) == 2 and sum(spans) == len(frame.columns) - 1
+
+    def test_training_records_both_families(self, tmp_path) -> None:
+        from collusiongraph.training.trainer import train_gnn
+
+        from .test_transfer import procurement_store
+
+        store = procurement_store(tmp_path)
+        record = train_gnn(
+            {
+                "dataset": "toyproc",
+                "store_root": str(store.root),
+                "output_dir": str(tmp_path / "run"),
+                "seed": 0,
+                "features": ["structural", "screens"],
+                "node_type": "firm",
+                "split": {"loss_end": 2010, "train_end": 2011, "test_start": 2011},
+                "model": {"name": "rgcn", "hidden_dim": 8, "dropout": 0.0},
+                "epochs": 3,
+                "patience": 3,
+                "budgets": [2],
+            }
+        )
+        assert record["features"] == ["structural", "screens"]
+        stats = json.loads((tmp_path / "run" / "feature_stats.json").read_text("utf-8"))
+        assert "market_share" in stats["stats"]
 
 
 class TestExcludeFeatures:

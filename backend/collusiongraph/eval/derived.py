@@ -4,8 +4,10 @@ Revision rule: every number in the paper comes from a committed config, and
 nothing is computed by hand. This module covers the few derived quantities:
 a Wilson score interval for a proportion (the copilot's grounding rate),
 differences and ratios of stored values (for example, a difference of
-multi-seed means or a lift over prevalence), and AUC-PR over a window of time
-steps pooled from stored score files (the pre/post-step-43 table, item B1).
+multi-seed means or a lift over prevalence), AUC-PR over a window of time
+steps pooled from stored score files (the pre/post-step-43 table, item B1),
+and the effect of breaking risk-score ties by stored rank on a queue's
+precision (the protocol table of the OJ-CS version).
 
 An input is either a literal number or a reference ``{file, key}``. ``key``
 is a dotted path into the JSON file; integer segments index lists.
@@ -24,7 +26,8 @@ import polars as pl
 
 from collusiongraph.schema import GraphStore
 
-from .metrics import auc_pr, confirmed_node_vectors
+from .alert_unit import apply_hit_rule
+from .metrics import alert_queue_metrics, auc_pr, confirmed_node_vectors
 from .report import load_config
 
 
@@ -59,6 +62,28 @@ def window_auc_pr(spec: dict[str, Any]) -> dict[str, Any]:
         "auc_pr_std": float(np.std(values, ddof=1)) if len(values) > 1 else 0.0,
         "prevalence": prevalence,
         "n_confirmed": n_confirmed,
+    }
+
+
+def queue_tie_effect(spec: dict[str, Any]) -> dict[str, Any]:
+    """Precision at each budget of one stored queue, with tied risk scores
+    broken by the stored rank (which falls back to the community id) and with
+    the tie-aware expectation that the paper reports."""
+    alerts = pl.read_parquet(spec["alerts"])
+    labels = pl.read_parquet(spec["labels"])
+    labeled = apply_hit_rule(alerts, labels).sort("rank")
+    budgets = {}
+    for k in [int(b) for b in spec["budgets"]]:
+        budgets[f"@{k}"] = {
+            "by_rank": float(labeled.head(k)["is_hit"].cast(pl.Float64).mean()),
+            "tie_aware": alert_queue_metrics(labeled, [k])[f"@{k}"]["precision"],
+        }
+    top = labeled["risk_score"].max()
+    return {
+        "op": "queue_tie_effect",
+        "n_alerts": labeled.height,
+        "n_tied_at_top": labeled.filter(pl.col("risk_score") == top).height,
+        "budgets": budgets,
     }
 
 
@@ -101,7 +126,11 @@ def compute_item(spec: dict[str, Any]) -> dict[str, Any]:
         return {"op": op, "a": a, "b": b, "value": value}
     if op == "window_auc_pr":
         return window_auc_pr(spec)
-    raise ValueError(f"unknown op {op!r} (expected wilson, difference, ratio or window_auc_pr)")
+    if op == "queue_tie_effect":
+        return queue_tie_effect(spec)
+    raise ValueError(
+        f"unknown op {op!r} (expected wilson, difference, ratio, window_auc_pr or queue_tie_effect)"
+    )
 
 
 def run_derived_numbers(config: dict[str, Any] | str | Path) -> dict[str, Any]:
