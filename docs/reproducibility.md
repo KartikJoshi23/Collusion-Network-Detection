@@ -148,14 +148,16 @@ Added for the version for the IEEE Open Journal of the Computer Society
 | `transfer_loco_matrix_mendeley_b3.yaml` / `transfer_lomo_matrix_garcia_b3.yaml` | the same folds with B3's full inputs: pooled lift 0.93 ± 0.01 and 1.06 ± 0.02 |
 | `transfer_pooled_lift_trees.yaml` | pooled, size-weighted and per-fold lift with intervals for the four tree matrices, computed as in `transfer_pooled_lift.yaml` |
 | `gnn_search_mendeley.yaml` | random search over 24 configurations of the R-GCN: every test AUC-PR lies between 0.269 and 0.322, below the base rate of 0.358; validation picks the configuration that ranks 22nd of 24 on test (0.2939 ± 0.0320 over seeds 0–4), and the rank correlation of validation and test is 0.19 (p = 0.37) |
-| `gnn_search_elliptic_pp.yaml` | random search over 12 configurations each of GATv2 and GraphSAGE: run started on 2 December 2026; its values are added here when it is complete |
+| `gnn_search_elliptic_pp.yaml` | random search over 12 configurations each of GATv2 and GraphSAGE: test AUC-PR 0.248 to 0.589, median 0.431; validation's first choice ranks 18th of 24 on test, and the rank correlation of validation and test is 0.14 (p = 0.50); the selected configurations reach 0.5372 ± 0.0348 (GATv2) and 0.4227 ± 0.0365 (GraphSAGE) over seeds 0–4; 5.4 hours on a laptop |
+| `significance_elliptic_pp_search.yaml` | the paired bootstrap of `significance_elliptic_pp_multiseed.yaml` for both selected configurations against B3: on seed-averaged scores −0.264 [−0.287, −0.242] (GATv2) and −0.375 [−0.400, −0.349] (GraphSAGE), p ≤ 0.001 on every seed |
 | `derived_classification.yaml` | ROC-AUC, precision, recall and F1 at a threshold of 0.5 for the main models over the five stored seeds; on Mendeley the R-GCN has the highest F1 (0.527) although its ROC-AUC is 0.363 |
-| `compute_cost_elliptic_pp.yaml` | parameters, training time and scoring time of the detectors on one laptop processor |
+| `compute_cost_elliptic_pp.yaml` | parameters, training time and scoring time of the detectors on one laptop processor: B2 17 s and B3 26 s for the whole run, the headline GATv2 16.6 min for one training run; run it on an idle machine, because the times depend on the load |
 
 `derived_numbers.yaml` also gained the item `mendeley_queue_ties`: the precision of the
 procurement queue when ties are broken by the stored order (0.50 at 4, 0.33 at 18) against
-the tie-aware value (0.40 at both). The item `bootstrap_holm` corrects the twelve p values of
-`significance_elliptic_pp_multiseed.yaml` (largest adjusted p value 0.012).
+the tie-aware value (0.40 at both). The item `bootstrap_holm` corrects the 24 p values of
+`significance_elliptic_pp_multiseed.yaml` and `significance_elliptic_pp_search.yaml` (largest
+adjusted p value 0.024).
 
 ## 4. Seeds & determinism (measured, not assumed)
 

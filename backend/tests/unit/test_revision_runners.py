@@ -246,6 +246,13 @@ class TestSignificanceRunner:
         )
         assert "delta" in entry["seed_averaged"]
 
+        files = [str(tmp_path / f"a_{s}.parquet") for s in range(3)]
+        cfg["comparisons"]["x"]["scores_a"] = files
+        assert run_significance(cfg)["comparisons"]["x"] == entry
+        cfg["comparisons"]["x"]["scores_a"] = files[:2]
+        with pytest.raises(ValueError, match="2 score files for 3 seeds"):
+            run_significance(cfg)
+
 
 class TestSupervisedFusion:
     def test_fusion_on_a_shared_test_pool(self, tmp_path) -> None:

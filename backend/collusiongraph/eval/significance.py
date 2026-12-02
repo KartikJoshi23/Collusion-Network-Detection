@@ -159,15 +159,25 @@ def _seed_averaged_scores(paths: list[Path]) -> pl.DataFrame:
     return merged.select("node_id", pl.mean_horizontal(cols).alias("score"))
 
 
+def _seed_paths(spec: Any, seeds: list[int]) -> list[Path]:
+    """One score file per seed: a template with ``{seed}``, or a list in the order of the seeds."""
+    if isinstance(spec, list):
+        if len(spec) != len(seeds):
+            raise ValueError(f"{len(spec)} score files for {len(seeds)} seeds")
+        return [Path(str(p)) for p in spec]
+    return [Path(str(spec).format(seed=s)) for s in seeds]
+
+
 def run_significance(config: dict[str, Any] | str | Path) -> dict[str, Any]:
     """Config-driven paired bootstrap (revision brief item B2; Table III).
 
     ``comparisons`` maps a name to ``{label_a, label_b, scores_a, scores_b}``.
     Without ``seeds`` each comparison is one ``compare_score_files`` call, and
     the output keeps the published ``significance.json`` schema. With
-    ``seeds``, the score paths are templates containing ``{seed}``. Every
-    seed pair is then bootstrapped, the range of deltas is reported, and
-    ``seed_averaged: true`` adds one comparison on per-node mean scores.
+    ``seeds``, the score paths are templates containing ``{seed}`` or lists
+    with one file per seed. Every seed pair is then bootstrapped, the range
+    of deltas is reported, and ``seed_averaged: true`` adds one comparison
+    on per-node mean scores.
     Every comparison uses the same bootstrap ``seed`` for comparability.
     """
     cfg = load_config(config)
@@ -190,8 +200,8 @@ def run_significance(config: dict[str, Any] | str | Path) -> dict[str, Any]:
             results[name] = {**labels, **res}
             continue
         seed_list = [int(s) for s in seeds]
-        paths_a = [Path(str(spec["scores_a"]).format(seed=s)) for s in seed_list]
-        paths_b = [Path(str(spec["scores_b"]).format(seed=s)) for s in seed_list]
+        paths_a = _seed_paths(spec["scores_a"], seed_list)
+        paths_b = _seed_paths(spec["scores_b"], seed_list)
         per_seed: list[dict[str, Any]] = [
             {"seed": s, **compare_score_files(store_root, dataset, a, b, n_boot, alpha, boot_seed)}
             for s, a, b in zip(seed_list, paths_a, paths_b, strict=True)

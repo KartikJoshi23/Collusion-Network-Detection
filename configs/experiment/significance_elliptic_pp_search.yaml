@@ -1,0 +1,35 @@
+# OJ-CS version: the paired bootstrap of significance_elliptic_pp_multiseed.yaml for the two
+# tuned networks. Each side is the configuration that validation data select in
+# gnn_search_elliptic_pp.yaml. Its files are listed one by one, because seed 0 is the trial
+# itself. Seed s is paired with the seeded B3 of baselines_elliptic_pp_multiseed.yaml.
+significance: true
+dataset: elliptic_pp
+store_root: data/interim
+output_dir: eval_outputs/elliptic_pp/significance
+output_file: significance_search.json
+n_boot: 2000
+alpha: 0.05
+seed: 0
+seeds: [0, 1, 2, 3, 4]
+seed_averaged: true
+comparisons:
+  gatv2_search_vs_xgb_graph:
+    label_a: GATv2 (random search)
+    label_b: B3 XGB-graph (seeded)
+    scores_a:
+      - eval_outputs/elliptic_pp/gnn_search/gatv2/trial_10/scores_test.parquet
+      - eval_outputs/elliptic_pp/gnn_search/gatv2/selected/trial_10_seed_1/scores_test.parquet
+      - eval_outputs/elliptic_pp/gnn_search/gatv2/selected/trial_10_seed_2/scores_test.parquet
+      - eval_outputs/elliptic_pp/gnn_search/gatv2/selected/trial_10_seed_3/scores_test.parquet
+      - eval_outputs/elliptic_pp/gnn_search/gatv2/selected/trial_10_seed_4/scores_test.parquet
+    scores_b: eval_outputs/elliptic_pp/baselines_multiseed/seed_{seed}/scores/b3_xgb_graph.parquet
+  graphsage_search_vs_xgb_graph:
+    label_a: GraphSAGE (random search)
+    label_b: B3 XGB-graph (seeded)
+    scores_a:
+      - eval_outputs/elliptic_pp/gnn_search/graphsage/trial_10/scores_test.parquet
+      - eval_outputs/elliptic_pp/gnn_search/graphsage/selected/trial_10_seed_1/scores_test.parquet
+      - eval_outputs/elliptic_pp/gnn_search/graphsage/selected/trial_10_seed_2/scores_test.parquet
+      - eval_outputs/elliptic_pp/gnn_search/graphsage/selected/trial_10_seed_3/scores_test.parquet
+      - eval_outputs/elliptic_pp/gnn_search/graphsage/selected/trial_10_seed_4/scores_test.parquet
+    scores_b: eval_outputs/elliptic_pp/baselines_multiseed/seed_{seed}/scores/b3_xgb_graph.parquet

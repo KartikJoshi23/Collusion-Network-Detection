@@ -6,7 +6,8 @@
 # windows for the per-graph pass of normalisation_rescore_elliptic_pp.yaml.
 # Item B7 adds them for each noise rate of label_noise_elliptic_pp_5seed.yaml
 # and for each regulariser arm, to show where each effect falls. The OJ-CS
-# version adds the effect of index-broken ties on the procurement queue.
+# version adds the effect of index-broken ties on the procurement queue and a Holm
+# correction over the paired tests of significance_elliptic_pp_{multiseed,search}.yaml.
 derived_numbers: true
 output_dir: eval_outputs/derived
 items:
@@ -21,6 +22,10 @@ items:
       - {file: eval_outputs/elliptic_pp/significance/significance_multiseed.json, key: comparisons.gatv2_vs_xgb_graph.seed_averaged.p_value}
       - {file: eval_outputs/elliptic_pp/significance/significance_multiseed.json, key: comparisons.calibrated_vs_rank_fusion.per_seed, field: p_value}
       - {file: eval_outputs/elliptic_pp/significance/significance_multiseed.json, key: comparisons.calibrated_vs_rank_fusion.seed_averaged.p_value}
+      - {file: eval_outputs/elliptic_pp/significance/significance_search.json, key: comparisons.gatv2_search_vs_xgb_graph.per_seed, field: p_value}
+      - {file: eval_outputs/elliptic_pp/significance/significance_search.json, key: comparisons.gatv2_search_vs_xgb_graph.seed_averaged.p_value}
+      - {file: eval_outputs/elliptic_pp/significance/significance_search.json, key: comparisons.graphsage_search_vs_xgb_graph.per_seed, field: p_value}
+      - {file: eval_outputs/elliptic_pp/significance/significance_search.json, key: comparisons.graphsage_search_vs_xgb_graph.seed_averaged.p_value}
   mendeley_queue_ties:
     op: queue_tie_effect
     alerts: eval_outputs/mendeley_eu/alert_queue/alerts.parquet
