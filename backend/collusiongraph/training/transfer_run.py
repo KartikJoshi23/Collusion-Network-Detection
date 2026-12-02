@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -32,10 +33,12 @@ from sklearn.metrics import average_precision_score
 
 from collusiongraph.eval import load_config, run_eval
 from collusiongraph.features import apply_zscore, fit_zscore, restrict_as_of, structural_features
+from collusiongraph.models import xgb_scores
 from collusiongraph.models.gnn import GraphSAGE, make_model
 from collusiongraph.schema import GraphStore
 from collusiongraph.splits import loco_folds
 
+from .baseline_run import _binary_labels, assemble_features
 from .graph_build import build_graph, confirmed_mask_for
 from .losses import make_loss
 from .trainer import train_gnn
@@ -43,23 +46,54 @@ from .trainer import train_gnn
 _TIME = "time_first_seen"
 
 
-def _per_group_structural(nodes: pl.DataFrame, edges: pl.DataFrame) -> pl.DataFrame:
-    """§4.2 rule-2 channel for entity-disjoint folds: the structural template is
-    computed on each group's own subgraph and z-scored within that group, so no
-    market's scale leaks into another's features."""
+def _group_subgraphs(
+    nodes: pl.DataFrame, edges: pl.DataFrame
+) -> Iterator[tuple[pl.DataFrame, pl.DataFrame]]:
+    """Each group's own nodes and the edges inside it, in sorted group order."""
     grouped = nodes.with_columns(pl.col("node_id").str.split(":").list.get(1).alias("_g"))
     node_group = grouped.select("node_id", "_g")
     edges_g = edges.join(
         node_group.rename({"node_id": "src", "_g": "_sg"}), on="src", how="left"
     ).join(node_group.rename({"node_id": "dst", "_g": "_dg"}), on="dst", how="left")
-    frames = []
     for (group,), sub in sorted(grouped.group_by("_g"), key=lambda g: g[0]):
         group_edges = edges_g.filter((pl.col("_sg") == group) & (pl.col("_dg") == group)).drop(
             "_sg", "_dg"
         )
-        feats = structural_features(sub.drop("_g"), group_edges, as_of=None)
+        yield sub.drop("_g"), group_edges
+
+
+def _per_group_structural(nodes: pl.DataFrame, edges: pl.DataFrame) -> pl.DataFrame:
+    """§4.2 rule-2 channel for entity-disjoint folds: the structural template is
+    computed on each group's own subgraph and z-scored within that group, so no
+    market's scale leaks into another's features."""
+    frames = []
+    for sub, group_edges in _group_subgraphs(nodes, edges):
+        feats = structural_features(sub, group_edges, as_of=None)
         stats = fit_zscore(feats)
         frames.append(apply_zscore(feats, stats))
+    return pl.concat(frames)
+
+
+TREE_INPUTS = ("structural", "b3")
+
+
+def _per_group_tree_inputs(nodes: pl.DataFrame, edges: pl.DataFrame, inputs: str) -> pl.DataFrame:
+    """Inputs of the boosted trees for entity-disjoint folds, under the rule of
+    ``_per_group_structural``: computed on each group's own subgraph and z-scored
+    within that group. ``structural`` is the template that the R-GCN reads; ``b3``
+    adds B3's award screens and neighborhood means. Missing values stay missing,
+    because the trees route on them."""
+    if inputs not in TREE_INPUTS:
+        raise ValueError(f"unknown tree inputs {inputs!r} (expected one of {TREE_INPUTS})")
+    frames = []
+    for sub, group_edges in _group_subgraphs(nodes, edges):
+        if inputs == "structural":
+            feats = structural_features(sub, group_edges, as_of=None)
+        else:
+            table, groups = assemble_features("procurement", sub, group_edges, as_of=None)
+            feats = table.select("node_id", *groups["tabular"], *groups["graph"])
+        feats = feats.with_columns(pl.selectors.float().fill_nan(None))
+        frames.append(apply_zscore(feats, fit_zscore(feats), fill_null=False))
     return pl.concat(frames)
 
 
@@ -189,6 +223,72 @@ def run_loco_transfer(config: dict[str, Any] | str | Path) -> dict[str, Any]:
     return record
 
 
+def run_loco_trees(config: dict[str, Any] | str | Path) -> dict[str, Any]:
+    """The fold of ``run_loco_transfer`` for boosted trees: the same held-out group,
+    the same per-group features rule and the same scored firms. Trees need no early
+    stopping, so they train on the confirmed firms of every other group, including
+    the group that the GNN uses for validation."""
+    cfg = load_config(config)
+    seed: int = cfg.get("seed", 0)
+    store = GraphStore(cfg.get("store_root", "data/interim"))
+    dataset: str = cfg["dataset"]
+    test_group: str = cfg["test_group"]
+    inputs: str = cfg.get("model", {}).get("inputs", "b3")
+    out_dir = Path(cfg.get("output_dir", f"eval_outputs/{dataset}/transfer_trees_{test_group}"))
+    prefix = f"{cfg['node_type']}:" if cfg.get("node_type") else ""
+
+    nodes = store.read(dataset, "nodes")
+    edges = store.read(dataset, "edges")
+    labels = store.read(dataset, "labels")
+    fold = next(f for f in loco_folds(nodes, edges) if f.test_group == test_group)
+    features = _per_group_tree_inputs(nodes, edges, inputs)
+    cols = [c for c in features.columns if c != "node_id"]
+
+    def rows(side: pl.DataFrame) -> pl.DataFrame:
+        ids = side.filter(pl.col("node_id").str.starts_with(prefix))["node_id"]
+        return features.filter(pl.col("node_id").is_in(ids.implode())).sort("node_id")
+
+    train = rows(fold.train_nodes).join(_binary_labels(labels), on="node_id", how="inner")
+    test = rows(fold.test_nodes)
+    t0 = time.perf_counter()
+    scores = xgb_scores(
+        train.select(cols).cast(pl.Float64).to_numpy(),
+        train["y"].to_numpy(),
+        test.select(cols).cast(pl.Float64).to_numpy(),
+        seed=seed,
+        **cfg.get("xgb", {}),
+    )
+    out_dir.mkdir(parents=True, exist_ok=True)
+    scores_path = out_dir / "scores_test.parquet"
+    test.select("node_id").with_columns(pl.Series("score", scores)).write_parquet(scores_path)
+    metrics = run_eval(
+        {
+            "dataset": dataset,
+            "store_root": str(store.root),
+            "budgets": cfg["budgets"],
+            "node_scores": str(scores_path),
+            "output_dir": str(out_dir),
+        }
+    )
+    record = {
+        "kind": "loco_trees",
+        "dataset": dataset,
+        "test_group": test_group,
+        "model": {"name": "xgb", "inputs": inputs},
+        "xgb": cfg.get("xgb", {}),
+        "seed": seed,
+        "n_train_confirmed": train.height,
+        "n_inputs": len(cols),
+        "train_seconds": round(time.perf_counter() - t0, 1),
+        "fold": fold.report,
+        "node_level": metrics.get("node_level"),
+    }
+    (out_dir / "run.json").write_text(
+        json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    return record
+
+
 def _group_label_stats(
     nodes: pl.DataFrame, labels: pl.DataFrame, prefix: str
 ) -> dict[str, tuple[int, int, int]]:
@@ -240,6 +340,9 @@ def run_loco_matrix(config: dict[str, Any] | str | Path) -> dict[str, Any]:
     """§7 step 28: the FULL LOCO matrix — every group takes one turn as the
     held-out market — under §7 step 29's multi-seed protocol (``seeds:``).
 
+    ``model: {name: xgb}`` runs boosted trees on the same folds
+    (``run_loco_trees``); every other model is a GNN.
+
     Each fold is scored by the published single-fold protocol verbatim
     (``run_loco_transfer`` is called unchanged), so a matrix fold with the
     same seed and val group byte-reproduces the corresponding single-fold
@@ -279,9 +382,11 @@ def run_loco_matrix(config: dict[str, Any] | str | Path) -> dict[str, Any]:
             "epochs",
             "patience",
             "budgets",
+            "xgb",
         )
         if key in cfg
     }
+    run_fold = run_loco_trees if cfg.get("model", {}).get("name") == "xgb" else run_loco_transfer
 
     folds: list[dict[str, Any]] = []
     for test_group in sorted(stats_to_run):
@@ -307,7 +412,7 @@ def run_loco_matrix(config: dict[str, Any] | str | Path) -> dict[str, Any]:
         fold_failed = False
         for seed in seeds:
             try:
-                record = run_loco_transfer(
+                record = run_fold(
                     {
                         **passthrough,
                         "test_group": test_group,

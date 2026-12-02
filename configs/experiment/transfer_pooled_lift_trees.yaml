@@ -1,0 +1,21 @@
+# OJ-CS version: pooled lift, per-fold lift and bootstrap intervals for the boosted
+# trees on the held-out-market folds, computed as in transfer_pooled_lift.yaml.
+transfer_pooled: true
+store_root: data/interim
+output_dir: eval_outputs/transfer_pooled_trees
+n_boot: 2000
+alpha: 0.05
+seed: 0
+matrices:
+  mendeley_loco_b3:
+    dataset: mendeley_eu
+    matrix_dir: eval_outputs/mendeley_eu/transfer_loco_matrix_b3
+  mendeley_loco_xgb_structural:
+    dataset: mendeley_eu
+    matrix_dir: eval_outputs/mendeley_eu/transfer_loco_matrix_xgb_structural
+  garcia_lomo_b3:
+    dataset: garcia_rodriguez
+    matrix_dir: eval_outputs/garcia_rodriguez/transfer_lomo_matrix_b3
+  garcia_lomo_xgb_structural:
+    dataset: garcia_rodriguez
+    matrix_dir: eval_outputs/garcia_rodriguez/transfer_lomo_matrix_xgb_structural

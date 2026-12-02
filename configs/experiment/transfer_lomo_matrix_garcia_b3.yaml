@@ -1,0 +1,24 @@
+# OJ-CS version: boosted trees on the held-out-market folds of transfer_lomo_matrix_garcia.yaml,
+# with B3's inputs (award screens, structural template, neighborhood means). Features are computed on
+# each market's own subgraph and z-scored within it, as for the R-GCN. The trees
+# use the settings of the five-seed baselines and train on every other market.
+dataset: garcia_rodriguez
+store_root: data/interim
+output_dir: eval_outputs/garcia_rodriguez/transfer_lomo_matrix_b3
+loco_matrix: true
+seeds: [0, 1, 2, 3, 4]
+node_type: firm
+min_val_per_class: 3
+
+model:
+  name: xgb
+  inputs: b3
+
+xgb:
+  n_estimators: 400
+  max_depth: 6
+  learning_rate: 0.1
+  subsample: 0.8
+  colsample_bytree: 0.8
+
+budgets: [10, 25, 50]
