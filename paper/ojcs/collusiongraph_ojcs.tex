@@ -35,6 +35,17 @@
 % Content that only the authors can supply or confirm. It prints in red.
 \newcommand{\AUTHORS}[1]{\textcolor{red}{\textbf{[#1]}}}
 \newcommand{\RQ}[1]{\textbf{RQ#1}}
+% Parts of the supplement, which compiles separately. scripts/ojcs_crossrefs.py compares these
+% names with the last build of the supplement.
+\newcommand{\supMap}{Section~S1}
+\newcommand{\supMethods}{Section~S3}
+\newcommand{\supSearch}{Section~S4-C}
+\newcommand{\supQueues}{Section~S4-D}
+\newcommand{\supDiagnoses}{Section~S4-H}
+\newcommand{\supMetrics}{Section~S4-J}
+\newcommand{\supCost}{Section~S4-K}
+\newcommand{\supAssistant}{Section~S5}
+\newcommand{\supLabels}{Figure~S1}
 % The class numbers subsections A, B, ... and drops the section from a
 % cross-reference; IEEE style writes ``Section V-A''.
 \makeatletter
@@ -69,12 +80,11 @@ We present one graph-learning stack for both, with a shared representation, dete
 family, explanation layer, and evaluation protocol. We test it on five public datasets
 under inductive splits and fixed review budgets. On the Elliptic++
 Bitcoin data, gradient-boosted trees reach a mean area under the precision-recall
-curve of 0.812 over five seeds, against 0.473 for a graph attention network, and
-no variant of that network exceeds 0.565. Transfer to unseen
+curve of 0.812 over five seeds, against 0.473 for a graph attention network. Even the best of 24 networks
+from a random search reaches only 0.589. Transfer to unseen
 procurement markets succeeds on one benchmark and fails on the other. Transfer between the two crimes carries a weak signal in one
-direction only. Corrupting the training labels raises test performance while
-validation performance collapses, so selecting models on validation data is
-unreliable under this temporal shift. Explanations that pass a library check on 49
+direction only. Validation data cannot select a model under this temporal shift. Their first choice
+ranks 18th of 24 on test data. Explanations that pass a library check on 49
 of 50 alerts pass a stricter test on 25. Six of our eight protocol rules each change
 a result that we could otherwise have reported. The released system ranks groups within a review
 budget and leaves every decision to a human analyst.
@@ -157,16 +167,21 @@ we measure transfer between procurement markets and, to our knowledge for the fi
 time, between money laundering and procurement collusion.
 \item \textit{Negative results with diagnoses.} Boosted trees outperform every GNN
 that we trained on the two labeled anchor datasets. Validation data mislead model
-selection under temporal shift. Collusion that changes only who wins stays nearly
+selection under temporal shift, among 24 random configurations as well as among deliberate
+variants. Collusion that changes only who wins stays nearly
 invisible to unsupervised detectors. We trace every score below the base rate to its
 cause.
 \end{enumerate}
 
 The code, the configurations, and the tests are public. The system ranks cases for
-human investigation and makes no determination of guilt.
+human investigation and makes no determination of guilt. Section~\ref{sec:related} reviews
+related work, Sections~\ref{sec:data} and~\ref{sec:method} describe the data and the method, and
+Section~\ref{sec:results} answers the four questions in turn. Section~\ref{sec:discussion} discusses
+the consequences and the limits.
 
 % =====================================================================
 \section{RELATED WORK}
+\label{sec:related}
 % =====================================================================
 
 \subsection{GRAPH LEARNING FOR FINANCIAL CRIME}
@@ -176,7 +191,8 @@ time step~43~\cite{weber2019}. GADBench compared 29 models on
 ten anomaly-detection datasets, with and without random-search tuning. Tree ensembles
 with neighborhood aggregation performed best overall and led every metric on Elliptic
 in the inductive setting~\cite{gadbench}. BOND benchmarks unsupervised detectors in the
-same manner~\cite{liu2022bond}, and surveys cover the field~\cite{ma2023,motie2024}.
+same manner~\cite{liu2022bond}. Surveys cover graph-based detection~\cite{ma2023,motie2024} and
+financial crime on blockchains~\cite{wu2023web3}.
 Deprez et al.\ compared engineered features, random-walk embeddings, and tuned GNNs
 for AML behind neural classifiers. They found limited gains from network information
 and advised caution with GNNs under class imbalance~\cite{deprez2026}. The ranking of
@@ -187,13 +203,39 @@ real-world anchors that we test.
 
 Recent detectors combine GNNs with reinforcement learning~\cite{cui2025}, temporal
 attention and cost-sensitive losses~\cite{okon2026}, or relation-specific
-decoders~\cite{faruq2026}. Others detect laundering groups directly~\cite{cheng2023} or
-learn self-supervised representations of customer--transaction
-graphs~\cite{cardoso2022}. Abbassy
-et al.\ gave every method the same model-selection effort and found that graph and
-history summaries add no ranking gain on Elliptic~\cite{abbassy2026}. We ask a further
-question, namely whether validation data can guide selection at all when the test
-period departs from the training period.
+decoders~\cite{faruq2026}. Others detect laundering groups directly~\cite{cheng2023}, learn
+self-supervised representations of customer--transaction graphs~\cite{cardoso2022} or of payment
+records~\cite{almaraz2025}, and combine contract rules with learned classifiers for digital
+currencies~\cite{amber2026}. DriftShield adapts thresholds and feature weights to simulated concept
+drift~\cite{cao2025}. Abbassy et al.\ gave every method the same model-selection effort and found that
+graph and history summaries add no ranking gain on Elliptic~\cite{abbassy2026}. We ask a further
+question, namely whether validation data can guide selection at all when a real market changes between
+the validation period and the test period. Table~\ref{tab:related} sets our study beside the evaluations that
+are closest to it.
+
+\begin{table*}[t]
+\caption{Related evaluations of learned detectors. ``Test data'' states what separates them from the training
+data. ``Runs'' counts the trainings behind a result and names the statistical test. ``Top $k$'' asks whether a
+metric looks only at the head of the ranking, and ``Groups'' whether groups are scored besides single items. A dash
+means that the article gives no such information.\label{tab:related}}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lllllll}
+\toprule
+Study & Crime & Test data & Runs, test & Model selection & Top $k$ & Groups \\
+\midrule
+GADBench~\cite{gadbench} & several & random splits; unseen nodes on two datasets & 10 & random search & yes & no \\
+Deprez et al.~\cite{deprez2026} & laundering & later periods & 10 & Optuna search & yes & no \\
+Abbassy et al.~\cite{abbassy2026} & laundering & later transactions & 10, Wilcoxon & equal candidate sets & alert rate & no \\
+Cui et al.~\cite{cui2025} & payment fraud & given splits, in time order & 5 folds & --- & yes & no \\
+Okon et al.~\cite{okon2026} & payment fraud & later transactions & 10, Wilcoxon & Optuna search & no & no \\
+Faruq et al.~\cite{faruq2026} & payment fraud & later transactions; another dataset & --- & --- & no & no \\
+Xu et al.~\cite{xu2026} & bid rigging & other markets & --- & on validation data & no & no \\
+\textbf{This article} & both & later periods; other markets; the other crime & 5, bootstrap & random search & yes & yes \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \subsection{CARTEL DETECTION}
 Statistical screens on bid prices have been tested on real cartels~\cite{imhof2018} and
@@ -204,10 +246,9 @@ al.~\cite{mendeley2025} released the labeled benchmarks that we use. GNN studies
 strong results across markets. Graph attention networks over tender--firm graphs from
 13 markets transfer with 80--90\% accuracy~\cite{imhof2025}, and relational networks address
 unseen markets with a zero-shot phase~\cite{gomes2024}. A missingness-aware graph transformer
-reports better zero-shot and few-shot transfer~\cite{xu2026}. These values and
-ours use different metrics on differently sampled data, so we do not compare them.
-We ask instead how the gain over each market's own base rate varies and which market
-fails. A systematic mapping study finds that few methods have been used to detect new cases
+reports better zero-shot and few-shot transfer~\cite{xu2026}. These results refer to other units, metrics, or
+samples than ours, so we do not compare the values. We ask instead how the gain over each market's
+own base rate varies and which market fails. A systematic mapping study finds that few methods have been used to detect new cases
 in operation~\cite{epjds2025}.
 
 \subsection{EVALUATION PRACTICE AND TRANSFER}
@@ -229,6 +270,7 @@ structure that a model can learn.
 
 % =====================================================================
 \section{DATA AND SHARED REPRESENTATION}
+\label{sec:data}
 % =====================================================================
 
 \subsection{DATASETS}
@@ -306,6 +348,7 @@ AMLworld & account & first 272,661 accounts & none & all later accounts & 242,41
 
 % =====================================================================
 \section{METHOD}
+\label{sec:method}
 % =====================================================================
 
 \subsection{PROBLEM STATEMENT}
@@ -339,11 +382,12 @@ literature need losing bids, which the Mendeley release does not contain.
 \textit{Supervised GNNs.} We use three architectures. GATv2~\cite{gatv2} reads the raw columns of
 the Elliptic++ transactions. R-GCN~\cite{rgcn} learns one weight matrix per relation and serves the
 typed graphs, with the raw columns on the actor graph and the structural template on the procurement
-graphs. GraphSAGE~\cite{sage} encodes the template for the transfer between crimes. Every edge is stored with an explicit reverse edge and a direction
+graphs. GraphSAGE~\cite{sage} encodes the template for the transfer between crimes, and a
+random search also applies it to the transactions. Every edge is stored with an explicit reverse edge and a direction
 attribute, so message passing distinguishes sending from receiving. The default loss is
 the focal loss $-(1-p_t)^{\gamma}\log p_t$ with $\gamma=2$~\cite{focal}, where $p_t$ is the
-predicted probability of the true class. Weighted cross-entropy is an ablation. Every GNN has two layers of 64 hidden units with a dropout of
-$0.3$ and is trained full-batch with Adam; GATv2 uses four attention heads. Training stops early on
+predicted probability of the true class. Weighted cross-entropy is an ablation. Unless stated otherwise, every GNN has two layers of 64 hidden units with a dropout of
+$0.3$, and GATv2 uses four attention heads. Training is full-batch with Adam and stops early on
 validation AUC-PR.
 
 \textit{Unsupervised detectors.} DOMINANT~\cite{dominant} and a graph autoencoder
@@ -392,7 +436,7 @@ standard definitions~\cite{yuan2023,agarwal2023},
 We call an explanation \emph{sane} when $\mathrm{Fid}^{+}\geq\mathrm{Fid}^{-}$. Removing a
 sane explanation disturbs the prediction at least as much as keeping only the explanation
 does. A language-model assistant answers questions from the stored artifacts under fixed
-guards, which Section~S5 of the supplemental material (the supplement) describes and tests.
+guards, which \supAssistant{} of the supplemental material (the supplement) describes and tests.
 
 \subsection{EVALUATION PROTOCOL}
 \label{sec:protocol}
@@ -432,12 +476,14 @@ under~(\ref{eq:fidelity}). A library check is reported for comparison.
 \end{enumerate}
 
 A leakage test suite enforces the splits, the as-of features, and the queue rules in
-continuous integration. Every number in this article traces to a committed configuration (supplement, Section~S1), and
-Section~S3 of the supplement lists every feature, rule, and setting. The trees use common settings without tuning. The settings of the GNNs were chosen by hand, and a random search
-over R-GCN tests this choice on Mendeley (supplement, Section~S4-C).
+continuous integration. Every number in this article traces to a committed configuration (supplement, \supMap), and
+\supMethods{} of the supplement lists every feature, rule, and setting. The trees use common settings without
+tuning. The settings of the GNNs were chosen by hand, and a random search on each anchor dataset tests this
+choice (supplement, \supSearch).
 
 % =====================================================================
 \section{RESULTS}
+\label{sec:results}
 % =====================================================================
 
 \subsection{RQ1: DETECTION AT FIXED BUDGETS}
@@ -448,7 +494,8 @@ does a GNN, alone or fused, outperform the boosted trees.
 \begin{table}[t]
 \caption{Elliptic++ transactions: test steps 35--49, prevalence 0.065. B1 is deterministic;
 the other rows are means $\pm$ standard deviations over five seeds. ``Local'' rows use
-only the 94 local columns.\label{tab:elliptic}}
+only the 94 local columns. ``Random search'' rows are the configurations that validation data
+select.\label{tab:elliptic}}
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
@@ -464,6 +511,8 @@ B2 XGBoost & $0.8039 \pm 0.0017$ & $1.00 \pm 0.00$ \\
 \midrule
 GATv2, focal loss (headline) & $0.4729 \pm 0.0525$ & $0.8120 \pm 0.2383$ \\
 GATv2, weighted cross-ent. & $0.4388 \pm 0.0505$ & $0.7240 \pm 0.1466$ \\
+GATv2, random search & $0.5372 \pm 0.0348$ & $0.9720 \pm 0.0179$ \\
+GraphSAGE, random search & $0.4227 \pm 0.0365$ & $0.7860 \pm 0.0730$ \\
 DOMINANT & $0.0410 \pm 0.0003$ & --- \\
 Graph autoencoder & $0.0386 \pm 0.0001$ & --- \\
 Structural floor & $0.0547 \pm 0.0000$ & --- \\
@@ -480,6 +529,17 @@ GNN, GATv2 with focal loss, reaches $0.4729 \pm 0.0525$. When the seeds of the t
 paired by index, the five differences range from $-0.264$ to $-0.391$, and every 95\%
 confidence interval (CI) lies below zero. On scores averaged over the seeds, the difference
 is $-0.301$ (95\% CI $[-0.324, -0.276]$, $p<0.001$).
+
+The baselines agree with published ones. On the same split, the authors of Elliptic++ report an F1 score of
+$0.754$ for XGBoost and of $0.828$ for a random forest~\cite{elmougy2023}. B2 and B3 reach $0.800$ and $0.821$
+(supplement, \supMetrics).
+
+Tuning does not close the gap. We drew 24 configurations at random, 12 of GATv2 and 12 of GraphSAGE. They vary
+the width, the depth, the dropout, the learning rate, the weight decay, the loss, and the number of heads
+(supplement, \supSearch). At seed 0 their test AUC-PR ranges from $0.248$ to $0.589$. The configuration
+that validation data select reaches $0.5372 \pm 0.0348$ for GATv2 and $0.4227 \pm 0.0365$ for GraphSAGE over five
+seeds. Tuning thus closes about a fifth of the distance between GATv2 and B3. Both tuned networks stay below B3 on
+every seed, and every 95\% CI of the difference lies below zero. Even the best configuration on test data, which nobody could have selected, stays $0.22$ below B3.
 
 Most of the trees' strength lies in the transaction's own features. On the 94 local columns
 alone, B2 reaches $0.7879 \pm 0.0011$. The published neighborhood aggregates and the
@@ -500,7 +560,7 @@ hides this pattern.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.94\columnwidth]{garg-fig3.pdf}
+\includegraphics[width=0.86\columnwidth]{garg-fig3.pdf}
 \caption{AUC-PR at each time step of the Elliptic++ test window: means over five seeds, with
 bands of one standard deviation. Both models fall to the prevalence floor when the market
 closes at step 43.\label{fig:crater}}
@@ -510,11 +570,11 @@ closes at step 43.\label{fig:crater}}
 (Table~\ref{tab:mendeley}). R-GCN scores $0.2808 \pm 0.0087$, below the prevalence of $0.358$
 on every seed. Adding the award screens to its inputs, so that it reads what B3 reads, gives
 $0.2672 \pm 0.0021$. A random search over 24 configurations does not reach the base rate either, with test
-values from $0.269$ to $0.322$ (supplement, Section~S4-C). The labels map correctly; the cause is a reversal over
+values from $0.269$ to $0.322$ (supplement, \supSearch). The labels map correctly; the cause is a reversal over
 time. Among firms first
 seen up to 2010, where the R-GCN computes its loss, every usable structural feature ranks
-licit firms above cartel firms. Degree, for example, has an area under the receiver operating
-characteristic curve of $0.38$ in that period and $0.61$ in the test period. A model fitted to
+licit firms above cartel firms. Degree, for example, separates the two classes with an area under the receiver operating
+characteristic curve (ROC-AUC) of $0.38$ in that period and $0.61$ in the test period. A model fitted to
 the early window ranks the later firms in reverse, and inverting its scores yields $0.43$ to
 $0.47$. Validation cannot reveal the problem, because its AUC-PR of $0.94$ to $0.95$ lies just
 above the validation prevalence of $0.89$. The best tree uses the publisher's precomputed screens and reaches $0.4547 \pm 0.0081$, and a
@@ -522,6 +582,10 @@ logistic regression on the award screens alone reaches $0.4752$ (Table~\ref{tab:
 budget of 18 firms, the top 5\%, the simplest model is the most precise. The composite of three
 award screens, B4, reaches $0.78$, against $0.66$ for B2 with screens and $0.07$ for the R-GCN. On this dataset, established screening
 contributes more than the graph does.
+
+Common classification metrics would have hidden this failure. At the usual threshold of $0.5$, the R-GCN has
+the highest F1 score of the learned models, $0.527$, because it flags almost every firm. It nevertheless ranks
+the firms worse than chance, with a ROC-AUC of $0.363$ (supplement, \supMetrics).
 
 \begin{table}[t]
 \caption{Mendeley firms: test prevalence 0.358 within a case-control sample. B1 and B4 are
@@ -559,6 +623,10 @@ quality alone therefore does not show that a queue is useful.
 
 \subsection{RQ2: TRANSFER}
 \label{sec:rq2}
+The answer to \RQ{2} differs between the three kinds of transfer. Transfer to unseen markets depends on the
+benchmark. Without labels, only motifs that change the shape of the graph can be recovered. Transfer between the
+two crimes is weak and works in one direction only.
+
 \textit{Unseen markets.} Figure~\ref{fig:transfer} reports the lift of R-GCN in each held-out
 market, and Table~\ref{tab:markets} compares it with boosted trees on the same folds. All inputs are
 computed and standardized within each market. On the Garc\'ia markets, R-GCN exceeds the base rate
@@ -596,7 +664,7 @@ B3 XGBoost + graph & $0.93 \pm 0.01$ (1.01) & $1.06 \pm 0.02$ (1.34) \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.94\columnwidth]{garg-fig4.pdf}
+\includegraphics[width=0.84\columnwidth]{garg-fig4.pdf}
 \caption{Transfer lift of R-GCN in each held-out market, with bootstrap 95\% intervals. A bar at 1.0
 means no gain over the market's own base rate. C1--C7 stand for the codes
 \texttt{country\_1} to \texttt{country\_7}; the Mendeley release does not say which country
@@ -643,7 +711,7 @@ $0.065$, a lift of $2.3$, and exceeds a probe on the target's own structural tem
 $0.042$ (95\% CI $[0.026, 0.059]$). A probe on the inputs of B2, however, reaches $0.2991$, and
 B2 itself reaches $0.8039$. The transferred encoder thus carries some structural signal, but
 far less than the target's own features. With fewer than 1,000 target labels it offers no
-clear advantage in either direction (supplement, Figure~S1), so transfer does not solve the
+clear advantage in either direction (supplement, \supLabels), so transfer does not solve the
 cold-start problem.
 
 \begin{table}[t]
@@ -669,46 +737,47 @@ B2 XGBoost & $0.3849 \pm 0.0099$ & $0.8039 \pm 0.0017$ \\
 
 \subsection{RQ3: MODEL SELECTION UNDER SHIFT}
 \label{sec:rq3}
-The answer to \RQ{3} is also no. We flipped a fraction of the training labels at random and
-tracked validation and test AUC-PR together over five seeds (Figure~\ref{fig:selection}).
-Test AUC-PR rises from $0.4729 \pm 0.0525$ on clean labels to $0.5646 \pm 0.0456$ with 10\% of
+The answer to \RQ{3} is also no. Figure~\ref{fig:selection} shows validation and test AUC-PR for the GNNs that we
+trained on Elliptic++. Validation data could guide the choice only if the two rose together, and they do not.
+Across the 24 configurations of the random search, their rank correlation is $0.14$ ($p=0.50$). The
+configuration with the highest validation AUC-PR, $0.949$, ranks 18th on test with $0.385$. The configuration
+that is best on test ranks 20th on validation. The Mendeley data lead to the same conclusion. Among 24
+configurations of R-GCN, validation picks the one that ranks 22nd on test, and the rank correlation is
+$0.19$ ($p=0.37$).
+
+Label noise makes the disagreement explicit. We flipped a fraction of the training labels at random and
+tracked both values over five seeds. Test AUC-PR rises from $0.4729 \pm 0.0525$ on clean labels to $0.5646 \pm 0.0456$ with 10\% of
 the labels flipped, and every seed improves on its clean run. Validation AUC-PR falls from
 $0.9380$ to $0.6832$ over the same step. Noise does not carry the model across the market
 closure. Its gain lies in steps 35--42, where AUC-PR rises from $0.574$ to $0.683$, and in steps 43--49 it falls from $0.039$ to $0.025$, which is the base rate.
 
 Explicit regularization shows that the effect is not peculiar to noise. Weight decay of
 $0.005$, ten times the headline value, raises test AUC-PR to $0.5403 \pm 0.0286$, above the
-clean run on all five seeds, while validation AUC-PR falls to $0.8996$. Dropout leaves
-validation unchanged, and label smoothing and earlier stopping lower test AUC-PR. The eight
-variants in Figure~\ref{fig:selection} share one validation window. Validation would select
-dropout, which ranks fifth on test, and it places the four variants that are best on test
-fourth, sixth, seventh, and eighth. A later validation window does not help: trained on steps
+clean run on all five seeds, while validation AUC-PR falls to $0.8996$. The random search agrees. Its four best
+configurations on test data all use this weight decay and a single layer, but validation ranks them 3rd, 8th, 10th,
+and 20th. Of the eight
+variants in Figure~\ref{fig:selection}, validation would select the one that ranks fifth on test. A later validation
+window does not help: trained on steps
 1--31 and validated on steps 32--34, the model scores $0.9583$ on validation and
-$0.4772 \pm 0.0468$ on test. These experiments are diagnostic and are not training
-recommendations. They show that the validation window and the test window disagree about the
-same models, even before the market closes.
-
-The Mendeley data lead to the same conclusion. In the random search over R-GCN, validation picks the
-configuration that ranks 22nd of 24 on test. Over all 24 configurations, the rank correlation between
-validation and test AUC-PR is $0.19$ ($p=0.37$).
+$0.4772 \pm 0.0468$ on test. These experiments are diagnostic and not training
+recommendations. They show that the two windows disagree about the same models, even before the market
+closes.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{garg-fig5.pdf}
-\caption{Eight training variants of GATv2 on Elliptic++, ranked by validation AUC-PR (circles).
-Test AUC-PR (squares, $\pm$ one standard deviation over five seeds) does not follow the
-ranking: the four best variants on test are the three noise levels and the stronger weight
-decay.\label{fig:selection}}
+\includegraphics[width=0.92\columnwidth]{garg-fig5.pdf}
+\caption{Validation against test AUC-PR for the GNNs trained on Elliptic++. The random search has 24
+configurations, trained at seed 0. The eight training variants of GATv2 are means over five seeds. The
+axis of the validation values is broken.\label{fig:selection}}
 \end{figure}
 
 \textit{Ablations.} Table~\ref{tab:ablation} varies the components of GATv2. Direction-aware edges
 matter most. Removing the reverse edges costs $0.194$ at seed~0, consistent with the gains of reverse
 message passing on other data~\cite{egressy2024}. Focal loss adds $0.034$ over weighted cross-entropy.
 Additional input channels lower AUC-PR in every case, which suggests that extra capacity is spent on
-patterns that do not persist. Together with the variants in Figure~\ref{fig:selection}, no setting of
-GATv2 that we trained exceeds a five-seed mean of $0.5646$. The queues do not depend on a tuned
-suppression threshold, whereas a stricter hit rule lowers precision by up to $0.03$ (supplement,
-Section~S4-D).
+patterns that do not persist. Under the protocol, no GNN that we trained on Elliptic++ exceeds a five-seed
+mean of $0.5646$, the value with 10\% label noise. The queues do not depend on a tuned suppression threshold, whereas a
+stricter hit rule lowers precision by up to $0.03$ (supplement, \supQueues).
 
 \begin{table}[t]
 \caption{Components of GATv2 on Elliptic++ (AUC-PR). The last four rows are single runs at seed 0
@@ -735,7 +804,7 @@ With context fusion & 0 & $0.3242$ & $-0.2250$ \\
 \textit{Scale.} On AMLworld, with five million transactions, the trees score $0.0063$ and
 $0.0062$, below the account-level prevalence of $0.0103$. The split by first appearance leaves
 one hour of training data, in which the features carry almost no label signal (supplement,
-Section~S4-H). We therefore draw no conclusion about model families from this dataset.
+\supDiagnoses). We therefore draw no conclusion about model families from this dataset.
 
 \subsection{RQ4: EXPLANATIONS}
 \label{sec:rq4}
@@ -778,6 +847,7 @@ alerts that we examined.
 
 % =====================================================================
 \section{DISCUSSION}
+\label{sec:discussion}
 % =====================================================================
 
 \subsection{WHAT THE PROTOCOL CHANGES}
@@ -815,9 +885,8 @@ Explanations tested by removal (PGExplainer, sane) & 49 of 50, library check & 2
 
 \subsection{IMPLICATIONS FOR PRACTICE}
 Four recommendations follow for teams that consider graph learning for screening. First, start with boosted trees on the record's own features and add graph features. A GNN should have
-to beat this baseline, with frozen statistics, before it is deployed. The baseline is also cheap: the
-five-seed runs of B2 and B3 take about six minutes on a laptop, against 14 to 38 minutes for a single
-run of GATv2. Second, report performance
+to beat this baseline, with frozen statistics, before it is deployed. The baseline is also cheap. On a laptop processor, a full run of B3 takes 26 seconds, whereas training GATv2 once
+takes about 17 minutes (supplement, \supCost). Second, report performance
 for each period and not only in aggregate, because one change in the market can defeat every
 model at once. Third, do not rely on a single validation window to choose or tune a model. Several past
 windows, each followed by its own test period, give a more honest picture. Fourth, measure
@@ -825,25 +894,25 @@ precision for the unit that analysts review and at the budget that they have. Be
 a new market, measure its transfer market by market.
 
 \subsection{ACCOUNTABILITY}
-A wrong alert can harm a person or a firm, so accountability shaped the design. We use the
-requirements that the European Union's AI Act sets for high-risk systems as a design standard:
-logging, transparency toward deployers, and human oversight~\cite[Arts.~12--14]{aiact}. They
-apply to stand-alone Annex~III systems from December 2027~\cite{omnibus}. We do not claim that
-this screener is a high-risk system. The Commission's draft guidelines, which are not binding, place AML systems that do not assess
-creditworthiness outside the credit-scoring category~\cite[para.~309]{eccguidance}. In the United
-Arab Emirates, licensed financial institutions must implement robust mechanisms to prevent and
-detect fraud~\cite[Art.~149]{uaefdl2025}. Each requirement maps to a property of the system. Every alert carries its evidence. The queue stops at a fixed budget and cannot act. The stored
-artifacts let an auditor reconstruct what an analyst saw, and every response states that it is a
-screening result and not a finding of guilt.
+A wrong alert can harm a person or a firm, so accountability shaped the design. As a design
+standard we use what the European Union's AI Act requires of high-risk systems, namely logging, transparency
+toward deployers, and human oversight~\cite[Arts.~12--14]{aiact}. These duties apply to stand-alone systems from
+December 2027~\cite{omnibus}. We do not claim that this screener is such a system. The Commission's draft
+guidelines, which are not binding, leave AML systems that do not assess creditworthiness outside the
+credit-scoring category~\cite[para.~309]{eccguidance}. In the United Arab Emirates, licensed financial institutions
+must have robust mechanisms to prevent and detect fraud~\cite[Art.~149]{uaefdl2025}. Every alert therefore carries its
+evidence, and the queue stops at a fixed budget and cannot act. The stored artifacts let an auditor reconstruct what
+an analyst saw, and every response states that it is not a finding of guilt.
 
 \subsection{LIMITATIONS}
 \label{sec:limitations}
-\textit{Tuning.} The GNNs on Elliptic++ use fixed settings, so the comparison there does not
-bound what a tuned GNN could reach. Two facts suggest that tuning would not reverse the order. None of the variants in Table~\ref{tab:ablation} and Figure~\ref{fig:selection} closes the gap. In
-GADBench, where random search tunes every model, tree
-ensembles reach an AUC-PR of $0.77$ to $0.79$ on Elliptic, against $0.62$ for the best neural
-model~\cite[Table~4]{gadbench}. The result on
-\RQ{3} adds a difficulty, because the usual target of such a search is validation performance.
+\textit{Tuning.} The random search covers 24 configurations of two architectures on Elliptic++ and 24 of R-GCN on
+Mendeley, which is a small part of the possible settings. Two facts suggest that a larger search would not
+reverse the order. The best trial on test data stays $0.22$ below B3. In GADBench, where random search tunes
+every model, tree ensembles reach an AUC-PR of $0.77$ to $0.79$ on Elliptic, against $0.62$ for the best neural
+model~\cite[Table~4]{gadbench}. With default settings and unseen test nodes, the gap is wider, at $0.76$ against
+$0.25$~\cite[Table~6]{gadbench}. The result on \RQ{3} adds a difficulty, because the usual target of a search is
+validation performance.
 
 \textit{Data.} Test results on Elliptic++ depend on the regime before and after step 43. Its
 features are anonymized, so financial explanations remain structural. Mendeley is a case-control
@@ -860,17 +929,15 @@ mini-batch training at the scale of AMLworld.
 % =====================================================================
 \section{CONCLUSION}
 % =====================================================================
-One stack can serve both ledgers, and building it this way made the negative results visible.
-Under conditions of use, boosted trees on a record's own features remain the stronger detector on
-both labeled anchors. Transfer between procurement markets depends on the benchmark and not on the choice between GNNs and
+One stack can serve both ledgers, and one protocol makes its negative results visible. Boosted trees on a
+record's own features remain the stronger detector on both labeled anchors. Transfer between procurement markets depends on the benchmark and not on the choice between GNNs and
 trees. Transfer between the two crimes carries only a weak structural signal in one direction. Validation data
 point to the wrong model when the period of use departs from the training period, and a common
 fidelity check overstates how faithful explanations are. A single-seed, validation-selected,
 node-level evaluation would have hidden most of these findings. Future work should test
 selection rules that use several past windows, add award-sequence features for bid rotation, and
-put the evidence in front of investigators. A single beneficial owner may also control both a
-bid-rigging firm and the accounts that launder its proceeds. A joint model with shared-control
-edges could test whether such dual actors are easier to find than either half alone.
+put the evidence in front of investigators. One beneficial owner may also control both a bid-rigging firm and the accounts that launder its proceeds. A joint
+model with shared-control edges could test whether such actors are easier to find than either half alone.
 
 \section*{DATA AND CODE AVAILABILITY}
 The code, the configurations, the number manifest, and the leakage tests are available at
@@ -881,14 +948,13 @@ result of $0.5492$, which this article replaces with the five-seed mean.
 
 \section*{ACKNOWLEDGMENT}
 \AUTHORS{Draft for the authors to confirm or correct before submission.} The authors used AI
-assistants in this work. The software was developed with substantial help from Anthropic's Claude
-models (Claude Fable 5, Claude Opus 4.8, Claude Opus 5, and Claude Opus 5.5) through Claude Code. The
-repository history marks each assisted change. The first full draft of the manuscript was
-generated with Claude Opus 5 from the project blueprint. Claude Opus 5.5 then ran the reproducibility checks, implemented the added experiments, checked the
-references against their sources, and drafted the text of all sections of this version. The scripts
-that draw the figures and compute the tables from stored results were written with the same help. The authors reviewed every section and take full responsibility for the
-content. The assistant described in Section~\ref{sec:evidence} uses an NVIDIA Nemotron model as part
-of the system under study; it was not used to write this article. \AUTHORS{Authors to add any
+assistants in this work. Anthropic's Claude models (Claude Fable 5, Claude Opus 4.8, Claude Opus 5, and
+Claude Opus 5.5), used through Claude Code, gave substantial help with the software, the experiments, and the
+scripts behind the figures and tables. The repository history marks each assisted change. Claude Opus 5 generated
+the first full draft of the manuscript. Claude Opus 5.5 drafted the text of all sections of this version and checked
+the references against their sources. The authors reviewed every section and take full responsibility for the
+content. The assistant of Section~\ref{sec:evidence} is part of the system under study and was not used to write this
+article. \AUTHORS{Authors to add any
 thanks, or delete this marker.}
 
 \input{references_ojcs}

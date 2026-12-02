@@ -19,12 +19,6 @@ numbers:
     file: eval_outputs/elliptic_pp/gnn_gatv2_focal_multiseed/multiseed.json
     key: aggregate.auc_pr_mean
 
-  - id: abstract_best_variant # GATv2 with 10% label noise, the best five-seed mean of any variant
-    v: "0.565"
-    fmt: "{:.3f}"
-    file: eval_outputs/elliptic_pp/label_noise_curve_5seed/noise_curve.json
-    key: curve.2.auc_pr_mean
-
   # ------------------------------------------------------------ ties in the procurement queue
   - id: queue_ties
     file: eval_outputs/derived/derived_numbers.json
@@ -150,10 +144,204 @@ numbers:
       - {id: picked_test_sd, v: "0.0320", key: by_model.rgcn.selected_over_seeds.test_std, fmt: "{:.4f}"}
       - {id: picked_val, v: "0.9490", key: by_model.rgcn.selected_over_seeds.val_mean, fmt: "{:.4f}"}
 
+  # ------------------------------------------------------------ random search, Elliptic++
+  - id: search_elliptic
+    file: eval_outputs/elliptic_pp/gnn_search/search.json
+    fmt: "{:.3f}"
+    items:
+      - {id: test_min, v: "0.248", key: trials.*.test_auc_pr, reduce: min}
+      - {id: test_max, v: "0.589", key: trials.*.test_auc_pr, reduce: max}
+      - {id: test_median, v: "0.431", key: overall.median_test_auc_pr}
+      - {id: picked_val, v: "0.949", key: overall.selected.val_auc_pr}
+      - {id: picked_test, v: "0.385", key: overall.selected.test_auc_pr}
+      - {id: rho, v: "0.14", key: overall.spearman_val_test, fmt: "{:.2f}"}
+      - {id: p_value, v: "0.50", key: overall.spearman_p, fmt: "{:.2f}"}
+      - {id: rho_gat, v: "0.24", key: by_model.gatv2.spearman_val_test, fmt: "{:.2f}"}
+      - {id: p_gat, v: "0.44", key: by_model.gatv2.spearman_p, fmt: "{:.2f}"}
+      - {id: rho_sage, v: "0.31", key: by_model.graphsage.spearman_val_test, fmt: "{:.2f}"}
+      - {id: p_sage, v: "0.33", key: by_model.graphsage.spearman_p, fmt: "{:.2f}"}
+      - {id: hours, v: "5.4", key: train_hours, fmt: "{:.1f}"}
+      - {id: gat, v: "0.5372", key: by_model.gatv2.selected_over_seeds.test_mean, fmt: "{:.4f}"}
+      - {id: gat_sd, v: "0.0348", key: by_model.gatv2.selected_over_seeds.test_std, fmt: "{:.4f}"}
+      - {id: gat_p100, v: "0.9720", key: "by_model.gatv2.selected_over_seeds.precision@100_mean", fmt: "{:.4f}"}
+      - {id: gat_p100_sd, v: "0.0179", key: "by_model.gatv2.selected_over_seeds.precision@100_std", fmt: "{:.4f}"}
+      - {id: sage, v: "0.4227", key: by_model.graphsage.selected_over_seeds.test_mean, fmt: "{:.4f}"}
+      - {id: sage_sd, v: "0.0365", key: by_model.graphsage.selected_over_seeds.test_std, fmt: "{:.4f}"}
+      - {id: sage_p100, v: "0.7860", key: "by_model.graphsage.selected_over_seeds.precision@100_mean", fmt: "{:.4f}"}
+      - {id: sage_p100_sd, v: "0.0730", key: "by_model.graphsage.selected_over_seeds.precision@100_std", fmt: "{:.4f}"}
+  - id: search_gap_to_b3
+    v: "0.22"
+    fmt: "{:.2f}"
+    file: eval_outputs/elliptic_pp/baselines_multiseed/baselines_multiseed.json
+    key: baselines.b3_xgb_graph.auc_pr_mean
+    op: sub
+    b: {file: eval_outputs/elliptic_pp/gnn_search/search.json, key: overall.best_on_test.test_auc_pr}
+
+  # ------------------------------------------------------------ classification metrics, Holm, cost
+  - id: class_elliptic_b2
+    file: eval_outputs/derived_classification/derived_numbers.json
+    fmt: "{:.3f}"
+    items:
+      - {id: auc_pr, v: "0.804", key: items.elliptic_b2.auc_pr_mean}
+      - {id: auc_pr_sd, v: "0.002", key: items.elliptic_b2.auc_pr_std}
+      - {id: roc_auc, v: "0.930", key: items.elliptic_b2.roc_auc_mean}
+      - {id: roc_auc_sd, v: "0.003", key: items.elliptic_b2.roc_auc_std}
+      - {id: precision, v: "0.876", key: items.elliptic_b2.precision_mean}
+      - {id: precision_sd, v: "0.007", key: items.elliptic_b2.precision_std}
+      - {id: recall, v: "0.736", key: items.elliptic_b2.recall_mean}
+      - {id: recall_sd, v: "0.001", key: items.elliptic_b2.recall_std}
+      - {id: f1, v: "0.800", key: items.elliptic_b2.f1_mean}
+      - {id: f1_sd, v: "0.002", key: items.elliptic_b2.f1_std}
+  - id: class_elliptic_b3
+    file: eval_outputs/derived_classification/derived_numbers.json
+    fmt: "{:.3f}"
+    items:
+      - {id: auc_pr, v: "0.812", key: items.elliptic_b3.auc_pr_mean}
+      - {id: auc_pr_sd, v: "0.001", key: items.elliptic_b3.auc_pr_std}
+      - {id: roc_auc, v: "0.938", key: items.elliptic_b3.roc_auc_mean}
+      - {id: roc_auc_sd, v: "0.003", key: items.elliptic_b3.roc_auc_std}
+      - {id: precision, v: "0.935", key: items.elliptic_b3.precision_mean}
+      - {id: precision_sd, v: "0.008", key: items.elliptic_b3.precision_std}
+      - {id: recall, v: "0.732", key: items.elliptic_b3.recall_mean}
+      - {id: recall_sd, v: "0.001", key: items.elliptic_b3.recall_std}
+      - {id: f1, v: "0.821", key: items.elliptic_b3.f1_mean}
+      - {id: f1_sd, v: "0.003", key: items.elliptic_b3.f1_std}
+  - id: class_elliptic_gatv2
+    file: eval_outputs/derived_classification/derived_numbers.json
+    fmt: "{:.3f}"
+    items:
+      - {id: auc_pr, v: "0.473", key: items.elliptic_gatv2.auc_pr_mean}
+      - {id: auc_pr_sd, v: "0.053", key: items.elliptic_gatv2.auc_pr_std}
+      - {id: roc_auc, v: "0.864", key: items.elliptic_gatv2.roc_auc_mean}
+      - {id: roc_auc_sd, v: "0.004", key: items.elliptic_gatv2.roc_auc_std}
+      - {id: precision, v: "0.482", key: items.elliptic_gatv2.precision_mean}
+      - {id: precision_sd, v: "0.023", key: items.elliptic_gatv2.precision_std}
+      - {id: recall, v: "0.537", key: items.elliptic_gatv2.recall_mean}
+      - {id: recall_sd, v: "0.040", key: items.elliptic_gatv2.recall_std}
+      - {id: f1, v: "0.507", key: items.elliptic_gatv2.f1_mean}
+      - {id: f1_sd, v: "0.016", key: items.elliptic_gatv2.f1_std}
+  - id: class_elliptic_gatv2_search
+    file: eval_outputs/derived_classification/derived_numbers.json
+    fmt: "{:.3f}"
+    items:
+      - {id: auc_pr, v: "0.537", key: items.elliptic_gatv2_search.auc_pr_mean}
+      - {id: auc_pr_sd, v: "0.035", key: items.elliptic_gatv2_search.auc_pr_std}
+      - {id: roc_auc, v: "0.862", key: items.elliptic_gatv2_search.roc_auc_mean}
+      - {id: roc_auc_sd, v: "0.007", key: items.elliptic_gatv2_search.roc_auc_std}
+      - {id: precision, v: "0.478", key: items.elliptic_gatv2_search.precision_mean}
+      - {id: precision_sd, v: "0.013", key: items.elliptic_gatv2_search.precision_std}
+      - {id: recall, v: "0.598", key: items.elliptic_gatv2_search.recall_mean}
+      - {id: recall_sd, v: "0.009", key: items.elliptic_gatv2_search.recall_std}
+      - {id: f1, v: "0.531", key: items.elliptic_gatv2_search.f1_mean}
+      - {id: f1_sd, v: "0.009", key: items.elliptic_gatv2_search.f1_std}
+  - id: class_elliptic_graphsage_search
+    file: eval_outputs/derived_classification/derived_numbers.json
+    fmt: "{:.3f}"
+    items:
+      - {id: auc_pr, v: "0.423", key: items.elliptic_graphsage_search.auc_pr_mean}
+      - {id: auc_pr_sd, v: "0.036", key: items.elliptic_graphsage_search.auc_pr_std}
+      - {id: roc_auc, v: "0.877", key: items.elliptic_graphsage_search.roc_auc_mean}
+      - {id: roc_auc_sd, v: "0.006", key: items.elliptic_graphsage_search.roc_auc_std}
+      - {id: precision, v: "0.478", key: items.elliptic_graphsage_search.precision_mean}
+      - {id: precision_sd, v: "0.023", key: items.elliptic_graphsage_search.precision_std}
+      - {id: recall, v: "0.574", key: items.elliptic_graphsage_search.recall_mean}
+      - {id: recall_sd, v: "0.043", key: items.elliptic_graphsage_search.recall_std}
+      - {id: f1, v: "0.520", key: items.elliptic_graphsage_search.f1_mean}
+      - {id: f1_sd, v: "0.018", key: items.elliptic_graphsage_search.f1_std}
+  - id: class_mendeley_b2
+    file: eval_outputs/derived_classification/derived_numbers.json
+    fmt: "{:.3f}"
+    items:
+      - {id: auc_pr, v: "0.385", key: items.mendeley_b2.auc_pr_mean}
+      - {id: auc_pr_sd, v: "0.010", key: items.mendeley_b2.auc_pr_std}
+      - {id: roc_auc, v: "0.530", key: items.mendeley_b2.roc_auc_mean}
+      - {id: roc_auc_sd, v: "0.003", key: items.mendeley_b2.roc_auc_std}
+      - {id: precision, v: "0.342", key: items.mendeley_b2.precision_mean}
+      - {id: precision_sd, v: "0.003", key: items.mendeley_b2.precision_std}
+      - {id: recall, v: "0.902", key: items.mendeley_b2.recall_mean}
+      - {id: recall_sd, v: "0.006", key: items.mendeley_b2.recall_std}
+      - {id: f1, v: "0.496", key: items.mendeley_b2.f1_mean}
+      - {id: f1_sd, v: "0.004", key: items.mendeley_b2.f1_std}
+  - id: class_mendeley_b3
+    file: eval_outputs/derived_classification/derived_numbers.json
+    fmt: "{:.3f}"
+    items:
+      - {id: auc_pr, v: "0.375", key: items.mendeley_b3.auc_pr_mean}
+      - {id: auc_pr_sd, v: "0.009", key: items.mendeley_b3.auc_pr_std}
+      - {id: roc_auc, v: "0.490", key: items.mendeley_b3.roc_auc_mean}
+      - {id: roc_auc_sd, v: "0.009", key: items.mendeley_b3.roc_auc_std}
+      - {id: precision, v: "0.348", key: items.mendeley_b3.precision_mean}
+      - {id: precision_sd, v: "0.003", key: items.mendeley_b3.precision_std}
+      - {id: recall, v: "0.914", key: items.mendeley_b3.recall_mean}
+      - {id: recall_sd, v: "0.021", key: items.mendeley_b3.recall_std}
+      - {id: f1, v: "0.504", key: items.mendeley_b3.f1_mean}
+      - {id: f1_sd, v: "0.005", key: items.mendeley_b3.f1_std}
+  - id: class_mendeley_b2_screens
+    file: eval_outputs/derived_classification/derived_numbers.json
+    fmt: "{:.3f}"
+    items:
+      - {id: auc_pr, v: "0.455", key: items.mendeley_b2_screens.auc_pr_mean}
+      - {id: auc_pr_sd, v: "0.008", key: items.mendeley_b2_screens.auc_pr_std}
+      - {id: roc_auc, v: "0.545", key: items.mendeley_b2_screens.roc_auc_mean}
+      - {id: roc_auc_sd, v: "0.004", key: items.mendeley_b2_screens.roc_auc_std}
+      - {id: precision, v: "0.361", key: items.mendeley_b2_screens.precision_mean}
+      - {id: precision_sd, v: "0.003", key: items.mendeley_b2_screens.precision_std}
+      - {id: recall, v: "0.862", key: items.mendeley_b2_screens.recall_mean}
+      - {id: recall_sd, v: "0.011", key: items.mendeley_b2_screens.recall_std}
+      - {id: f1, v: "0.509", key: items.mendeley_b2_screens.f1_mean}
+      - {id: f1_sd, v: "0.004", key: items.mendeley_b2_screens.f1_std}
+  - id: class_mendeley_rgcn
+    file: eval_outputs/derived_classification/derived_numbers.json
+    fmt: "{:.3f}"
+    items:
+      - {id: auc_pr, v: "0.281", key: items.mendeley_rgcn.auc_pr_mean}
+      - {id: auc_pr_sd, v: "0.009", key: items.mendeley_rgcn.auc_pr_std}
+      - {id: roc_auc, v: "0.363", key: items.mendeley_rgcn.roc_auc_mean}
+      - {id: roc_auc_sd, v: "0.009", key: items.mendeley_rgcn.roc_auc_std}
+      - {id: precision, v: "0.358", key: items.mendeley_rgcn.precision_mean}
+      - {id: precision_sd, v: "0.000", key: items.mendeley_rgcn.precision_std}
+      - {id: recall, v: "0.998", key: items.mendeley_rgcn.recall_mean}
+      - {id: recall_sd, v: "0.003", key: items.mendeley_rgcn.recall_std}
+      - {id: f1, v: "0.527", key: items.mendeley_rgcn.f1_mean}
+      - {id: f1_sd, v: "0.001", key: items.mendeley_rgcn.f1_std}
+  - id: significance_search
+    file: eval_outputs/elliptic_pp/significance/significance_search.json
+    fmt: "{:.3f}"
+    items:
+      - {id: gat_dmin, v: "-0.324", key: comparisons.gatv2_search_vs_xgb_graph.delta_min}
+      - {id: gat_dmax, v: "-0.225", key: comparisons.gatv2_search_vs_xgb_graph.delta_max}
+      - {id: gat_cilo, v: "-0.351", key: comparisons.gatv2_search_vs_xgb_graph.ci_low_min}
+      - {id: gat_cihi, v: "-0.204", key: comparisons.gatv2_search_vs_xgb_graph.ci_high_max}
+      - {id: gat_avg, v: "-0.264", key: comparisons.gatv2_search_vs_xgb_graph.seed_averaged.delta}
+      - {id: gat_avg_lo, v: "-0.287", key: comparisons.gatv2_search_vs_xgb_graph.seed_averaged.delta_ci_low}
+      - {id: gat_avg_hi, v: "-0.242", key: comparisons.gatv2_search_vs_xgb_graph.seed_averaged.delta_ci_high}
+      - {id: gat_p, v: "0.001", key: comparisons.gatv2_search_vs_xgb_graph.p_value_max}
+      - {id: sage_dmin, v: "-0.429", key: comparisons.graphsage_search_vs_xgb_graph.delta_min}
+      - {id: sage_dmax, v: "-0.340", key: comparisons.graphsage_search_vs_xgb_graph.delta_max}
+      - {id: sage_cilo, v: "-0.453", key: comparisons.graphsage_search_vs_xgb_graph.ci_low_min}
+      - {id: sage_cihi, v: "-0.314", key: comparisons.graphsage_search_vs_xgb_graph.ci_high_max}
+      - {id: sage_avg, v: "-0.375", key: comparisons.graphsage_search_vs_xgb_graph.seed_averaged.delta}
+      - {id: sage_avg_lo, v: "-0.400", key: comparisons.graphsage_search_vs_xgb_graph.seed_averaged.delta_ci_low}
+      - {id: sage_avg_hi, v: "-0.349", key: comparisons.graphsage_search_vs_xgb_graph.seed_averaged.delta_ci_high}
+      - {id: sage_p, v: "0.001", key: comparisons.graphsage_search_vs_xgb_graph.p_value_max}
+  - id: holm
+    v: "0.024"
+    fmt: "{:.3f}"
+    file: eval_outputs/derived/derived_numbers.json
+    key: items.bootstrap_holm.max_adjusted_p
+  - id: cost
+    file: eval_outputs/elliptic_pp/compute_cost/compute_cost.json
+    fmt: "{:.1f}"
+    items:
+      - {id: gat_minutes, v: "16.6", key: gnn.gatv2.train_seconds_median, scale: 0.016666666666666666}
+      - {id: sage_minutes, v: "13.7", key: gnn.graphsage.train_seconds_median, scale: 0.016666666666666666}
+      - {id: gat_score, v: "5.4", key: gnn.gatv2.score_seconds}
+      - {id: sage_score, v: "3.3", key: gnn.graphsage.score_seconds}
+
 allow:
   - reason: settings copied from the committed configs (dropout, learning rates, weight decay, label smoothing, sampling fractions, the Jaccard threshold and its grid, the hit-rule fractions, the Leiden resolution, the gate threshold)
     values: ["0.1", "0.25", "0.3", "0.4", "0.5", "0.6", "0.7", "0.8", "0.9", "1.0", "0.005", "0.0005", "0.01", "0.003", "0.001"]
-  - reason: license version numbers in Table 1
+  - reason: license version numbers in the table of datasets
     values: ["1.0", "3.0", "4.0"]
   - reason: AI model versions named in the Acknowledgment (Claude Opus 4.8, Claude Opus 5.5)
     values: ["4.8", "5.5"]
@@ -161,7 +349,7 @@ allow:
     values: ["41.9", "11.3", "81.8"]
   - reason: AMLworld post-window laundering share, counted from the stored edges (655 of 1,108 = 0.5912)
     values: ["59.1"]
-  - reason: literature figures quoted with their citation (OECD Government at a Glance 2025, p. 146; GADBench, Table 4, AUPRC on Elliptic)
-    values: ["12.7", "0.77", "0.79", "0.62"]
+  - reason: literature figures quoted with their citation (OECD Government at a Glance 2025, p. 146; GADBench, Tables 4 and 6, AUPRC on Elliptic; Elmougy and Liu, F1 on Elliptic++)
+    values: ["12.7", "0.77", "0.79", "0.62", "0.76", "0.754", "0.828"]
   - reason: machine-class difference of the seed-0 GATv2 run from the July 2026 ledger (0.5492 against 0.5318); no stored artifact on this machine
     values: ["0.02"]

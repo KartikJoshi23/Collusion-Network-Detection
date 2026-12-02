@@ -41,15 +41,15 @@
 \setcounter{totalnumber}{6}
 
 % Article cross-references
-\newcommand{\artTabSettings}{Table~2}
-\newcommand{\artTabElliptic}{Table~3}
-\newcommand{\artTabMendeley}{Table~4}
-\newcommand{\artTabMarkets}{Table~5}
-\newcommand{\artTabInjection}{Table~6}
-\newcommand{\artTabProbe}{Table~7}
-\newcommand{\artTabAblation}{Table~8}
-\newcommand{\artTabExplainers}{Table~9}
-\newcommand{\artTabProtocol}{Table~10}
+\newcommand{\artTabSettings}{Table~3}
+\newcommand{\artTabElliptic}{Table~4}
+\newcommand{\artTabMendeley}{Table~5}
+\newcommand{\artTabMarkets}{Table~6}
+\newcommand{\artTabInjection}{Table~7}
+\newcommand{\artTabProbe}{Table~8}
+\newcommand{\artTabAblation}{Table~9}
+\newcommand{\artTabExplainers}{Table~10}
+\newcommand{\artTabProtocol}{Table~11}
 \newcommand{\artFigSteps}{Figure~3}
 \newcommand{\artFigTransfer}{Figure~4}
 \newcommand{\artFigSelection}{Figure~5}
@@ -103,12 +103,15 @@ Config (\texttt{configs/experiment/}) & Produces \\
 \texttt{baselines\_elliptic\_pp\_local\_multiseed} & B2 $0.7879$ and B3 $0.7959$ on the local columns (\artTabElliptic) \\
 \texttt{gnn\_elliptic\_pp\_gatv2\_focal\_multiseed} & the headline GATv2, $0.4729 \pm 0.0525$ (\artTabElliptic) \\
 \texttt{gnn\_elliptic\_pp\_gatv2\_wce\_multiseed} & GATv2 with weighted cross-entropy, $0.4388 \pm 0.0505$ (\artTabElliptic) \\
-\texttt{gnn\_search\_elliptic\_pp} & random search over GATv2 and GraphSAGE (Section~\ref{app:search}) \\
+\texttt{gnn\_search\_elliptic\_pp} & random search over GATv2 and GraphSAGE (\artTabElliptic, \artFigSelection) \\
 \texttt{ensemble\_elliptic\_pp\_multiseed} & unsupervised detectors, calibrated and rank fusion (\artTabElliptic) \\
 \texttt{baselines\_elliptic\_pp\_calib\_multiseed} & B3 trained on steps 1--29, $0.8012$ \\
 \texttt{fusion\_gatv2\_b3\_multiseed} & calibrated fusion of GATv2 and B3, $0.7760$ \\
 \texttt{significance\_elliptic\_pp\_multiseed} & paired bootstrap tests (Table~\ref{tab:bootstrap}) \\
-\texttt{derived\_numbers} & windows before and after step 43, ties in the procurement queue, lift of the probe, Wilson interval \\
+\texttt{significance\_elliptic\_pp\_search} & the same tests for the two tuned networks (Table~\ref{tab:bootstrap}) \\
+\texttt{derived\_numbers} & windows before and after step 43, ties in the procurement queue, Holm correction, Wilson interval \\
+\texttt{derived\_classification} & ROC-AUC, precision, recall, and F1 of the main models (Table~\ref{tab:classification}) \\
+\texttt{compute\_cost\_elliptic\_pp} & size and speed of the detectors (Table~\ref{tab:cost}) \\
 \texttt{normalisation\_rescore\_elliptic\_pp} & GATv2 with statistics of the test graph, $0.6853 \pm 0.0052$ (\artTabProtocol) \\
 \texttt{gnn\_elliptic\_pp\_gatv2\_focal\_pergraphnorm\_multiseed} & check of the re-scoring run at seed 0 \\
 \texttt{gnn\_elliptic\_pp\_gatv2\_focal} & the headline GATv2 at seed 0, $0.5492$ (\artTabAblation) \\
@@ -184,7 +187,7 @@ Config (\texttt{configs/experiment/}) & Produces \\
 Dedicated leakage tests enforce the protocol of \artSecProtocol. They cover the inductive splits in time,
 the computation of features as of a date, the isolation of held-out countries and markets, and the rules of
 the review queue. The suite runs as its own step on every push, so a change that reintroduces leakage breaks
-the build. The full suite comprises 453 tests.
+the build. The full suite comprises 457 tests.
 
 Reproducibility was checked across machines. The deterministic tree baselines, one fold of the held-out
 countries, and the matrix of held-out markets reproduce byte for byte on a second laptop. With the stored encoder weights, the probe from procurement to financial data also
@@ -300,8 +303,8 @@ from the training period and evaluated on the nodes from its test period.
 
 \subsection{Compute}
 All runs used full-batch training on the processors of two laptops with 11th-generation Intel Core chips
-(i7-1195G7 and i5-11300H), each with four cores, eight threads, and 16~GB of memory. One run of GATv2 takes 14
-to 38 minutes, depending on the load of the machine. The runs of the trees over five seeds take about six
+(i7-1195G7 and i5-11300H), each with four cores, eight threads, and 16~GB of memory. One run of the headline GATv2 takes
+14 to 38 minutes, depending on the load of the machine. The runs of the trees over five seeds take about six
 minutes on Elliptic++ and less than a minute on Mendeley. One seed of the Mendeley R-GCN takes a few seconds.
 
 % =====================================================================
@@ -311,7 +314,9 @@ minutes on Elliptic++ and less than a minute on Mendeley. One seed of the Mendel
 
 \subsection{Paired Comparisons}
 Table~\ref{tab:bootstrap} gives the paired bootstrap tests behind the comparisons on Elliptic++. Every $p$ value
-sits at the resolution floor of 2,000 resamples, $2/2001 \approx 0.001$, and should be read as $p<0.001$.
+sits at the resolution floor of 2,000 resamples, $2/2001 \approx 0.001$, and should be read as $p<0.001$. After a
+Holm correction over all 24 tests, five seed pairs and one seed average for each of the four comparisons, the largest
+adjusted $p$ value is $0.024$.
 
 \begin{table}[t]
 \caption{Paired stratified bootstrap with 2,000 resamples over the 16,670 confirmed test nodes. ``Seed pairs''
@@ -328,6 +333,12 @@ Comparison & Difference in AUC-PR & 95\% CI & $p$ \\
 \multicolumn{4}{l}{\textit{GATv2 minus B3}} \\
 \quad Seed pairs & $-0.264$ to $-0.391$ & $[-0.416, -0.238]$ & $<0.001$ \\
 \quad Seed average & $-0.301$ & $[-0.324, -0.276]$ & $<0.001$ \\
+\multicolumn{4}{l}{\textit{GATv2 from the random search minus B3}} \\
+\quad Seed pairs & $-0.225$ to $-0.324$ & $[-0.351, -0.204]$ & $<0.001$ \\
+\quad Seed average & $-0.264$ & $[-0.287, -0.242]$ & $<0.001$ \\
+\multicolumn{4}{l}{\textit{GraphSAGE from the random search minus B3}} \\
+\quad Seed pairs & $-0.340$ to $-0.429$ & $[-0.453, -0.314]$ & $<0.001$ \\
+\quad Seed average & $-0.375$ & $[-0.400, -0.349]$ & $<0.001$ \\
 \multicolumn{4}{l}{\textit{Calibrated minus rank fusion}} \\
 \quad Seed pairs & $0.342$ to $0.471$ & $[0.314, 0.500]$ & $<0.001$ \\
 \quad Seed average & $0.444$ & $[0.413, 0.474]$ & $<0.001$ \\
@@ -360,19 +371,31 @@ Steps & Confirmed & Base rate & GATv2 & B3 \\
 
 \subsection{Hyperparameter Search}
 \label{app:search}
-A random search tests whether hand-chosen settings hold the R-GCN back on Mendeley. We drew 24 distinct
-configurations at random before any of them was trained. Each draws the width of a layer (32, 64, or 128), one to three
-layers, a dropout of $0$, $0.3$, or $0.5$, and a learning rate of $0.001$, $0.003$, or $0.01$. It also draws a weight decay
-of $0$, $0.0005$, or $0.005$, the focal loss or weighted cross-entropy, and the inputs. These are the structural template
-alone or the template with the award screens. Everything else follows the protocol of the article. Each configuration is
-trained at seed 0. The one with the highest validation AUC-PR is then trained on the other four seeds.
+A random search tests whether hand-chosen settings hold the GNNs back. The configurations were drawn at random before
+any of them was trained, 12 of GATv2 and 12 of GraphSAGE for the Elliptic++ transactions and 24 of R-GCN for the
+Mendeley firms. Each draws the output width of a layer (64, 128, or 256 on Elliptic++ and 32, 64, or 128 on Mendeley),
+one to three layers, and a dropout of $0$, $0.3$, or $0.5$. It also draws a learning rate of $0.001$, $0.003$, or $0.01$, a
+weight decay of $0$, $0.0005$, or $0.005$, and the focal loss or weighted cross-entropy. GATv2 uses two or four attention
+heads, which share the width. R-GCN reads the structural template alone or with the award screens. Everything else
+follows the protocol of the article. Each configuration is trained at seed 0. For each architecture, the one with the
+highest validation AUC-PR is then trained on the other four seeds.
 
-Table~\ref{tab:searchmendeley} lists every trial. No configuration reaches the base rate of $0.358$. Test AUC-PR ranges from
+\textit{Elliptic++.} Table~\ref{tab:searchelliptic} lists every trial. Test AUC-PR ranges from $0.248$ to $0.589$ with a
+median of $0.431$. For GATv2, validation picks a configuration that ranks sixth of 12 on test and reaches
+$0.5372 \pm 0.0348$ over five seeds. For GraphSAGE, it picks one that ranks ninth of 12 and reaches $0.4227 \pm 0.0365$. The rank
+correlation between validation and test AUC-PR is $0.14$ over all 24 trials ($p=0.50$), $0.24$ within GATv2 ($p=0.44$), and
+$0.31$ within GraphSAGE ($p=0.33$). The four configurations that are best on test data all have one layer and the
+strongest weight decay, $0.005$, which agrees with the effect of weight decay in Table~\ref{tab:regularizers}. On
+validation data they rank 3rd, 8th, 10th, and 20th. Table~\ref{tab:bootstrap} tests both selected configurations
+against B3. The trials and the reruns took 5.4 hours on a laptop processor.
+
+\textit{Mendeley.} Table~\ref{tab:searchmendeley} lists every trial. No configuration reaches the base rate of $0.358$. Test AUC-PR ranges from
 $0.269$ to $0.322$ with a median of $0.289$. Validation picks a configuration that ranks 22nd of 24 on test. Over five
 seeds it reaches $0.2939 \pm 0.0320$ on test and $0.9490$ on validation. The rank correlation between validation and test
 AUC-PR over the 24 configurations is $0.19$ ($p=0.37$). Tuning therefore does not explain the result of the R-GCN, and
 validation data cannot guide the tuning.
 
+\input{table_search_elliptic}
 \input{table_search_mendeley}
 
 \subsection{Sensitivity of the Review Queues}
@@ -531,6 +554,78 @@ The matcher recognizes nine types of motif: cycle, fan-in, fan-out, pass-through
 bid, partition, and clique. It is implemented independently of the generators that plant motifs, so each checks
 the other. A parameterized test asserts that it recovers all ten planted families, five financial and five
 from procurement, with full recall on test fixtures.
+
+\subsection{Common Classification Metrics}
+\label{app:metrics}
+Many fraud-detection papers report the ROC-AUC and the precision, recall, and F1 score of the positive class at a
+threshold of $0.5$. Table~\ref{tab:classification} gives these metrics for comparison with such work. On Elliptic++, B2 and B3
+reach F1 scores of $0.800$ and $0.821$. These agree with the values that the authors of the dataset report on the same
+split, $0.754$ for XGBoost and $0.828$ for a random forest~\cite{elmougy2023}. Every metric places the trees above the GNNs, but the
+ROC-AUC makes the gap look small. GATv2 reaches $0.864$ against $0.938$ for B3, whereas its AUC-PR is $0.473$ against
+$0.812$. The ROC-AUC also ranks GraphSAGE first among the three GNNs, although GraphSAGE has the lowest AUC-PR and the
+lowest precision at a budget of 100 (\artTabElliptic).
+
+On Mendeley the F1 score misleads. The R-GCN has the highest one, $0.527$, because it flags almost every firm, with a
+recall of $0.998$ and a precision equal to the base rate. Its ROC-AUC of $0.363$ shows that it ranks the firms worse
+than chance. The trees also flag most firms, because the share of cartel firms falls from 87 to 89\% in training to 36\% in
+the test period. A fixed threshold does not survive such a change, which is why the article reports rankings, budgets,
+and base rates.
+
+\begin{table*}[t]
+\caption{Common classification metrics on the confirmed test items (means $\pm$ standard deviations over five seeds).
+Precision, recall, and F1 refer to the positive class at a threshold of $0.5$. ``Random search'' rows are the
+configurations that validation data select.}
+\label{tab:classification}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{llllll}
+\toprule
+Model & AUC-PR & ROC-AUC & Precision & Recall & F1 \\
+\midrule
+\multicolumn{6}{l}{\textit{Elliptic++ transactions, base rate $0.065$}} \\
+\quad B2 XGBoost & $0.804 \pm 0.002$ & $0.930 \pm 0.003$ & $0.876 \pm 0.007$ & $0.736 \pm 0.001$ & $0.800 \pm 0.002$ \\
+\quad B3 XGBoost + graph & $0.812 \pm 0.001$ & $0.938 \pm 0.003$ & $0.935 \pm 0.008$ & $0.732 \pm 0.001$ & $0.821 \pm 0.003$ \\
+\quad GATv2, headline & $0.473 \pm 0.053$ & $0.864 \pm 0.004$ & $0.482 \pm 0.023$ & $0.537 \pm 0.040$ & $0.507 \pm 0.016$ \\
+\quad GATv2, random search & $0.537 \pm 0.035$ & $0.862 \pm 0.007$ & $0.478 \pm 0.013$ & $0.598 \pm 0.009$ & $0.531 \pm 0.009$ \\
+\quad GraphSAGE, random search & $0.423 \pm 0.036$ & $0.877 \pm 0.006$ & $0.478 \pm 0.023$ & $0.574 \pm 0.043$ & $0.520 \pm 0.018$ \\
+\midrule
+\multicolumn{6}{l}{\textit{Mendeley firms, base rate $0.358$}} \\
+\quad B2 XGBoost & $0.385 \pm 0.010$ & $0.530 \pm 0.003$ & $0.342 \pm 0.003$ & $0.902 \pm 0.006$ & $0.496 \pm 0.004$ \\
+\quad B3 XGBoost + graph & $0.375 \pm 0.009$ & $0.490 \pm 0.009$ & $0.348 \pm 0.003$ & $0.914 \pm 0.021$ & $0.504 \pm 0.005$ \\
+\quad B2 + screens & $0.455 \pm 0.008$ & $0.545 \pm 0.004$ & $0.361 \pm 0.003$ & $0.862 \pm 0.011$ & $0.509 \pm 0.004$ \\
+\quad R-GCN, template & $0.281 \pm 0.009$ & $0.363 \pm 0.009$ & $0.358 \pm 0.000$ & $0.998 \pm 0.003$ & $0.527 \pm 0.001$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Size and Speed}
+\label{app:cost}
+Table~\ref{tab:cost} gives the size and the speed of the main detectors on one laptop processor. For the trees, the
+time covers the whole run from the stored graph to the scored test nodes, with the computation of the features. For the
+GNNs, it is the median of the recorded training times of five seeds, which leave the features out. The comparison
+therefore favors the GNNs. A whole run of B3 nevertheless takes 26 seconds, against 16.6 minutes for training
+the headline GATv2 once. After training, both GNNs score all 203,769 transactions within a few seconds, so the
+difference lies in the training. The times depend on the load of the machine.
+
+\begin{table}[t]
+\caption{Size and speed on Elliptic++ transactions (one laptop processor, four cores, no GPU). Tree rows time the whole
+run. GNN rows give the median training time of five seeds and the median time of three forward passes over all nodes.}
+\label{tab:cost}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+Model & Parameters & Training & Scoring \\
+\midrule
+B2 XGBoost & 400 trees & 17 s & included \\
+B3 XGBoost + graph & 400 trees & 26 s & included \\
+GATv2, headline & 227,585 & 16.6 min & 5.4 s \\
+GraphSAGE, random search & 536,321 & 13.7 min & 3.3 s \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 % =====================================================================
 \section{Language-Model Assistant}
