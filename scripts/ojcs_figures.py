@@ -6,8 +6,9 @@ Computer Society asks for (first author's last name, then the figure number).
 
 * Figure 2: a compact, page-wide system diagram. The full diagram of the other
   versions needs half a page.
-* Figure 5: validation and test AUC-PR for every training variant of the
-  five-seed noise and regularization study, ranked by validation AUC-PR.
+* Figure 5: validation against test AUC-PR for the 24 trials of the random
+  search (seed 0) and the eight training variants of the noise and
+  regularization study (five-seed means).
 
 Like ``paper_figures.py``, every plotted number is read from an artifact under
 ``eval_outputs/``.
@@ -166,7 +167,7 @@ def fig_architecture() -> None:
 
 
 # --------------------------------------------------------------------------
-# Figure 5 -- validation and test for every training variant
+# Figure 5 -- validation against test AUC-PR for every GNN that was trained
 # --------------------------------------------------------------------------
 def _runs(doc: dict[str, Any]) -> list[dict[str, Any]]:
     runs = doc["per_seed"]
@@ -174,61 +175,116 @@ def _runs(doc: dict[str, Any]) -> list[dict[str, Any]]:
     return sorted(runs, key=lambda r: int(r["seed"]))
 
 
-def _arm(path: str) -> dict[str, Any]:
+def _arm(path: str) -> tuple[float, float]:
+    """Mean validation and test AUC-PR of a five-seed campaign."""
     doc = pf._load(path)
-    runs = _runs(doc)
-    return {
-        "val": statistics.mean(float(r["best_val_auc_pr"]) for r in runs),
-        "test": float(doc["aggregate"]["auc_pr_mean"]),
-        "sd": float(doc["aggregate"]["auc_pr_std"]),
-        "seeds": [float(r["auc_pr"]) for r in runs],
-    }
+    val = statistics.mean(float(r["best_val_auc_pr"]) for r in _runs(doc))
+    return val, float(doc["aggregate"]["auc_pr_mean"])
 
 
-def fig_selection() -> None:
+def fig_selection(search: dict[str, Any] | None = None) -> None:
+    search = search or pf._load("elliptic_pp/gnn_search/search.json")
+    trees = pf._load("elliptic_pp/baselines_multiseed/baselines_multiseed.json")
+    b3 = float(trees["baselines"]["b3_xgb_graph"]["auc_pr_mean"])
     root = "elliptic_pp/gnn_gatv2_focal"
     curve = pf._load("elliptic_pp/label_noise_curve_5seed/noise_curve.json")["curve"]
-    arms = {
-        "dropout 0.5": _arm(f"{root}_do_multiseed/multiseed.json"),
-        "label smoothing 0.1": _arm(f"{root}_ls_multiseed/multiseed.json"),
-        "clean labels (headline)": _arm(f"{root}_multiseed/multiseed.json"),
-        "weight decay 0.005": _arm(f"{root}_wd_multiseed/multiseed.json"),
-        "stopping patience 5": _arm(f"{root}_es_multiseed/multiseed.json"),
+    variants = [
+        _arm(f"{root}{s}_multiseed/multiseed.json") for s in ("", "_do", "_ls", "_wd", "_es")
+    ]
+    variants += [(float(c["val_auc_pr_mean"]), float(c["auc_pr_mean"])) for c in curve[1:]]
+
+    fig, axes = plt.subplots(
+        1,
+        2,
+        figsize=(pf.SINGLE, 2.62),
+        sharey=True,
+        gridspec_kw={"width_ratios": [1, 2.7], "wspace": 0.06},
+    )
+    marks = {
+        "gatv2": {"marker": "o", "color": pf.NAVY, "label": "GATv2, random search"},
+        "graphsage": {"marker": "^", "color": pf.TEAL, "label": "GraphSAGE, random search"},
     }
-    for c, pct in zip(curve[1:], (5, 10, 20), strict=True):
-        arms[f"label noise {pct}%"] = {
-            "val": c["val_auc_pr_mean"],
-            "test": c["auc_pr_mean"],
-            "sd": c["auc_pr_std"],
-            "seeds": c.get("auc_pr_per_seed"),
-        }
-    rows = sorted(arms.items(), key=lambda kv: -kv[1]["val"])
-    fig, ax = plt.subplots(figsize=(pf.SINGLE, 2.45))
-    for i, (_, a) in enumerate(rows):
-        ax.plot([a["test"], a["val"]], [i, i], color=pf.RULE, lw=1.0, zorder=2)
-        ax.plot(a["val"], i, "o", ms=5.2, mfc="white", mec=pf.BRICK, mew=1.1, zorder=4)
-        ax.errorbar(
-            a["test"],
-            i,
-            xerr=a["sd"],
-            fmt="s",
-            ms=4.8,
-            color=pf.NAVY,
-            elinewidth=0.8,
-            capsize=2.0,
-            capthick=0.8,
-            zorder=4,
+    for ax in axes:
+        ax.axhline(b3, color=pf.MUTED, lw=1.1, ls=(0, (5, 2)), zorder=2)
+        for model, mark in marks.items():
+            pts = [t for t in search["trials"] if t["model"] == model]
+            ax.scatter(
+                [t["val_auc_pr"] for t in pts],
+                [t["test_auc_pr"] for t in pts],
+                s=34,
+                edgecolors="white",
+                linewidths=0.7,
+                zorder=4,
+                **mark,
+            )
+        ax.scatter(
+            [v for v, _ in variants],
+            [s for _, s in variants],
+            s=27,
+            marker="s",
+            facecolors="white",
+            edgecolors=pf.BRICK,
+            linewidths=1.1,
+            zorder=3,
+            label="GATv2, training variants",
         )
-    ax.set_yticks(range(len(rows)), [name for name, _ in rows])
-    ax.tick_params(axis="y", length=0, labelcolor=pf.INK)
-    ax.set_ylim(len(rows) - 0.4, -0.6)
-    ax.set_xlim(0.33, 1.0)
-    ax.set_xlabel("AUC-PR (mean of five seeds)")
-    pf._tidy(ax, grid="x")
-    ax.plot([], [], "s", ms=4.8, color=pf.NAVY, label="test (± 1 s.d.)")
-    ax.plot([], [], "o", ms=5.2, mfc="white", mec=pf.BRICK, mew=1.1, label="validation")
-    ax.legend(
-        loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=8.0, handletextpad=0.2
+        pf._tidy(ax, grid="both")
+    left, right = axes
+    left.set_xlim(0.52, 0.82)
+    left.set_xticks([0.6, 0.7, 0.8])
+    right.set_xlim(0.86, 0.96)
+    right.set_xticks([0.88, 0.90, 0.92, 0.94, 0.96])
+    left.set_ylim(0.2, 0.9)
+    right.spines["left"].set_visible(False)
+    right.tick_params(axis="y", length=0)
+    slash = {
+        "marker": [(-0.6, -1), (0.6, 1)],
+        "ms": 6,
+        "ls": "none",
+        "color": pf.MUTED,
+        "mew": 0.8,
+        "clip_on": False,
+    }
+    left.plot([1], [0], transform=left.transAxes, **slash)
+    right.plot([0], [0], transform=right.transAxes, **slash)
+    right.text(0.862, b3 + 0.014, f"boosted trees (B3), {b3:.3f}", fontsize=8.0, va="bottom")
+    left.text(0.67, 0.655, "label\nnoise", fontsize=8.0, ha="center", va="center", linespacing=1.0)
+    notes = {
+        "selected": ("picked by\nvalidation", (0.9505, 0.270)),
+        "best_on_test": ("best on test", (0.883, 0.618)),
+    }
+    for key, (text, where) in notes.items():
+        point = search["overall"][key]
+        right.annotate(
+            text,
+            xy=(point["val_auc_pr"], point["test_auc_pr"]),
+            xytext=where,
+            fontsize=8.0,
+            ha="center",
+            va="center",
+            linespacing=1.0,
+            arrowprops={
+                "arrowstyle": "-",
+                "color": pf.INK,
+                "lw": 0.6,
+                "shrinkA": 1,
+                "shrinkB": 3.5,
+            },
+            zorder=5,
+        )
+    left.set_ylabel("test AUC-PR")
+    fig.supxlabel("validation AUC-PR", fontsize=8.5, y=-0.03)
+    handles, names = right.get_legend_handles_labels()
+    fig.legend(
+        handles,
+        names,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 0.895),
+        ncol=2,
+        fontsize=8.0,
+        handletextpad=0.1,
+        columnspacing=1.0,
+        labelspacing=0.25,
     )
     _save(fig, "garg-fig5.pdf")
 

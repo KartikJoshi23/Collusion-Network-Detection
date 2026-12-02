@@ -3,7 +3,7 @@
 The entries come from the ``thebibliography`` of the IEEE version, whose
 details were checked against their sources (``paper/references_check.md``),
 plus the entries that only the OJ-CS version cites, listed in ``NEW`` below and
-checked on Crossref and IEEE Xplore on 2 December 2026. The Computer Society
+checked on Crossref and IEEE Xplore on 2 and 3 December 2026. The Computer Society
 asks for every author, so ``FULL_AUTHORS`` replaces each "et al.".
 
 Output: ``paper/ojcs/references_ojcs.tex`` and
@@ -49,6 +49,28 @@ FULL_AUTHORS = {  # Crossref author lists
 }
 
 NEW = {
+    "wu2023web3": (
+        r"J. Wu, K. Lin, D. Lin, Z. Zheng, H. Huang, and Z. Zheng, ``Financial crimes in "
+        r"Web3-empowered metaverse: Taxonomy, countermeasures, and opportunities,'' \emph{IEEE "
+        r"Open J. Comput. Soc.}, vol.~4, pp.~37--49, 2023, doi:10.1109/OJCS.2023.3245801."
+    ),
+    "cao2025": (
+        r"J. Cao, W. Zheng, Y. Ge, and J. Wang, ``DriftShield: Autonomous fraud detection via "
+        r"actor-critic reinforcement learning with dynamic feature reweighting,'' \emph{IEEE Open "
+        r"J. Comput. Soc.}, vol.~6, pp.~1166--1177, 2025, doi:10.1109/OJCS.2025.3587001."
+    ),
+    "almaraz2025": (
+        r"J. G. Almaraz-Rivera, J. A. Cantoral-Ceballos, J. F. Botero, F. J. Mu\~{n}oz, and B. D. "
+        r"Martinez, ``Hyphatia: A card-not-present fraud detection system based on self-supervised "
+        r"tabular learning,'' \emph{IEEE Open J. Comput. Soc.}, vol.~6, pp.~812--821, 2025, "
+        r"doi:10.1109/OJCS.2025.3570600."
+    ),
+    "amber2026": (
+        r"S. T. Amber, H. Ghafoor, P. D. Thanh, and C.-H. Hsia, ``Reinforcing CBDC integrity: A "
+        r"novel anti money laundering solution by integrating blockchain, machine learning, and "
+        r"taint analysis,'' \emph{IEEE Open J. Comput. Soc.}, vol.~7, pp.~514--527, 2026, "
+        r"doi:10.1109/OJCS.2026.3666199."
+    ),
     "deprez2026": (
         r"B. Deprez, T. Vanderschueren, B. Baesens, T. Verdonck, and W. Verbeke, ``Network "
         r"analytics for anti-money laundering---A systematic literature review and experimental "

@@ -5,8 +5,9 @@ sections as plain text. This script compares those names with the numbers in
 the ``.aux`` files of the last build:
 
 * every ``\\art...`` macro of the supplement against the article's label;
-* every "Section S...", "Table S..." and "Figure S..." in the article against
-  the labels that exist in the supplement.
+* every ``\\sup...`` macro of the article against the supplement's label;
+* every other "Section S...", "Table S..." and "Figure S..." in the article
+  against the labels that exist in the supplement.
 
 Usage (after building both files into ``paper/build/ojcs``)::
 
@@ -41,9 +42,20 @@ MACRO_LABELS = {
     "artSecSelection": "sec:rq3",
     "artSecExplain": "sec:rq4",
 }
-KINDS = {"tab": "Table", "fig": "Figure", "sec": "Section"}
+SUPPLEMENT_LABELS = {
+    "supMap": "app:repro",
+    "supMethods": "app:methods",
+    "supSearch": "app:search",
+    "supQueues": "app:queues",
+    "supDiagnoses": "app:diagnoses",
+    "supMetrics": "app:metrics",
+    "supCost": "app:cost",
+    "supAssistant": "app:assistant",
+    "supLabels": "fig:labeleff",
+}
+KINDS = {"tab": "Table", "fig": "Figure", "sec": "Section", "app": "Section"}
 LABEL = re.compile(r"\\newlabel\{([^}@]+)\}\{\{(.*?)\}\{(\d+)\}")
-MACRO = re.compile(r"\\newcommand\{\\(art\w+)\}\{([^}]*)\}")
+MACRO = re.compile(r"\\newcommand\{\\((?:art|sup)\w+)\}\{([^}]*)\}")
 NAMED = re.compile(r"\b(Section|Table|Figure)s?~(S\d+(?:-[A-Z])?)")
 
 
@@ -58,15 +70,23 @@ def check() -> list[str]:
     supplement_tex = (OJCS / f"{SUPPLEMENT}.tex").read_text(encoding="utf-8")
     problems = []
 
-    macros = dict(MACRO.findall(supplement_tex))
-    if set(macros) != set(MACRO_LABELS):
-        problems.append(f"macros and labels differ: {sorted(set(macros) ^ set(MACRO_LABELS))}")
-    for macro, label in MACRO_LABELS.items():
-        expected = f"{KINDS[label.split(':')[0]]}~{article[label]}"
-        if macros.get(macro) != expected:
-            problems.append(f"\\{macro} prints {macros.get(macro)!r}, the article has {expected!r}")
+    for where, tex, wanted, target in (
+        ("supplement", supplement_tex, MACRO_LABELS, article),
+        ("article", article_tex, SUPPLEMENT_LABELS, supplement),
+    ):
+        macros = dict(MACRO.findall(tex))
+        if set(macros) != set(wanted):
+            problems.append(
+                f"{where}: macros and labels differ: {sorted(set(macros) ^ set(wanted))}"
+            )
+        for macro, label in wanted.items():
+            expected = f"{KINDS[label.split(':')[0]]}~{target.get(label)}"
+            if macros.get(macro) != expected:
+                problems.append(
+                    f"{where}: \\{macro} prints {macros.get(macro)!r}, the build has {expected!r}"
+                )
 
-    body = re.sub(r"(?<!\\)%.*$", "", article_tex, flags=re.M)
+    body = MACRO.sub("", re.sub(r"(?<!\\)%.*$", "", article_tex, flags=re.M))
     known = set(supplement.values())
     for kind, number in NAMED.findall(body):
         if number not in known:
