@@ -93,6 +93,16 @@ def _train_once(
     return train_gnn(trial_config(base, model, params, seed, out))
 
 
+def _metrics(record: dict[str, Any]) -> dict[str, float]:
+    """Validation and test AUC-PR of a run and its precision at each budget."""
+    level = record["node_level"]
+    return {
+        "val": record["best_val_auc_pr"],
+        "test": level["auc_pr"],
+        **{k: v for k, v in level.items() if k.startswith("precision@")},
+    }
+
+
 def _rank(values: list[float], index: int) -> int:
     """1 for the highest value."""
     return 1 + sum(v > values[index] for v in values)
@@ -146,23 +156,21 @@ def run_gnn_search(config: dict[str, Any] | str | Path) -> dict[str, Any]:
             )
 
     by_model: dict[str, Any] = {}
+    rerun_seconds = 0.0
     for model in drawn:
         summary = _summary([t for t in trials if t["model"] == model])
         picked = summary["selected"]
-        runs = [{"seed": seeds[0], "val": picked["val_auc_pr"], "test": picked["test_auc_pr"]}]
+        trial_dir = root / model / f"trial_{picked['trial']:02d}"
+        record = json.loads((trial_dir / "run.json").read_text("utf-8"))
+        runs = [{"seed": seeds[0], **_metrics(record)}]
         for seed in seeds[1:]:
             out = root / model / "selected" / f"trial_{picked['trial']:02d}_seed_{seed}"
             record = _train_once(base, model, picked["params"], seed, out)
-            runs.append(
-                {
-                    "seed": seed,
-                    "val": record["best_val_auc_pr"],
-                    "test": record["node_level"]["auc_pr"],
-                }
-            )
+            rerun_seconds += record["train_seconds"]
+            runs.append({"seed": seed, **_metrics(record)})
         spread = {
             f"{name}_{stat}": float(fn([r[name] for r in runs]))
-            for name in ("val", "test")
+            for name in (k for k in runs[0] if k != "seed")
             for stat, fn in (
                 ("mean", np.mean),
                 ("std", lambda v: np.std(v, ddof=1) if len(v) > 1 else 0.0),
@@ -183,7 +191,7 @@ def run_gnn_search(config: dict[str, Any] | str | Path) -> dict[str, Any]:
         "trials": trials,
         "by_model": by_model,
         "overall": _summary(trials),
-        "train_hours": round(sum(t["train_seconds"] for t in trials) / 3600, 2),
+        "train_hours": round((rerun_seconds + sum(t["train_seconds"] for t in trials)) / 3600, 2),
     }
     (root / "search.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"

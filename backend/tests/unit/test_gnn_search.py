@@ -70,6 +70,7 @@ def _script(monkeypatch, calls: list[str], scores: dict[int, tuple[float, float]
             "train_seconds": 1.0,
             "node_level": {
                 "auc_pr": test + 0.01 * cfg["seed"],
+                "precision@4": 0.5 + 0.1 * cfg["seed"],
                 "n_confirmed": 12,
                 "prevalence_baseline": 0.25,
             },
@@ -112,6 +113,8 @@ class TestSelection:
         spread = report["by_model"]["graphsage"]["selected_over_seeds"]
         assert spread["test_mean"] == pytest.approx(0.31)
         assert spread["test_std"] == pytest.approx(0.01)
+        assert spread["precision@4_mean"] == pytest.approx(0.6)
+        assert report["train_hours"] == 0.0  # five runs of one second
         # validation ranks the trials 0 > 2 > 1, test ranks them 1 > 2 > 0
         assert report["overall"]["spearman_val_test"] == pytest.approx(-1.0)
         assert report["overall"]["median_test_auc_pr"] == pytest.approx(0.40)
