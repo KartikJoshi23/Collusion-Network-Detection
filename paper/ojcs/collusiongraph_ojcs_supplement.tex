@@ -1,0 +1,583 @@
+% =====================================================================
+%  Supplemental material for the OJ-CS version of "One Stack, Two Ledgers"
+%
+%  The Computer Society counts appendixes as separate supplemental material,
+%  outside the 12-page limit. References to the article's own tables, figures
+%  and sections use the \art... macros below, because the two files compile
+%  separately. scripts/ojcs_crossrefs.py checks them against both builds.
+% =====================================================================
+\documentclass[journal]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage[font=footnotesize,labelfont=bf,labelsep=period,justification=justified,singlelinecheck=false]{caption}
+\usepackage{hyperref}
+\hypersetup{hidelinks=true,
+  pdftitle={Supplemental Material: One Stack, Two Ledgers: Budget-Evaluated, Explainable Collusion Screening Across Illicit-Finance and Procurement Networks},
+  pdfauthor={Rachit Garg, Kartik Joshi, Prem Kukreja, Gagandeep Singh, Samuel Alex}}
+\graphicspath{{figures/}}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thesectiondis}{S\arabic{section}.}
+\renewcommand{\thesubsection}{\thesection-\Alph{subsection}}
+\renewcommand{\thesubsectiondis}{\Alph{subsection}.}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\tablename}{Table}
+\renewcommand{\figurename}{Figure}
+% The two configuration tables fill a page. Looser float limits keep them, and the
+% tables after them, close to their text.
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.5}
+\renewcommand{\dblfloatpagefraction}{0.5}
+\setcounter{topnumber}{4}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{6}
+
+% Article cross-references
+\newcommand{\artTabSettings}{Table~2}
+\newcommand{\artTabElliptic}{Table~3}
+\newcommand{\artTabMendeley}{Table~4}
+\newcommand{\artTabMarkets}{Table~5}
+\newcommand{\artTabInjection}{Table~6}
+\newcommand{\artTabProbe}{Table~7}
+\newcommand{\artTabAblation}{Table~8}
+\newcommand{\artTabExplainers}{Table~9}
+\newcommand{\artTabProtocol}{Table~10}
+\newcommand{\artFigSteps}{Figure~3}
+\newcommand{\artFigTransfer}{Figure~4}
+\newcommand{\artFigSelection}{Figure~5}
+\newcommand{\artSecProtocol}{Section~IV-E}
+\newcommand{\artSecSelection}{Section~V-C}
+\newcommand{\artSecExplain}{Section~V-D}
+
+\begin{document}
+
+\title{Supplemental Material for ``One Stack, Two Ledgers: Budget-Evaluated, Explainable Collusion
+Screening Across Illicit-Finance and Procurement Networks''}
+\author{Rachit~Garg, Kartik~Joshi, Prem~Kukreja, Gagandeep~Singh, and~Samuel~Alex}
+\markboth{Supplemental Material}{Garg \MakeLowercase{\textit{et al.}}: One Stack, Two Ledgers}
+\maketitle
+
+\noindent This supplement accompanies the article of the same title. Section~\ref{app:repro} maps every
+published number to the configuration that produces it. Section~\ref{app:guarantees} states what the test
+suite guarantees. Section~\ref{app:methods} gives every split, feature, rule, and setting.
+Section~\ref{app:results} reports additional results. Section~\ref{app:assistant} describes the
+language-model assistant and its release gate, and Section~\ref{app:study} describes the practitioner study.
+Labels that start with S refer to this supplement; all others refer to the article.
+
+% =====================================================================
+\section{Number-to-Config Map}
+\label{app:repro}
+% =====================================================================
+Tables~\ref{tab:reprofin} and~\ref{tab:reproproc} link the numbers of the article and of this supplement to
+the committed configurations that produce them. Any row can be reproduced with the command
+\begin{center}
+\footnotesize\texttt{collusiongraph <verb> -c <config>.yaml}
+\end{center}
+where the verb is \texttt{train}, \texttt{score}, \texttt{explain}, or \texttt{eval}. Outputs are
+written to a results directory that is never committed. Two tests guard the map. One fails when a table names a configuration
+that does not exist, and the other keeps the full map in the repository consistent with the
+configuration directory. A separate audit script recomputes every printed value from the stored
+artifact behind it.
+
+\begin{table*}[tp]
+\caption{Configurations behind the results on financial data. Rows with several seeds run seeds 0 to 4 and
+are resumable.}
+\label{tab:reprofin}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.47\textwidth}p{0.49\textwidth}@{}}
+\toprule
+Config (\texttt{configs/experiment/}) & Produces \\
+\midrule
+\texttt{baselines\_elliptic\_pp} & B1, $0.0576$ (\artTabElliptic) \\
+\texttt{baselines\_elliptic\_pp\_multiseed} & B2 $0.8039$ and B3 $0.8123$ (\artTabElliptic), AUC-PR per step (\artFigSteps) \\
+\texttt{baselines\_elliptic\_pp\_local\_multiseed} & B2 $0.7879$ and B3 $0.7959$ on the local columns (\artTabElliptic) \\
+\texttt{gnn\_elliptic\_pp\_gatv2\_focal\_multiseed} & the headline GATv2, $0.4729 \pm 0.0525$ (\artTabElliptic) \\
+\texttt{gnn\_elliptic\_pp\_gatv2\_wce\_multiseed} & GATv2 with weighted cross-entropy, $0.4388 \pm 0.0505$ (\artTabElliptic) \\
+\texttt{gnn\_search\_elliptic\_pp} & random search over GATv2 and GraphSAGE (Section~\ref{app:search}) \\
+\texttt{ensemble\_elliptic\_pp\_multiseed} & unsupervised detectors, calibrated and rank fusion (\artTabElliptic) \\
+\texttt{baselines\_elliptic\_pp\_calib\_multiseed} & B3 trained on steps 1--29, $0.8012$ \\
+\texttt{fusion\_gatv2\_b3\_multiseed} & calibrated fusion of GATv2 and B3, $0.7760$ \\
+\texttt{significance\_elliptic\_pp\_multiseed} & paired bootstrap tests (Table~\ref{tab:bootstrap}) \\
+\texttt{derived\_numbers} & windows before and after step 43, ties in the procurement queue, lift of the probe, Wilson interval \\
+\texttt{normalisation\_rescore\_elliptic\_pp} & GATv2 with statistics of the test graph, $0.6853 \pm 0.0052$ (\artTabProtocol) \\
+\texttt{gnn\_elliptic\_pp\_gatv2\_focal\_pergraphnorm\_multiseed} & check of the re-scoring run at seed 0 \\
+\texttt{gnn\_elliptic\_pp\_gatv2\_focal} & the headline GATv2 at seed 0, $0.5492$ (\artTabAblation) \\
+\texttt{gnn\_elliptic\_pp\_gatv2\_focal\_unidir} & without reverse edges, $0.3549$ (\artTabAblation) \\
+\texttt{gnn\_elliptic\_pp\_gatv2\_focal\_multi} & with the structural channel, $0.3781$ (\artTabAblation) \\
+\texttt{gnn\_elliptic\_pp\_gatv2\_focal\_line} & with the line-graph channel, $0.4986$ (\artTabAblation) \\
+\texttt{gnn\_elliptic\_pp\_gatv2\_focal\_cf} & with context fusion, $0.3242$ (\artTabAblation) \\
+\texttt{label\_noise\_elliptic\_pp\_5seed} & label noise of 5\%, 10\%, and 20\% (\artFigSelection, Figure~\ref{fig:noise}) \\
+\texttt{gnn\_elliptic\_pp\_gatv2\_focal\_wd\_multiseed} & weight decay of $0.005$ (Table~\ref{tab:regularizers}) \\
+\texttt{gnn\_elliptic\_pp\_gatv2\_focal\_do\_multiseed} & dropout of $0.5$ (Table~\ref{tab:regularizers}) \\
+\texttt{gnn\_elliptic\_pp\_gatv2\_focal\_ls\_multiseed} & label smoothing (Table~\ref{tab:regularizers}) \\
+\texttt{gnn\_elliptic\_pp\_gatv2\_focal\_es\_multiseed} & early stopping with a patience of 5 (Table~\ref{tab:regularizers}) \\
+\texttt{gnn\_elliptic\_pp\_gatv2\_focal\_valwin\_multiseed} & validation on steps 32--34 (Table~\ref{tab:regularizers}) \\
+\texttt{alert\_queue\_elliptic\_pp\_ensemble} & the queue of 254 transaction groups \\
+\texttt{sensitivity\_elliptic\_pp} & its sensitivity to suppression and to the hit rule (Section~\ref{app:queues}) \\
+\texttt{gnn\_elliptic\_actor\_rgcn\_multiseed} & R-GCN on the actor graph, $0.3400 \pm 0.0632$ \\
+\texttt{alert\_queue\_elliptic\_actor\_multiseed} & the actor queue of each seed, P@50 $0.14 \pm 0.03$ (\artTabProtocol) \\
+\texttt{gnn\_elliptic\_actor\_rgcn} & the actor R-GCN at seed 0 \\
+\texttt{alert\_queue\_elliptic\_actor} & the seed-0 actor queue that the explanations use \\
+\texttt{explainer\_metrics\_elliptic\_pp} & the comparison of explainers (\artTabExplainers) \\
+\texttt{explanations\_elliptic\_pp} & evidence for 50 financial alerts, 15 with a proven motif \\
+\texttt{explanations\_elliptic\_actor} & evidence for 20 actor alerts, 15 with a proven motif \\
+\texttt{baselines\_amlworld} & trees on AMLworld, $0.0063$ and $0.0062$ \\
+\texttt{diagnose\_below\_chance} & diagnoses of scores below the base rate (Section~\ref{app:diagnoses}) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[tp]
+\caption{Configurations behind the results on procurement data, on transfer, and on the practitioner study.}
+\label{tab:reproproc}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.47\textwidth}p{0.49\textwidth}@{}}
+\toprule
+Config (\texttt{configs/experiment/}) & Produces \\
+\midrule
+\texttt{baselines\_mendeley\_eu} & B1 $0.3426$ and B4 $0.3811$ (\artTabMendeley) \\
+\texttt{baselines\_mendeley\_eu\_multiseed} & B2 $0.3849$ and B3 $0.3749$ (\artTabMendeley) \\
+\texttt{baselines\_mendeley\_screens\_ablation\_multiseed} & B2 with screens $0.4547$ and B3 with screens $0.3509$ (\artTabMendeley) \\
+\texttt{baselines\_mendeley\_b4\_precomputed} & B4 with screens, $0.3874$ (\artTabMendeley) \\
+\texttt{gnn\_mendeley\_rgcn\_multiseed} & R-GCN on the structural template, $0.2808 \pm 0.0087$ (\artTabMendeley) \\
+\texttt{gnn\_mendeley\_rgcn\_screens\_multiseed} & R-GCN on the template and the award screens, $0.2672 \pm 0.0021$ (\artTabMendeley) \\
+\texttt{gnn\_search\_mendeley} & random search over R-GCN (Section~\ref{app:search}) \\
+\texttt{gnn\_mendeley\_rgcn\_nocomm\_multiseed} & R-GCN without component sizes, $0.2997$ (Section~\ref{app:diagnoses}) \\
+\texttt{gnn\_mendeley\_rgcn} & the R-GCN at seed 0, which the queue uses \\
+\texttt{alert\_queue\_mendeley\_eu} & the queue of 223 procurement groups (\artTabProtocol) \\
+\texttt{sensitivity\_mendeley\_eu} & its sensitivity to suppression and to the hit rule (Section~\ref{app:queues}) \\
+\texttt{explanations\_mendeley\_eu} & evidence for 20 procurement alerts, none with a proven motif \\
+\texttt{transfer\_loco\_matrix\_mendeley} & R-GCN on the seven held-out countries (\artFigTransfer, \artTabMarkets) \\
+\texttt{transfer\_lomo\_matrix\_garcia} & R-GCN on the four held-out markets (\artFigTransfer, \artTabMarkets) \\
+\texttt{transfer\_loco\_matrix\_mendeley\_xgb\_structural} & trees on the structural template, held-out countries (\artTabMarkets) \\
+\texttt{transfer\_lomo\_matrix\_garcia\_xgb\_structural} & trees on the structural template, held-out markets (\artTabMarkets) \\
+\texttt{transfer\_loco\_matrix\_mendeley\_b3} & B3 on the held-out countries (\artTabMarkets) \\
+\texttt{transfer\_lomo\_matrix\_garcia\_b3} & B3 on the held-out markets (\artTabMarkets) \\
+\texttt{transfer\_pooled\_lift} & pooled lift and intervals of R-GCN (Table~\ref{tab:markets}) \\
+\texttt{transfer\_pooled\_lift\_trees} & pooled lift and intervals of the trees (Table~\ref{tab:markets}) \\
+\texttt{cross\_domain\_probe\_proc2fin} & the procurement encoder and its probe on financial data \\
+\texttt{cross\_domain\_probe\_fin2proc} & the financial encoder and its probe on procurement data \\
+\texttt{cross\_domain\_full\_label\_comparison} & all probes with all target labels (\artTabProbe) \\
+\texttt{label\_efficiency\_*} & probes with few target labels (Figure~\ref{fig:labeleff}) \\
+\texttt{injection\_recovery\_ocds\_georgia\_multiseed} & recall of planted motifs (\artTabInjection) \\
+\texttt{practitioner\_study} & the packets of the practitioner study (Section~\ref{app:study}) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% =====================================================================
+\section{Guarantees of the Test Suite}
+\label{app:guarantees}
+% =====================================================================
+Dedicated leakage tests enforce the protocol of \artSecProtocol. They cover the inductive splits in time,
+the computation of features as of a date, the isolation of held-out countries and markets, and the rules of
+the review queue. The suite runs as its own step on every push, so a change that reintroduces leakage breaks
+the build. The full suite comprises 453 tests.
+
+Reproducibility was checked across machines. The deterministic tree baselines, one fold of the held-out
+countries, and the matrix of held-out markets reproduce byte for byte on a second laptop. With the stored encoder weights, the probe from procurement to financial data also
+reproduces exactly, whereas the reverse probe gives $0.2841$ on one machine and $0.2843$ on the other.
+Training a GNN is deterministic on a given machine but depends on the class of machine. A second laptop of
+the same class reproduced GATv2 at seeds 0, 3, and 4 bit for bit, whereas a laptop of another class differed
+by about $0.02$ in AUC-PR. The spread over seeds, about $0.05$, is larger, which is why every learned result
+is reported over five seeds. The release includes pinned dependencies, checksum manifests that record the
+license of each dataset, five datasheets~\cite{gebru2021}, and a model card~\cite{mitchell2019}.
+
+% =====================================================================
+\section{Experimental Details}
+\label{app:methods}
+% =====================================================================
+
+\subsection{Splits}
+\textit{Elliptic++} is split by time step. The training graph holds steps 1--34. The loss uses the confirmed
+nodes of steps 1--29, and early stopping uses AUC-PR on the confirmed nodes of steps 30--34. The test window
+holds steps 35--49. The trees train on steps 1--34.
+
+\textit{Mendeley} is split by the year in which a firm first appears. Training holds the firms first seen up
+to 2013, and the test set holds the 363 confirmed firms first seen from 2014 onward. The R-GCN computes its
+loss on firms first seen up to 2010 and validates on those first seen from 2011 to 2013. The trees train on
+all firms up to 2013. A firm counts as cartel-linked once it holds an award that the release marks as cartel.
+Training labels use only awards dated up to the cutoff, so later findings cannot leak into training, while
+test labels use the full record.
+
+\textit{AMLworld} is split by the first appearance of an account, and the tail after the nominal window is
+removed.
+
+\textit{Held-out markets.} Leave-one-country-out evaluation (Mendeley) and leave-one-market-out evaluation
+(Garc\'ia) hold out one country or market at a time and score it on its own subgraph. Early stopping of the
+R-GCN uses the smallest other group with at least three confirmed firms per class. On Mendeley, C7 validates
+every fold except its own, which C1 validates. On Garc\'ia, the USA validates every fold except its own, which
+Brazil validates. The trees need no early stopping and train on all other groups.
+
+\subsection{Features}
+\textit{Elliptic++} provides 183 node columns: the time step, 93 local features, 72 one-hop aggregates, and 17
+Elliptic++ additions, which include the in-degree, the out-degree, and amounts in bitcoin. GATv2 reads these
+columns. B2 reads them together with a money-flow pack of counts and timing that is computed from the
+transaction edges, which carry no amounts. The ``local'' rows keep only the time step and the 93 local
+features.
+
+\textit{Structural template.} Ten columns describe a node's position in any graph. They are the in-degree, the
+out-degree, the total degree, the mutual-dyad degree, clustering, the k-core number, triangles, burstiness, the size
+of the connected component, and the degree relative to that component. B3 adds two groups of inputs to those of B2. The first
+is this template. The second is the mean of each column over the neighbors of a node, taken over the raw
+columns on Elliptic++ and over the template on Mendeley.
+
+\textit{Procurement.} B2 reads the award screens of B4: the number of awards, the market share, and the
+concentration of buyers. The ``+ screens'' rows add the screens that the publisher computed: the mean and the
+minimum number of bids per lot and the mean relative value. The R-GCN reads the structural template, and a
+second variant also reads the award screens. In the market folds, every input is computed on the subgraph of
+its own market and standardized there. The Garc\'ia data name no buyers, so the concentration of buyers is
+empty in those folds.
+
+\textit{Timing.} Every feature that depends on history is computed as of the training cutoff for training
+nodes and on the full graph for test nodes.
+
+\subsection{Rules and Screens}
+B1 scores a node by the share of rules that it triggers. Each threshold is a percentile fitted on training
+nodes. On Elliptic++ it uses five rules. They flag an in-degree, an out-degree, or a mutual-dyad degree above
+the 99th percentile, a velocity above the 95th, and a median holding time below the 5th. On Mendeley it uses three: number of awards, market share, and concentration of buyers, each above
+its 95th percentile. B4 averages the z-scores of its screens after aligning their directions.
+
+\subsection{Models and Training}
+Table~\ref{tab:hparams} lists the settings of the networks. Every network has two layers and is trained
+full-batch with Adam and a weight decay of $0.0005$. GATv2 uses four attention heads. The focal loss uses
+$\gamma=2$ without class weights. Training stops early on validation AUC-PR and keeps the best epoch.
+XGBoost uses 400 trees of depth 6, a learning rate of $0.1$, the histogram method, and a weight on the positive
+class equal to the ratio of negatives to positives. The runs over five seeds sample $0.8$ of the rows and of
+the columns for each tree. Neither the trees nor the networks in Table~\ref{tab:hparams} were tuned. The
+trees use common settings, and the settings of the networks were chosen by hand. Section~\ref{app:search}
+tests whether tuning the networks changes the conclusions.
+
+\begin{table}[t]
+\caption{Settings of the networks. Widths are per attention head for GATv2. ``Patience'' is the number of
+epochs without an improvement on validation data before training stops.}
+\label{tab:hparams}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Width & Dropout & Rate & Epochs & Patience \\
+\midrule
+GATv2, transactions & 64 & 0.3 & 0.005 & 200 & 20 \\
+R-GCN, actors & 64 & 0.3 & 0.005 & 120 & 15 \\
+R-GCN, procurement & 64 & 0.3 & 0.01 & 300 & 30 \\
+GraphSAGE, financial encoder & 64 & 0.3 & 0.005 & 200 & 20 \\
+GraphSAGE, procurement encoder & 64 & 0.3 & 0.01 & 300 & 30 \\
+DOMINANT and GAE & 32 & --- & --- & 50 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fusion and Review Queue}
+Each member of the fusion is calibrated by isotonic regression on the confirmed nodes of steps 30--34. The
+fusion of GATv2 and B3 trains B3 on steps 1--29, so that steps 30--34 are free to calibrate it.
+
+Leiden runs at a resolution of $1.0$ with seed 0 on the subgraph of the test window, and communities of one node
+are dropped. Unlabeled members count neither toward a hit nor toward the confirmed members of a group. The
+limit of 100 members per group excludes 64 groups on Elliptic++. The financial budgets are 50, 100, and 200
+groups, which correspond to a review capacity of 100 with one step on either side. The procurement budgets are
+4, 18, and 36 groups, the top 1, 5, and 10\% of the 363 test firms.
+
+\subsection{Transfer Between Crimes}
+Each source encoder is a GraphSAGE model of two layers that is trained on the structural template of its own
+domain. The columns of Elliptic++ and the procurement screens never reach an encoder. Each graph is
+standardized with statistics from its own training period. The frozen encoder embeds the target graph. A
+class-balanced logistic regression (L-BFGS, at most 2,000 iterations) is then fitted on the target's nodes
+from the training period and evaluated on the nodes from its test period.
+
+\subsection{Compute}
+All runs used full-batch training on the processors of two laptops with 11th-generation Intel Core chips
+(i7-1195G7 and i5-11300H), each with four cores, eight threads, and 16~GB of memory. One run of GATv2 takes 14
+to 38 minutes, depending on the load of the machine. The runs of the trees over five seeds take about six
+minutes on Elliptic++ and less than a minute on Mendeley. One seed of the Mendeley R-GCN takes a few seconds.
+
+% =====================================================================
+\section{Additional Results}
+\label{app:results}
+% =====================================================================
+
+\subsection{Paired Comparisons}
+Table~\ref{tab:bootstrap} gives the paired bootstrap tests behind the comparisons on Elliptic++. Every $p$ value
+sits at the resolution floor of 2,000 resamples, $2/2001 \approx 0.001$, and should be read as $p<0.001$.
+
+\begin{table}[t]
+\caption{Paired stratified bootstrap with 2,000 resamples over the 16,670 confirmed test nodes. ``Seed pairs''
+gives the range of the five differences and the envelope of their intervals. ``Seed average'' compares scores
+averaged over seeds 0 to 4.}
+\label{tab:bootstrap}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\toprule
+Comparison & Difference in AUC-PR & 95\% CI & $p$ \\
+\midrule
+\multicolumn{4}{l}{\textit{GATv2 minus B3}} \\
+\quad Seed pairs & $-0.264$ to $-0.391$ & $[-0.416, -0.238]$ & $<0.001$ \\
+\quad Seed average & $-0.301$ & $[-0.324, -0.276]$ & $<0.001$ \\
+\multicolumn{4}{l}{\textit{Calibrated minus rank fusion}} \\
+\quad Seed pairs & $0.342$ to $0.471$ & $[0.314, 0.500]$ & $<0.001$ \\
+\quad Seed average & $0.444$ & $[0.413, 0.474]$ & $<0.001$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Before and After the Market Closure}
+Table~\ref{tab:closure} scores the two parts of the test window on their own confirmed nodes. Both models are
+far above the base rate before step 43 and close to it afterward. Standardizing with statistics of the test
+graph helps GATv2 only before the closure. Its AUC-PR rises from $0.574$ to $0.804$ in steps 35--42 and stays at
+$0.038$ in steps 43--49.
+
+\begin{table}[t]
+\caption{AUC-PR on Elliptic++ before and after the closure of the dark market at step 43 (means $\pm$ standard
+deviations over five seeds).}
+\label{tab:closure}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrll}
+\toprule
+Steps & Confirmed & Base rate & GATv2 & B3 \\
+\midrule
+35--42 & 9,983 & 0.092 & $0.5737 \pm 0.0623$ & $0.9259 \pm 0.0011$ \\
+43--49 & 6,687 & 0.025 & $0.0391 \pm 0.0041$ & $0.0567 \pm 0.0034$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Hyperparameter Search}
+\label{app:search}
+A random search tests whether hand-chosen settings hold the R-GCN back on Mendeley. We drew 24 distinct
+configurations at random before any of them was trained. Each draws the width of a layer (32, 64, or 128), one to three
+layers, a dropout of $0$, $0.3$, or $0.5$, and a learning rate of $0.001$, $0.003$, or $0.01$. It also draws a weight decay
+of $0$, $0.0005$, or $0.005$, the focal loss or weighted cross-entropy, and the inputs. These are the structural template
+alone or the template with the award screens. Everything else follows the protocol of the article. Each configuration is
+trained at seed 0. The one with the highest validation AUC-PR is then trained on the other four seeds.
+
+Table~\ref{tab:searchmendeley} lists every trial. No configuration reaches the base rate of $0.358$. Test AUC-PR ranges from
+$0.269$ to $0.322$ with a median of $0.289$. Validation picks a configuration that ranks 22nd of 24 on test. Over five
+seeds it reaches $0.2939 \pm 0.0320$ on test and $0.9490$ on validation. The rank correlation between validation and test
+AUC-PR over the 24 configurations is $0.19$ ($p=0.37$). Tuning therefore does not explain the result of the R-GCN, and
+validation data cannot guide the tuning.
+
+\input{table_search_mendeley}
+
+\subsection{Sensitivity of the Review Queues}
+\label{app:queues}
+We varied the Jaccard threshold of the non-maximum suppression over $0.3$, $0.4$, $0.5$, $0.6$, and $0.7$ and
+crossed it with three hit rules. Suppression never changes a queue. At every threshold the financial queue
+keeps all 254 alerts and the procurement queue all 223, because the communities barely overlap. The published
+queues therefore do not depend on a tuned threshold.
+
+The hit rule matters more. The article counts a group as a hit when at least one member is confirmed illicit. A
+stricter rule requires illicit members to make up at least $0.1$ of the confirmed members. Under it, the
+financial precision falls from $0.32$ to $0.30$ at a budget of 50, from $0.25$ to $0.23$ at 100, and from
+$0.135$ to $0.125$ at 200. Raising the required share to $0.25$ costs nothing more. The precision of the
+procurement queue at a budget of 18 moves from $0.40$ to $0.39$ and then to $0.37$. A definition thus accounts
+for about $0.02$ of the precision of the financial queue.
+
+The procurement queue also shows why ties matter. Its first 129 alerts share one calibrated score. If ties are
+broken by the stored order, precision is $0.50$ at a budget of 4 and $0.33$ at a budget of 18. Both values are
+artifacts of that order, and the tie-aware precision is $0.40$ at both budgets.
+
+\subsection{Transfer by Held-Out Market}
+Table~\ref{tab:markets} gives the lift of three models in every held-out market. C2 is the only market whose
+interval lies below 1, and it does so for all three models. On the Garc\'ia markets, the R-GCN and the trees
+differ most in Brazil, where only the interval of the R-GCN lies above 1. Compared with trees on the template, B3
+has a higher lift in the USA, the smallest market. Its lift is lower in Italy and Japan, which hold most of the firms.
+The Mendeley release names its seven countries but does not say which code stands for which
+country~\cite{mendeley2025}, so the countries keep their codes.
+
+\begin{table*}[t]
+\caption{Transfer lift, AUC-PR divided by the base rate, in each held-out market. Brackets give stratified
+bootstrap 95\% intervals (2,000 resamples) on scores averaged over five seeds. Pooled rows rank all held-out
+firms together and give the mean $\pm$ the standard deviation over the seeds. Rows below them weight the
+markets by their number of firms or equally.}
+\label{tab:markets}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrrlll}
+\toprule
+Held-out market & Firms & Base rate & R-GCN, template & XGBoost, template & B3 XGBoost + graph \\
+\midrule
+\multicolumn{6}{l}{\textit{Mendeley, leave one country out}} \\
+\quad C1 & 30 & 0.77 & $1.13$ $[1.03, 1.22]$ & $1.05$ $[0.91, 1.24]$ & $1.05$ $[0.93, 1.17]$ \\
+\quad C2 & 750 & 0.72 & $0.90$ $[0.87, 0.94]$ & $0.93$ $[0.91, 0.97]$ & $0.96$ $[0.93, 0.99]$ \\
+\quad C3 & 63 & 0.29 & $1.74$ $[1.24, 2.36]$ & $1.17$ $[0.88, 1.73]$ & $1.17$ $[0.93, 1.74]$ \\
+\quad C4 & 76 & 0.72 & $1.03$ $[0.96, 1.10]$ & $0.99$ $[0.89, 1.12]$ & $0.95$ $[0.86, 1.09]$ \\
+\quad C5 & 60 & 0.67 & $1.14$ $[1.04, 1.26]$ & $1.19$ $[1.06, 1.32]$ & $1.03$ $[0.90, 1.23]$ \\
+\quad C6 & 9 & 0.89 & $1.07$ $[1.02, 1.11]$ & $1.11$ $[1.08, 1.12]$ & $0.98$ $[0.92, 1.04]$ \\
+\quad C7 & 13 & 0.69 & $1.17$ $[0.95, 1.36]$ & $1.06$ $[0.88, 1.32]$ & $0.94$ $[0.81, 1.27]$ \\
+\quad Pooled & 1,001 & 0.69 & $0.93 \pm 0.02$ & $0.97 \pm 0.01$ & $0.93 \pm 0.01$ \\
+\quad Weighted by size & & & $0.99$ & $0.98$ & $0.98$ \\
+\quad Unweighted mean & & & $1.17$ & $1.07$ & $1.01$ \\
+\midrule
+\multicolumn{6}{l}{\textit{Garc\'ia, leave one market out}} \\
+\quad USA & 120 & 0.25 & $1.56$ $[1.19, 2.03]$ & $1.61$ $[1.20, 2.26]$ & $1.81$ $[1.40, 2.51]$ \\
+\quad Brazil & 272 & 0.29 & $1.77$ $[1.53, 2.04]$ & $1.06$ $[0.91, 1.30]$ & $1.15$ $[0.94, 1.48]$ \\
+\quad Italy & 821 & 0.55 & $1.43$ $[1.40, 1.47]$ & $1.44$ $[1.39, 1.50]$ & $1.28$ $[1.22, 1.34]$ \\
+\quad Japan & 1,665 & 0.28 & $1.53$ $[1.43, 1.66]$ & $1.58$ $[1.46, 1.72]$ & $1.11$ $[1.05, 1.18]$ \\
+\quad Pooled & 2,878 & 0.36 & $1.36 \pm 0.15$ & $1.30 \pm 0.03$ & $1.06 \pm 0.02$ \\
+\quad Weighted by size & & & $1.53$ & $1.49$ & $1.19$ \\
+\quad Unweighted mean & & & $1.57$ & $1.42$ & $1.34$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Transfer Between Crimes with Few Labels}
+Figure~\ref{fig:labeleff} varies the number of target labels, with five draws per budget. Below 1,000 labels,
+ten of the twelve budgets show a negative gain, and the two positive gains, both $0.002$, lie within one
+standard deviation of zero. From procurement to financial data, the encoder gains a clear advantage from 1,000
+labels onward ($0.013$) and reaches $0.042$ with all labels. In the other direction, no probe reaches the base
+rate at any budget.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{garg-figS1.pdf}
+\caption{Gain of a frozen encoder from the other crime over a probe on the target's own structural template, at the
+same number of target labels (five draws per budget). The hatched bar uses every training label
+(\artTabProbe) and shows its paired bootstrap 95\% interval.}
+\label{fig:labeleff}
+\end{figure}
+
+\subsection{Label Noise and Regularization}
+Figure~\ref{fig:noise} shows the experiment with label noise behind \artSecSelection, and
+Table~\ref{tab:regularizers} compares noise with explicit regularization. Weight decay of $0.005$ behaves like
+label noise. It raises test AUC-PR above the clean run on all five seeds and lowers validation AUC-PR. Its gain
+also lies in steps 35--42, from $0.574$ to $0.659$. Dropout raises test AUC-PR slightly and leaves validation
+unchanged, whereas label smoothing and a patience of 5 lower test AUC-PR.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{garg-figS2.pdf}
+\caption{Effect of label noise on GATv2 (Elliptic++, five seeds per level). Corrupting the training labels raises
+test AUC-PR while validation AUC-PR collapses.}
+\label{fig:noise}
+\end{figure}
+
+\begin{table}[t]
+\caption{Label noise against explicit regularization (GATv2 on Elliptic++; test mean $\pm$ standard deviation and
+validation mean over five seeds). Each variant changes one setting of the headline run. The last column counts
+the seeds that exceed the clean run of the same seed. Validation in the last row uses another window and is not
+comparable.}
+\label{tab:regularizers}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrr}
+\toprule
+Variant & Test AUC-PR & Validation & Above clean \\
+\midrule
+Clean labels (headline) & $0.4729 \pm 0.0525$ & $0.9380$ & --- \\
+Label noise, 5\% & $0.5493 \pm 0.0870$ & $0.7735$ & 4 of 5 \\
+Label noise, 10\% & $0.5646 \pm 0.0456$ & $0.6832$ & 5 of 5 \\
+Label noise, 20\% & $0.5507 \pm 0.0690$ & $0.5642$ & 4 of 5 \\
+Label smoothing, $\varepsilon = 0.1$ & $0.4585 \pm 0.0344$ & $0.9387$ & 2 of 5 \\
+Weight decay, $0.005$ & $0.5403 \pm 0.0286$ & $0.8996$ & 5 of 5 \\
+Dropout, $0.5$ & $0.4874 \pm 0.0362$ & $0.9419$ & 4 of 5 \\
+Early stopping, patience 5 & $0.4224 \pm 0.0589$ & $0.8913$ & 0 of 5 \\
+Validation on steps 32--34 & $0.4772 \pm 0.0468$ & $0.9583$ & 2 of 5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Scores Below the Base Rate}
+\label{app:diagnoses}
+Three results fall below the base rate. We checked each of them for an inverted label or score, because such an
+error is easy to make and to miss.
+
+\textit{Mendeley firms.} The R-GCN scores $0.2808 \pm 0.0087$ against a base rate of $0.358$. The labels map
+correctly, and the inverted scores reach $0.43$ to $0.47$ on every seed. The cause is a reversal over time. The
+training firms are 87 to 89\% cartel-linked, against 36\% in the test set. Among firms first seen up to 2010,
+every usable structural feature ranks licit firms above cartel firms. Degree has an area under the receiver
+operating characteristic curve (ROC-AUC) of $0.38$ in that period and of $0.61$ in the test period. A model that
+is fitted to the early firms therefore ranks the later ones in reverse. Validation AUC-PR lies between $0.94$ and
+$0.95$, just above the validation base rate of $0.89$, and cannot reveal the problem. Removing the two
+columns on component size, which shift most between the periods, does not help ($0.2997 \pm 0.0015$).
+
+\textit{From financial to procurement data.} The probe on the frozen financial encoder reaches $0.2843$ on the
+same firms. Its inverted scores reach $0.43$. The reversal described above explains both.
+
+\textit{AMLworld.} The trees score $0.0063$ (B2) and $0.0062$ (B3) against a base rate of $0.0103$ among accounts,
+while their inverted scores reach $0.0211$ and $0.0239$. Again the labels map correctly, and the cause is the split.
+Most accounts appear early, so a split by first appearance places the training cutoff one hour into the data.
+The training features see only 344,747 of 5,078,345 transactions. Within that hour the money-flow features carry
+almost no signal (ROC-AUC $0.49$ to $0.54$), whereas over the full window the same features reach up to $0.74$. The
+trees learn from noise, and their splits do not generalize to accounts that are observed for ten days.
+
+\subsection{Explanations}
+\label{app:explain}
+This section adds detail to \artSecExplain. The system attaches a warning to every alert whose attribution is
+not sane under the check of PyTorch Geometric. With PGExplainer the warning appears on 1 of 50 financial alerts, and with GNNExplainer on
+40 of 50. The methods largely agree on which edges matter. The mean Jaccard overlap between their edge sets lies
+between $0.65$ and $0.88$. Attention, which is often treated as a free explanation~\cite{jain2019}, does as well
+as GNNExplainer under the hard-mask test.
+
+The matcher recognizes nine types of motif: cycle, fan-in, fan-out, pass-through, common control, rotation, cover
+bid, partition, and clique. It is implemented independently of the generators that plant motifs, so each checks
+the other. A parameterized test asserts that it recovers all ten planted families, five financial and five
+from procurement, with full recall on test fixtures.
+
+% =====================================================================
+\section{Language-Model Assistant}
+\label{app:assistant}
+% =====================================================================
+The console offers an assistant that answers questions about a queue from the stored artifacts. It can run
+read-only database queries, open alerts, their evidence, and the stored metrics, and search a small corpus of
+red-flag guidance. It cannot retrain a model or change a score. The assistant uses the model
+\texttt{nvidia/nemotron-3-super-120b-a12b} through NVIDIA NIM at temperature 0, with at most 4,096 tokens per call.
+Such models can state falsehoods fluently~\cite{ji2023}, so three checks run in code and do not rely on the model.
+A filter rewrites every phrase on a fixed list that attributes guilt and appends the statement that the output is
+a screening result. A second check compares every number of two or more digits in an answer with the
+retrieved rows and attaches a warning when one is missing. A third attaches a warning when a question about a
+red flag is answered without a search of the corpus.
+
+A release gate tests the assistant on 26 fixed cases. Eight need database queries, four need retrieval, and three
+need evidence bundles. Three cases test the guardrails and three test honesty. Two concern metrics, two the planted
+motifs, and one the alert tools. A case
+passes when the second and the third check raise no warning, the expected content is present, and the released
+output does not attribute guilt. A failed case is asked once more, because hosted models do not reproduce
+exactly. The gate requires a share of passed cases of at least $0.9$, no released output that attributes guilt,
+and rewritten drafts in at most 10\% of the cases. In the run of 19 August 2026, no released output attributed
+guilt, and the filter rewrote a draft in 1 of 26 cases. In total 24 of 26 cases passed, one of them at the second
+attempt. This is a share of $0.923$ with a Wilson 95\% interval~\cite{wilson1927} of $[0.759, 0.979]$. The gate
+therefore passes, but with 26 cases it cannot show that the share exceeds $0.9$.
+
+Both misses involve the most recent tool, which reads the results on planted motifs. In one, the assistant quoted
+a recall that was not in the retrieved rows. In the other, it omitted an expected motif from an otherwise
+grounded answer. The set of cases should therefore grow with every new tool. Two earlier failures were fixed in
+the prompt. In one, the assistant repeated the premise of a question that presumed guilt while denying it. In
+the other, it converted a precision of $0.32$ to ``32\%'', which broke the link to the stored value.
+
+% =====================================================================
+\section{Practitioner Study}
+\label{app:study}
+% =====================================================================
+A study with practitioners is designed and its material is released, but it has not been run. The article
+therefore makes no claim about the judgment of investigators. The material holds 20 cases drawn with a fixed
+seed, ten from Elliptic++ and ten from Mendeley. The financial cases are split between alerts with and without a
+proven motif, and the procurement cases between the top ten alerts and those below. Each case is assigned at
+random to one of two conditions, the evidence alone or the evidence with the assistant. Raters answer three questions
+on a scale from 1 to 5. Could they confirm the alert from the evidence? Does the cited red flag match the evidence?
+Would the alert justify escalation? The packets show no labels. The protocol asks for at
+least five raters with experience in compliance or audit. If they cannot be recruited, trained graduate raters
+with at least one domain expert take their place. Agreement will be reported as Krippendorff's alpha for each
+question.
+
+\input{references_supplement}
+
+\end{document}

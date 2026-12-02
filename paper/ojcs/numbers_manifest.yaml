@@ -1,0 +1,167 @@
+# Number manifest for the OJ-CS version: the article and its supplement, read as one text.
+#
+# It builds on ../numbers_manifest.yaml. An inherited entry is checked when its value is
+# printed here. The entries below cover what only this version reports. The format is
+# described in scripts/audit/verify_numbers.py.
+extends: ../numbers_manifest.yaml
+tex: [collusiongraph_ojcs.tex, collusiongraph_ojcs_supplement.tex]
+
+numbers:
+  # ------------------------------------------------------------ rounded headline values
+  - id: abstract_b3
+    v: "0.812"
+    fmt: "{:.3f}"
+    file: eval_outputs/elliptic_pp/baselines_multiseed/baselines_multiseed.json
+    key: baselines.b3_xgb_graph.auc_pr_mean
+  - id: abstract_gatv2
+    v: "0.473"
+    fmt: "{:.3f}"
+    file: eval_outputs/elliptic_pp/gnn_gatv2_focal_multiseed/multiseed.json
+    key: aggregate.auc_pr_mean
+
+  - id: abstract_best_variant # GATv2 with 10% label noise, the best five-seed mean of any variant
+    v: "0.565"
+    fmt: "{:.3f}"
+    file: eval_outputs/elliptic_pp/label_noise_curve_5seed/noise_curve.json
+    key: curve.2.auc_pr_mean
+
+  # ------------------------------------------------------------ ties in the procurement queue
+  - id: queue_ties
+    file: eval_outputs/derived/derived_numbers.json
+    fmt: "{:.2f}"
+    items:
+      - {id: p4_by_rank, v: "0.50", key: "items.mendeley_queue_ties.budgets.@4.by_rank"}
+      - {id: p18_by_rank, v: "0.33", key: "items.mendeley_queue_ties.budgets.@18.by_rank"}
+      - {id: p4_tie_aware, v: "0.40", key: "items.mendeley_queue_ties.budgets.@4.tie_aware"}
+      - {id: p18_tie_aware, v: "0.40", key: "items.mendeley_queue_ties.budgets.@18.tie_aware"}
+
+  # ------------------------------------------------------------ R-GCN with the inputs of B3
+  - id: rgcn_screens
+    file: eval_outputs/mendeley_eu/gnn_rgcn_focal_screens_multiseed/multiseed.json
+    items:
+      - {id: auc, v: "0.2672", key: aggregate.auc_pr_mean}
+      - {id: auc_sd, v: "0.0021", key: aggregate.auc_pr_std}
+      - {id: p18, v: "0.07", key: "aggregate.precision@18_mean", fmt: "{:.2f}"}
+      - {id: p18_sd, v: "0.02", key: "aggregate.precision@18_std", fmt: "{:.2f}"}
+
+  # ------------------------------------------------------------ trees on the market folds
+  - id: trees_mendeley
+    file: eval_outputs/transfer_pooled_trees/transfer_pooled.json
+    fmt: "{:.2f}"
+    items:
+      - {id: s_c1, v: "1.05", key: matrices.mendeley_loco_xgb_structural.folds.0.lift_mean}
+      - {id: s_c1_lo, v: "0.91", key: matrices.mendeley_loco_xgb_structural.folds.0.lift_ci_low}
+      - {id: s_c1_hi, v: "1.24", key: matrices.mendeley_loco_xgb_structural.folds.0.lift_ci_high}
+      - {id: s_c2, v: "0.93", key: matrices.mendeley_loco_xgb_structural.folds.1.lift_mean}
+      - {id: s_c2_lo, v: "0.91", key: matrices.mendeley_loco_xgb_structural.folds.1.lift_ci_low}
+      - {id: s_c2_hi, v: "0.97", key: matrices.mendeley_loco_xgb_structural.folds.1.lift_ci_high}
+      - {id: s_c3, v: "1.17", key: matrices.mendeley_loco_xgb_structural.folds.2.lift_mean}
+      - {id: s_c3_lo, v: "0.88", key: matrices.mendeley_loco_xgb_structural.folds.2.lift_ci_low}
+      - {id: s_c3_hi, v: "1.73", key: matrices.mendeley_loco_xgb_structural.folds.2.lift_ci_high}
+      - {id: s_c4, v: "0.99", key: matrices.mendeley_loco_xgb_structural.folds.3.lift_mean}
+      - {id: s_c4_lo, v: "0.89", key: matrices.mendeley_loco_xgb_structural.folds.3.lift_ci_low}
+      - {id: s_c4_hi, v: "1.12", key: matrices.mendeley_loco_xgb_structural.folds.3.lift_ci_high}
+      - {id: s_c5, v: "1.19", key: matrices.mendeley_loco_xgb_structural.folds.4.lift_mean}
+      - {id: s_c5_lo, v: "1.06", key: matrices.mendeley_loco_xgb_structural.folds.4.lift_ci_low}
+      - {id: s_c5_hi, v: "1.32", key: matrices.mendeley_loco_xgb_structural.folds.4.lift_ci_high}
+      - {id: s_c6, v: "1.11", key: matrices.mendeley_loco_xgb_structural.folds.5.lift_mean}
+      - {id: s_c6_lo, v: "1.08", key: matrices.mendeley_loco_xgb_structural.folds.5.lift_ci_low}
+      - {id: s_c6_hi, v: "1.12", key: matrices.mendeley_loco_xgb_structural.folds.5.lift_ci_high}
+      - {id: s_c7, v: "1.06", key: matrices.mendeley_loco_xgb_structural.folds.6.lift_mean}
+      - {id: s_c7_lo, v: "0.88", key: matrices.mendeley_loco_xgb_structural.folds.6.lift_ci_low}
+      - {id: s_c7_hi, v: "1.32", key: matrices.mendeley_loco_xgb_structural.folds.6.lift_ci_high}
+      - {id: s_pooled, v: "0.97", key: matrices.mendeley_loco_xgb_structural.pooled_lift_mean}
+      - {id: s_pooled_sd, v: "0.01", key: matrices.mendeley_loco_xgb_structural.pooled_lift_std}
+      - {id: s_weighted, v: "0.98", key: matrices.mendeley_loco_xgb_structural.size_weighted_lift}
+      - {id: s_macro, v: "1.07", key: matrices.mendeley_loco_xgb_structural.macro_lift}
+      - {id: b3_c1, v: "1.05", key: matrices.mendeley_loco_b3.folds.0.lift_mean}
+      - {id: b3_c1_lo, v: "0.93", key: matrices.mendeley_loco_b3.folds.0.lift_ci_low}
+      - {id: b3_c1_hi, v: "1.17", key: matrices.mendeley_loco_b3.folds.0.lift_ci_high}
+      - {id: b3_c2, v: "0.96", key: matrices.mendeley_loco_b3.folds.1.lift_mean}
+      - {id: b3_c2_lo, v: "0.93", key: matrices.mendeley_loco_b3.folds.1.lift_ci_low}
+      - {id: b3_c2_hi, v: "0.99", key: matrices.mendeley_loco_b3.folds.1.lift_ci_high}
+      - {id: b3_c3, v: "1.17", key: matrices.mendeley_loco_b3.folds.2.lift_mean}
+      - {id: b3_c3_lo, v: "0.93", key: matrices.mendeley_loco_b3.folds.2.lift_ci_low}
+      - {id: b3_c3_hi, v: "1.74", key: matrices.mendeley_loco_b3.folds.2.lift_ci_high}
+      - {id: b3_c4, v: "0.95", key: matrices.mendeley_loco_b3.folds.3.lift_mean}
+      - {id: b3_c4_lo, v: "0.86", key: matrices.mendeley_loco_b3.folds.3.lift_ci_low}
+      - {id: b3_c4_hi, v: "1.09", key: matrices.mendeley_loco_b3.folds.3.lift_ci_high}
+      - {id: b3_c5, v: "1.03", key: matrices.mendeley_loco_b3.folds.4.lift_mean}
+      - {id: b3_c5_lo, v: "0.90", key: matrices.mendeley_loco_b3.folds.4.lift_ci_low}
+      - {id: b3_c5_hi, v: "1.23", key: matrices.mendeley_loco_b3.folds.4.lift_ci_high}
+      - {id: b3_c6, v: "0.98", key: matrices.mendeley_loco_b3.folds.5.lift_mean}
+      - {id: b3_c6_lo, v: "0.92", key: matrices.mendeley_loco_b3.folds.5.lift_ci_low}
+      - {id: b3_c6_hi, v: "1.04", key: matrices.mendeley_loco_b3.folds.5.lift_ci_high}
+      - {id: b3_c7, v: "0.94", key: matrices.mendeley_loco_b3.folds.6.lift_mean}
+      - {id: b3_c7_lo, v: "0.81", key: matrices.mendeley_loco_b3.folds.6.lift_ci_low}
+      - {id: b3_c7_hi, v: "1.27", key: matrices.mendeley_loco_b3.folds.6.lift_ci_high}
+      - {id: b3_pooled, v: "0.93", key: matrices.mendeley_loco_b3.pooled_lift_mean}
+      - {id: b3_pooled_sd, v: "0.01", key: matrices.mendeley_loco_b3.pooled_lift_std}
+      - {id: b3_weighted, v: "0.98", key: matrices.mendeley_loco_b3.size_weighted_lift}
+      - {id: b3_macro, v: "1.01", key: matrices.mendeley_loco_b3.macro_lift}
+  - id: trees_garcia
+    file: eval_outputs/transfer_pooled_trees/transfer_pooled.json
+    fmt: "{:.2f}"
+    items:
+      - {id: s_usa, v: "1.61", key: matrices.garcia_lomo_xgb_structural.folds.0.lift_mean}
+      - {id: s_usa_lo, v: "1.20", key: matrices.garcia_lomo_xgb_structural.folds.0.lift_ci_low}
+      - {id: s_usa_hi, v: "2.26", key: matrices.garcia_lomo_xgb_structural.folds.0.lift_ci_high}
+      - {id: s_brazil, v: "1.06", key: matrices.garcia_lomo_xgb_structural.folds.1.lift_mean}
+      - {id: s_brazil_lo, v: "0.91", key: matrices.garcia_lomo_xgb_structural.folds.1.lift_ci_low}
+      - {id: s_brazil_hi, v: "1.30", key: matrices.garcia_lomo_xgb_structural.folds.1.lift_ci_high}
+      - {id: s_italy, v: "1.44", key: matrices.garcia_lomo_xgb_structural.folds.2.lift_mean}
+      - {id: s_italy_lo, v: "1.39", key: matrices.garcia_lomo_xgb_structural.folds.2.lift_ci_low}
+      - {id: s_italy_hi, v: "1.50", key: matrices.garcia_lomo_xgb_structural.folds.2.lift_ci_high}
+      - {id: s_japan, v: "1.58", key: matrices.garcia_lomo_xgb_structural.folds.3.lift_mean}
+      - {id: s_japan_lo, v: "1.46", key: matrices.garcia_lomo_xgb_structural.folds.3.lift_ci_low}
+      - {id: s_japan_hi, v: "1.72", key: matrices.garcia_lomo_xgb_structural.folds.3.lift_ci_high}
+      - {id: s_pooled, v: "1.30", key: matrices.garcia_lomo_xgb_structural.pooled_lift_mean}
+      - {id: s_pooled_sd, v: "0.03", key: matrices.garcia_lomo_xgb_structural.pooled_lift_std}
+      - {id: s_weighted, v: "1.49", key: matrices.garcia_lomo_xgb_structural.size_weighted_lift}
+      - {id: s_macro, v: "1.42", key: matrices.garcia_lomo_xgb_structural.macro_lift}
+      - {id: b3_usa, v: "1.81", key: matrices.garcia_lomo_b3.folds.0.lift_mean}
+      - {id: b3_usa_lo, v: "1.40", key: matrices.garcia_lomo_b3.folds.0.lift_ci_low}
+      - {id: b3_usa_hi, v: "2.51", key: matrices.garcia_lomo_b3.folds.0.lift_ci_high}
+      - {id: b3_brazil, v: "1.15", key: matrices.garcia_lomo_b3.folds.1.lift_mean}
+      - {id: b3_brazil_lo, v: "0.94", key: matrices.garcia_lomo_b3.folds.1.lift_ci_low}
+      - {id: b3_brazil_hi, v: "1.48", key: matrices.garcia_lomo_b3.folds.1.lift_ci_high}
+      - {id: b3_italy, v: "1.28", key: matrices.garcia_lomo_b3.folds.2.lift_mean}
+      - {id: b3_italy_lo, v: "1.22", key: matrices.garcia_lomo_b3.folds.2.lift_ci_low}
+      - {id: b3_italy_hi, v: "1.34", key: matrices.garcia_lomo_b3.folds.2.lift_ci_high}
+      - {id: b3_japan, v: "1.11", key: matrices.garcia_lomo_b3.folds.3.lift_mean}
+      - {id: b3_japan_lo, v: "1.05", key: matrices.garcia_lomo_b3.folds.3.lift_ci_low}
+      - {id: b3_japan_hi, v: "1.18", key: matrices.garcia_lomo_b3.folds.3.lift_ci_high}
+      - {id: b3_pooled, v: "1.06", key: matrices.garcia_lomo_b3.pooled_lift_mean}
+      - {id: b3_pooled_sd, v: "0.02", key: matrices.garcia_lomo_b3.pooled_lift_std}
+      - {id: b3_weighted, v: "1.19", key: matrices.garcia_lomo_b3.size_weighted_lift}
+      - {id: b3_macro, v: "1.34", key: matrices.garcia_lomo_b3.macro_lift}
+
+  # ------------------------------------------------------------ random search over R-GCN, Mendeley
+  - id: search_mendeley
+    file: eval_outputs/mendeley_eu/gnn_search/search.json
+    fmt: "{:.3f}"
+    items:
+      - {id: test_min, v: "0.269", key: trials.*.test_auc_pr, reduce: min}
+      - {id: test_max, v: "0.322", key: trials.*.test_auc_pr, reduce: max}
+      - {id: test_median, v: "0.289", key: overall.median_test_auc_pr}
+      - {id: rho, v: "0.19", key: overall.spearman_val_test, fmt: "{:.2f}"}
+      - {id: p_value, v: "0.37", key: overall.spearman_p, fmt: "{:.2f}"}
+      - {id: picked_test, v: "0.2939", key: by_model.rgcn.selected_over_seeds.test_mean, fmt: "{:.4f}"}
+      - {id: picked_test_sd, v: "0.0320", key: by_model.rgcn.selected_over_seeds.test_std, fmt: "{:.4f}"}
+      - {id: picked_val, v: "0.9490", key: by_model.rgcn.selected_over_seeds.val_mean, fmt: "{:.4f}"}
+
+allow:
+  - reason: settings copied from the committed configs (dropout, learning rates, weight decay, label smoothing, sampling fractions, the Jaccard threshold and its grid, the hit-rule fractions, the Leiden resolution, the gate threshold)
+    values: ["0.1", "0.25", "0.3", "0.4", "0.5", "0.6", "0.7", "0.8", "0.9", "1.0", "0.005", "0.0005", "0.01", "0.003", "0.001"]
+  - reason: license version numbers in Table 1
+    values: ["1.0", "3.0", "4.0"]
+  - reason: AI model versions named in the Acknowledgment (Claude Opus 4.8, Claude Opus 5.5)
+    values: ["4.8", "5.5"]
+  - reason: dataset facts from the publishers' files, recorded in the datasheets (Mendeley contract-level cartel share 6,548 of 15,616; Garcia market shares 11.3 to 81.8 percent)
+    values: ["41.9", "11.3", "81.8"]
+  - reason: AMLworld post-window laundering share, counted from the stored edges (655 of 1,108 = 0.5912)
+    values: ["59.1"]
+  - reason: literature figures quoted with their citation (OECD Government at a Glance 2025, p. 146; GADBench, Table 4, AUPRC on Elliptic)
+    values: ["12.7", "0.77", "0.79", "0.62"]
+  - reason: machine-class difference of the seed-0 GATv2 run from the July 2026 ledger (0.5492 against 0.5318); no stored artifact on this machine
+    values: ["0.02"]

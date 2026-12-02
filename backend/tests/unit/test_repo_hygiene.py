@@ -67,23 +67,26 @@ def test_repro_map_matches_configs() -> None:
     )
 
 
-MANUSCRIPTS = ("collusiongraph_paper.tex", "collusiongraph_paper_springer.tex")
+MANUSCRIPTS = (
+    "collusiongraph_paper.tex",
+    "collusiongraph_paper_springer.tex",
+    "ojcs/collusiongraph_ojcs_supplement.tex",
+)
 
 
 @pytest.mark.parametrize("manuscript", MANUSCRIPTS)
 def test_paper_appendix_configs_exist(manuscript: str) -> None:
-    """Journal revision: the paper's Appendix A (number-to-config map) may only
-    name configs that exist, so the map printed in the paper cannot rot either.
-    Config names are split across \\texttt{} pieces to fit the column; a
-    trailing ``*`` matches a family (e.g. ``label_efficiency_*``). Both the
-    IEEE and the Springer version are checked."""
+    """Journal revision: the paper's number-to-config map (Appendix A, or Section S1
+    of the OJ-CS supplement) may only name configs that exist, so the printed map
+    cannot rot either. Config names may be split across \\texttt{} pieces to fit the
+    column; a trailing ``*`` matches a family (e.g. ``label_efficiency_*``). Every
+    table of the section is read."""
     import re
 
     tex = (REPO_ROOT / "paper" / manuscript).read_text(encoding="utf-8")
     start = tex.index("section{Number-to-Config Map}")
-    match = re.compile(r"\\end\{table\*?\}").search(tex, start)
-    assert match, "Appendix A table not closed"
-    end = match.start()
+    end = tex.index(r"\section", start)
+    assert re.search(r"\\end\{table\*?\}", tex[start:end]), "configuration table not closed"
     on_disk = {p.stem for p in (REPO_ROOT / "configs" / "experiment").glob("*.yaml")}
     named: list[str] = []
     for line in tex[start:end].splitlines():
@@ -94,13 +97,13 @@ def test_paper_appendix_configs_exist(manuscript: str) -> None:
         if "/" in name:  # the header row names the folder, not a config
             continue
         named.append(name.replace(" ", ""))
-    assert named, "Appendix A table not found or empty"
+    assert named, "configuration table not found or empty"
     phantom = [
         n
         for n in named
         if not (n in on_disk or (n.endswith("*") and any(c.startswith(n[:-1]) for c in on_disk)))
     ]
-    assert not phantom, f"paper Appendix A names configs that do not exist: {phantom}"
+    assert not phantom, f"{manuscript} names configs that do not exist: {phantom}"
 
 
 def test_springer_version_is_generated_from_the_ieee_source() -> None:

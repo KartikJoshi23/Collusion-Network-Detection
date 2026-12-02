@@ -136,6 +136,24 @@ the run outputs once each run completes; nothing here is typed from memory.
 | `gnn_elliptic_actor_rgcn_multiseed.yaml` | actor-graph R-GCN over seeds 0–4: AUC-PR 0.3400 ± 0.0632 (0.2473 to 0.4033); node P@100 0.98 for seed 0 and 1.00 for seeds 1–4 (item D25; not in the brief) |
 | `alert_queue_elliptic_actor_multiseed.yaml` | the actor queue rebuilt from each seed's scores over the same communities: tie-aware P@50 0.14 ± 0.03; seed 0 reproduces the stored queue alert for alert (item D25) |
 
+### OJ-CS version (2026-12, branch `paper/journal-revision`)
+
+Added for the version for the IEEE Open Journal of the Computer Society
+(`paper/ojcs/`). Each run answers a question that a reviewer is likely to ask.
+
+| Config | Produces |
+|---|---|
+| `gnn_mendeley_rgcn_screens_multiseed.yaml` | the Mendeley R-GCN with B3's inputs (structural template and award screens) over seeds 0–4: 0.2672 ± 0.0021, so equal inputs do not lift it to the base rate of 0.358 |
+| `transfer_loco_matrix_mendeley_xgb_structural.yaml` / `transfer_lomo_matrix_garcia_xgb_structural.yaml` | boosted trees on the held-out-market folds with the R-GCN's node features: pooled lift 0.97 ± 0.01 (Mendeley) and 1.30 ± 0.03 (García) |
+| `transfer_loco_matrix_mendeley_b3.yaml` / `transfer_lomo_matrix_garcia_b3.yaml` | the same folds with B3's full inputs: pooled lift 0.93 ± 0.01 and 1.06 ± 0.02 |
+| `transfer_pooled_lift_trees.yaml` | pooled, size-weighted and per-fold lift with intervals for the four tree matrices, computed as in `transfer_pooled_lift.yaml` |
+| `gnn_search_mendeley.yaml` | random search over 24 configurations of the R-GCN: every test AUC-PR lies between 0.269 and 0.322, below the base rate of 0.358; validation picks the configuration that ranks 22nd of 24 on test (0.2939 ± 0.0320 over seeds 0–4), and the rank correlation of validation and test is 0.19 (p = 0.37) |
+| `gnn_search_elliptic_pp.yaml` | random search over 12 configurations each of GATv2 and GraphSAGE: run started on 2 December 2026; its values are added here when it is complete |
+
+`derived_numbers.yaml` also gained the item `mendeley_queue_ties`: the precision of the
+procurement queue when ties are broken by the stored order (0.50 at 4, 0.33 at 18) against
+the tie-aware value (0.40 at both).
+
 ## 4. Seeds & determinism (measured, not assumed)
 
 - Every config carries an explicit `seed:`; multi-seed campaigns run seeds
