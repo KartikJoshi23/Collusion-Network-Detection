@@ -1,0 +1,69 @@
+# OJ-CS version: the metrics that fraud-detection papers usually report (ROC-AUC, and the
+# precision, recall and F1 of the illicit class at a threshold of 0.5), over the confirmed
+# test nodes and the five stored seeds of each model. The selected trials of
+# gnn_search_elliptic_pp.yaml are listed file by file, because seed 0 is the trial itself.
+derived_numbers: true
+output_dir: eval_outputs/derived_classification
+items:
+  elliptic_b2:
+    op: classification_metrics
+    dataset: elliptic_pp
+    store_root: data/interim
+    scores: eval_outputs/elliptic_pp/baselines_multiseed/seed_{seed}/scores/b2_xgb.parquet
+    seeds: [0, 1, 2, 3, 4]
+  elliptic_b3:
+    op: classification_metrics
+    dataset: elliptic_pp
+    store_root: data/interim
+    scores: eval_outputs/elliptic_pp/baselines_multiseed/seed_{seed}/scores/b3_xgb_graph.parquet
+    seeds: [0, 1, 2, 3, 4]
+  elliptic_gatv2:
+    op: classification_metrics
+    dataset: elliptic_pp
+    store_root: data/interim
+    scores: eval_outputs/elliptic_pp/gnn_gatv2_focal_multiseed/seed_{seed}/scores_test.parquet
+    seeds: [0, 1, 2, 3, 4]
+  elliptic_gatv2_search:
+    op: classification_metrics
+    dataset: elliptic_pp
+    store_root: data/interim
+    scores:
+      - eval_outputs/elliptic_pp/gnn_search/gatv2/trial_10/scores_test.parquet
+      - eval_outputs/elliptic_pp/gnn_search/gatv2/selected/trial_10_seed_1/scores_test.parquet
+      - eval_outputs/elliptic_pp/gnn_search/gatv2/selected/trial_10_seed_2/scores_test.parquet
+      - eval_outputs/elliptic_pp/gnn_search/gatv2/selected/trial_10_seed_3/scores_test.parquet
+      - eval_outputs/elliptic_pp/gnn_search/gatv2/selected/trial_10_seed_4/scores_test.parquet
+  elliptic_graphsage_search:
+    op: classification_metrics
+    dataset: elliptic_pp
+    store_root: data/interim
+    scores:
+      - eval_outputs/elliptic_pp/gnn_search/graphsage/trial_10/scores_test.parquet
+      - eval_outputs/elliptic_pp/gnn_search/graphsage/selected/trial_10_seed_1/scores_test.parquet
+      - eval_outputs/elliptic_pp/gnn_search/graphsage/selected/trial_10_seed_2/scores_test.parquet
+      - eval_outputs/elliptic_pp/gnn_search/graphsage/selected/trial_10_seed_3/scores_test.parquet
+      - eval_outputs/elliptic_pp/gnn_search/graphsage/selected/trial_10_seed_4/scores_test.parquet
+  mendeley_b2:
+    op: classification_metrics
+    dataset: mendeley_eu
+    store_root: data/interim
+    scores: eval_outputs/mendeley_eu/baselines_multiseed/seed_{seed}/scores/b2_xgb.parquet
+    seeds: [0, 1, 2, 3, 4]
+  mendeley_b3:
+    op: classification_metrics
+    dataset: mendeley_eu
+    store_root: data/interim
+    scores: eval_outputs/mendeley_eu/baselines_multiseed/seed_{seed}/scores/b3_xgb_graph.parquet
+    seeds: [0, 1, 2, 3, 4]
+  mendeley_b2_screens:
+    op: classification_metrics
+    dataset: mendeley_eu
+    store_root: data/interim
+    scores: eval_outputs/mendeley_eu/baselines_screens_ablation_multiseed/seed_{seed}/scores/b2_xgb.parquet
+    seeds: [0, 1, 2, 3, 4]
+  mendeley_rgcn:
+    op: classification_metrics
+    dataset: mendeley_eu
+    store_root: data/interim
+    scores: eval_outputs/mendeley_eu/gnn_rgcn_focal_multiseed/seed_{seed}/scores_test.parquet
+    seeds: [0, 1, 2, 3, 4]

@@ -175,6 +175,7 @@ def _cmd_eval(args: argparse.Namespace) -> int:
         "diagnostics": ("collusiongraph.eval.diagnostics", "run_below_chance_diagnostics"),
         "transfer_pooled": ("collusiongraph.eval.transfer_summary", "run_transfer_pooled"),
         "derived_numbers": ("collusiongraph.eval.derived", "run_derived_numbers"),
+        "compute_cost": ("collusiongraph.training.cost", "run_compute_cost"),
     }
     for key, (module_name, fn_name) in analyses.items():
         if cfg.get(key):

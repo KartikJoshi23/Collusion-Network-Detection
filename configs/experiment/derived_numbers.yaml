@@ -14,6 +14,13 @@ items:
     op: wilson
     rate: {file: eval_outputs/copilot_goldens.json, key: grounded_rate}
     n: {file: eval_outputs/copilot_goldens.json, key: n_goldens}
+  bootstrap_holm:
+    op: holm
+    p_values:
+      - {file: eval_outputs/elliptic_pp/significance/significance_multiseed.json, key: comparisons.gatv2_vs_xgb_graph.per_seed, field: p_value}
+      - {file: eval_outputs/elliptic_pp/significance/significance_multiseed.json, key: comparisons.gatv2_vs_xgb_graph.seed_averaged.p_value}
+      - {file: eval_outputs/elliptic_pp/significance/significance_multiseed.json, key: comparisons.calibrated_vs_rank_fusion.per_seed, field: p_value}
+      - {file: eval_outputs/elliptic_pp/significance/significance_multiseed.json, key: comparisons.calibrated_vs_rank_fusion.seed_averaged.p_value}
   mendeley_queue_ties:
     op: queue_tie_effect
     alerts: eval_outputs/mendeley_eu/alert_queue/alerts.parquet

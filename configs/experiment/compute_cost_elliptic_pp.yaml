@@ -1,0 +1,24 @@
+# OJ-CS version: size and speed of the detectors on one laptop processor. Run it on an idle
+# machine. The GNN rows read the stored checkpoints (the headline GATv2 and the GraphSAGE
+# configuration that validation selects in gnn_search_elliptic_pp.yaml) and their recorded
+# training times. The tree rows time the whole run from the stored graph to the scored test
+# nodes, so they include the features that the recorded GNN times leave out.
+compute_cost: true
+dataset: elliptic_pp
+store_root: data/interim
+output_dir: eval_outputs/elliptic_pp/compute_cost
+repeats: 3
+gnn_runs:
+  gatv2:
+    - eval_outputs/elliptic_pp/gnn_gatv2_focal_multiseed/seed_0
+    - eval_outputs/elliptic_pp/gnn_gatv2_focal_multiseed/seed_1
+    - eval_outputs/elliptic_pp/gnn_gatv2_focal_multiseed/seed_2
+    - eval_outputs/elliptic_pp/gnn_gatv2_focal_multiseed/seed_3
+    - eval_outputs/elliptic_pp/gnn_gatv2_focal_multiseed/seed_4
+  graphsage:
+    - eval_outputs/elliptic_pp/gnn_search/graphsage/trial_10
+    - eval_outputs/elliptic_pp/gnn_search/graphsage/selected/trial_10_seed_1
+    - eval_outputs/elliptic_pp/gnn_search/graphsage/selected/trial_10_seed_2
+    - eval_outputs/elliptic_pp/gnn_search/graphsage/selected/trial_10_seed_3
+    - eval_outputs/elliptic_pp/gnn_search/graphsage/selected/trial_10_seed_4
+trees_config: configs/experiment/baselines_elliptic_pp_multiseed.yaml

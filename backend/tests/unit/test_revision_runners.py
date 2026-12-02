@@ -458,6 +458,46 @@ class TestDerivedNumbers:
         assert out["budgets"]["@2"]["tie_aware"] == pytest.approx(0.5)
         assert out["budgets"]["@4"]["by_rank"] == out["budgets"]["@4"]["tie_aware"] == 0.5
 
+    def test_classification_metrics_by_hand(self, tmp_path) -> None:
+        store = toy_financial_store(tmp_path)
+        labels = store.read("toyfin", "labels").filter(pl.col("label") != "unknown")
+        ids = labels["node_id"].to_list()
+        bad = set(labels.filter(pl.col("label") == "illicit")["node_id"])
+        good = [i for i in ids if i not in bad]
+        perfect = [0.9 if i in bad else 0.1 for i in ids]
+        # one licit node crosses the threshold above every illicit one
+        wrong = [0.95 if i == good[0] else p for i, p in zip(ids, perfect, strict=True)]
+        _write_scores(tmp_path / "s0.parquet", ids, perfect)
+        _write_scores(tmp_path / "s1.parquet", ids, wrong)
+        base = {"op": "classification_metrics", "dataset": "toyfin", "store_root": str(store.root)}
+        one = compute_item({**base, "scores": [str(tmp_path / "s0.parquet")]})
+        assert one["roc_auc_mean"] == one["f1_mean"] == 1.0 and one["f1_std"] == 0.0
+        both = compute_item({**base, "scores": str(tmp_path / "s{seed}.parquet"), "seeds": [0, 1]})
+        precision = len(bad) / (len(bad) + 1)
+        assert both["n_seeds"] == 2 and both["recall_mean"] == 1.0
+        assert both["precision_mean"] == pytest.approx((1 + precision) / 2)
+        assert both["roc_auc_mean"] == pytest.approx((1 + (len(good) - 1) / len(good)) / 2)
+
+    def test_holm_by_hand(self, tmp_path) -> None:
+        from collusiongraph.eval.derived import holm_adjusted
+
+        assert holm_adjusted([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
+        assert holm_adjusted([0.6, 0.7]) == [1.0, 1.0]
+        doc = {"a": {"per_seed": [{"p": 0.01}, {"p": 0.02}]}, "avg": 0.03}
+        (tmp_path / "p.json").write_text(json.dumps(doc), encoding="utf-8")
+        f = str(tmp_path / "p.json")
+        out = compute_item(
+            {
+                "op": "holm",
+                "p_values": [
+                    {"file": f, "key": "a.per_seed", "field": "p"},
+                    {"file": f, "key": "avg"},
+                ],
+            }
+        )
+        assert out["n_tests"] == 3 and out["max_p"] == 0.03
+        assert out["max_adjusted_p"] == pytest.approx(0.04)
+
     def test_window_auc_pr_pools_only_the_window(self, tmp_path) -> None:
         store = toy_financial_store(tmp_path)
         nodes = store.read("toyfin", "nodes")

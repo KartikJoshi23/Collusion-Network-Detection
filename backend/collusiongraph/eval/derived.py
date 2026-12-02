@@ -6,8 +6,10 @@ a Wilson score interval for a proportion (the copilot's grounding rate),
 differences and ratios of stored values (for example, a difference of
 multi-seed means or a lift over prevalence), AUC-PR over a window of time
 steps pooled from stored score files (the pre/post-step-43 table, item B1),
-and the effect of breaking risk-score ties by stored rank on a queue's
-precision (the protocol table of the OJ-CS version).
+the effect of breaking risk-score ties by stored rank on a queue's
+precision (the protocol table of the OJ-CS version), common classification
+metrics over the stored seeds of a model, and a Holm correction over stored
+p values (both for the OJ-CS supplement).
 
 An input is either a literal number or a reference ``{file, key}``. ``key``
 is a dotted path into the JSON file; integer segments index lists.
@@ -23,6 +25,7 @@ from typing import Any
 
 import numpy as np
 import polars as pl
+from sklearn.metrics import precision_recall_fscore_support, roc_auc_score
 
 from collusiongraph.schema import GraphStore
 
@@ -62,6 +65,81 @@ def window_auc_pr(spec: dict[str, Any]) -> dict[str, Any]:
         "auc_pr_std": float(np.std(values, ddof=1)) if len(values) > 1 else 0.0,
         "prevalence": prevalence,
         "n_confirmed": n_confirmed,
+    }
+
+
+def classification_metrics(spec: dict[str, Any]) -> dict[str, Any]:
+    """ROC-AUC, AUC-PR, and the precision, recall and F1 of the illicit class at a
+    fixed threshold, over the confirmed nodes of each seed's score file, with
+    mean ± std (ddof=1) over seeds. ``scores`` is a template with ``{seed}`` or a
+    list of files, one per seed."""
+    labels = GraphStore(spec.get("store_root", "data/interim")).read(spec["dataset"], "labels")
+    threshold = float(spec.get("threshold", 0.5))
+    scores = spec["scores"]
+    paths = (
+        [str(p) for p in scores]
+        if isinstance(scores, list)
+        else [str(scores).format(seed=s) for s in spec["seeds"]]
+    )
+    rows: list[dict[str, float]] = []
+    for path in paths:
+        y, s = confirmed_node_vectors(pl.read_parquet(path), labels)
+        precision, recall, f1, _ = precision_recall_fscore_support(
+            y, s >= threshold, average="binary", zero_division=0.0
+        )
+        rows.append(
+            {
+                "roc_auc": float(roc_auc_score(y, s)),
+                "auc_pr": auc_pr(y, s)["auc_pr"],
+                "precision": float(precision),
+                "recall": float(recall),
+                "f1": float(f1),
+            }
+        )
+    out: dict[str, Any] = {
+        "op": "classification_metrics",
+        "threshold": threshold,
+        "n_seeds": len(rows),
+        "n_confirmed": int(y.size),
+    }
+    for key in rows[0]:
+        values = [r[key] for r in rows]
+        out[f"{key}_mean"] = float(np.mean(values))
+        out[f"{key}_std"] = float(np.std(values, ddof=1)) if len(values) > 1 else 0.0
+    return out
+
+
+def holm_adjusted(p_values: list[float]) -> list[float]:
+    """Holm step-down adjusted p values, in the order of the input."""
+    order = sorted(range(len(p_values)), key=lambda i: p_values[i])
+    adjusted = [0.0] * len(p_values)
+    running = 0.0
+    for rank, i in enumerate(order):
+        running = max(running, min(1.0, (len(p_values) - rank) * p_values[i]))
+        adjusted[i] = running
+    return adjusted
+
+
+def holm(spec: dict[str, Any]) -> dict[str, Any]:
+    """Holm correction over stored p values. Each entry of ``p_values`` is a
+    ``{file, key}`` reference; a key that points to a list or a mapping of records
+    takes ``field`` from each of them."""
+    values: list[float] = []
+    for ref in spec["p_values"]:
+        node: Any = json.loads(Path(ref["file"]).read_text(encoding="utf-8"))
+        for part in str(ref["key"]).split("."):
+            node = node[int(part)] if isinstance(node, list) else node[part]
+        if "field" in ref:
+            records = node.values() if isinstance(node, dict) else node
+            values += [float(r[ref["field"]]) for r in records]
+        else:
+            values.append(float(node))
+    adjusted = holm_adjusted(values)
+    return {
+        "op": "holm",
+        "n_tests": len(values),
+        "max_p": max(values),
+        "max_adjusted_p": max(adjusted),
     }
 
 
@@ -128,8 +206,13 @@ def compute_item(spec: dict[str, Any]) -> dict[str, Any]:
         return window_auc_pr(spec)
     if op == "queue_tie_effect":
         return queue_tie_effect(spec)
+    if op == "classification_metrics":
+        return classification_metrics(spec)
+    if op == "holm":
+        return holm(spec)
     raise ValueError(
-        f"unknown op {op!r} (expected wilson, difference, ratio, window_auc_pr or queue_tie_effect)"
+        f"unknown op {op!r} (expected wilson, difference, ratio, window_auc_pr, "
+        "queue_tie_effect, classification_metrics or holm)"
     )
 
 

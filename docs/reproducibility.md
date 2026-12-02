@@ -149,10 +149,13 @@ Added for the version for the IEEE Open Journal of the Computer Society
 | `transfer_pooled_lift_trees.yaml` | pooled, size-weighted and per-fold lift with intervals for the four tree matrices, computed as in `transfer_pooled_lift.yaml` |
 | `gnn_search_mendeley.yaml` | random search over 24 configurations of the R-GCN: every test AUC-PR lies between 0.269 and 0.322, below the base rate of 0.358; validation picks the configuration that ranks 22nd of 24 on test (0.2939 ± 0.0320 over seeds 0–4), and the rank correlation of validation and test is 0.19 (p = 0.37) |
 | `gnn_search_elliptic_pp.yaml` | random search over 12 configurations each of GATv2 and GraphSAGE: run started on 2 December 2026; its values are added here when it is complete |
+| `derived_classification.yaml` | ROC-AUC, precision, recall and F1 at a threshold of 0.5 for the main models over the five stored seeds; on Mendeley the R-GCN has the highest F1 (0.527) although its ROC-AUC is 0.363 |
+| `compute_cost_elliptic_pp.yaml` | parameters, training time and scoring time of the detectors on one laptop processor |
 
 `derived_numbers.yaml` also gained the item `mendeley_queue_ties`: the precision of the
 procurement queue when ties are broken by the stored order (0.50 at 4, 0.33 at 18) against
-the tie-aware value (0.40 at both).
+the tie-aware value (0.40 at both). The item `bootstrap_holm` corrects the twelve p values of
+`significance_elliptic_pp_multiseed.yaml` (largest adjusted p value 0.012).
 
 ## 4. Seeds & determinism (measured, not assumed)
 
