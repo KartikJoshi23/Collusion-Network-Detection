@@ -94,6 +94,30 @@ def test_clean_manuscript_passes(tmp_path, monkeypatch) -> None:
     assert unlisted == []  # lengths, comments and the bibliography are ignored
 
 
+def test_extended_manifest_reads_two_files_as_one_text(tmp_path, monkeypatch) -> None:
+    """The OJ-CS pair: an inherited entry is checked only when it is printed, an own
+    entry must be printed, and the base allowlist does not carry over."""
+    _setup(tmp_path, monkeypatch, BASE)
+    vn = _checker()
+    monkeypatch.setattr(vn, "REPO", tmp_path)
+    doc = r"\begin{document}" + "\n{}\n" + r"\input{references_x}" + "\n" + r"\end{document}"
+    first, second = tmp_path / "article.tex", tmp_path / "supplement.tex"
+    first.write_text(doc.replace("{}", "Trees reach 0.8123.", 1), encoding="utf-8")
+    second.write_text(doc.replace("{}", "The overlap is 0.65 and 11.3.", 1), encoding="utf-8")
+    own = {
+        "extends": "manifest.yaml",
+        "numbers": [
+            {"id": "mid", "v": "0.70", "fmt": "{:.2f}", "file": "art.json", "key": "overlap.a|c"}
+        ],
+    }
+    extra = tmp_path / "extra.yaml"
+    extra.write_text(yaml.safe_dump(own), encoding="utf-8")
+    failures, unlisted = vn.check(extra, [first, second])
+    # only the entry of the extending manifest has to be printed
+    assert failures == ["mid: 0.70 not found in the manuscript"]
+    assert unlisted == ["11.3"]
+
+
 def test_stale_value_and_unexplained_number_are_caught(tmp_path, monkeypatch) -> None:
     broken = json.loads(json.dumps(BASE))
     broken["numbers"][0]["items"][0]["v"] = "0.8124"  # stale manifest value

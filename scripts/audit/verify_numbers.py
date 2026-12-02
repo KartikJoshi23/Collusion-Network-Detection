@@ -12,6 +12,11 @@ item of a list, and ``reduce`` (min, max, mean, sum, count) folds the matches
 to one value. ``op`` combines the value with a second source ``b`` (sub, div,
 add). ``scale`` multiplies the result (for example 100 for a percentage).
 
+A manifest may name the files it covers (``tex``, read as one text) and another
+manifest that it builds on (``extends``). An inherited entry is checked only when
+its value is printed, because a later version may leave results out. The
+allowlist is never inherited.
+
 Usage::
 
     uv run python scripts/audit/verify_numbers.py            # report, exit 1 on any failure
@@ -90,7 +95,7 @@ LENGTH = re.compile(
 
 
 URL = re.compile(r"\\url\{[^}]*\}")
-BIBLIOGRAPHY = (r"\begin{thebibliography}", r"\bibliography{")
+BIBLIOGRAPHY = (r"\begin{thebibliography}", r"\bibliography{", r"\input{references")
 
 
 def manuscript_body(tex: str) -> str:
@@ -120,15 +125,28 @@ def expand(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
-def check(manifest_path: Path, tex_path: Path) -> tuple[list[str], list[str]]:
+def load_entries(manifest_path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """The manifest and its entries; inherited entries carry ``inherited``."""
     manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
-    body = manuscript_body(tex_path.read_text(encoding="utf-8"))
+    entries = expand(manifest["numbers"])
+    if "extends" in manifest:
+        _, base = load_entries(manifest_path.parent / manifest["extends"])
+        entries += [{**entry, "inherited": True} for entry in base]
+    return manifest, entries
+
+
+def check(manifest_path: Path, tex_paths: Path | list[Path]) -> tuple[list[str], list[str]]:
+    manifest, entries = load_entries(manifest_path)
+    paths = [tex_paths] if isinstance(tex_paths, Path) else tex_paths
+    body = "\n".join(manuscript_body(p.read_text(encoding="utf-8")) for p in paths)
     present = NUMBER.findall(body)
     cache: dict[str, Any] = {}
     failures: list[str] = []
     explained: set[str] = set()
-    for entry in expand(manifest["numbers"]):
+    for entry in entries:
         printed = str(entry["v"])
+        if entry.get("inherited") and printed not in present:
+            continue
         try:
             got = str(entry.get("fmt", "{:.4f}")).format(compute(entry, cache))
             if got.startswith("-") and float(got) == 0:
@@ -148,6 +166,7 @@ def check(manifest_path: Path, tex_path: Path) -> tuple[list[str], list[str]]:
 
 
 MANUSCRIPTS = ("collusiongraph_paper.tex", "collusiongraph_paper_springer.tex")
+OJCS_MANIFEST = REPO / "paper" / "ojcs" / "numbers_manifest.yaml"
 
 
 def main() -> int:
@@ -156,17 +175,22 @@ def main() -> int:
     parser.add_argument(
         "--tex",
         action="append",
-        help="manuscript to check (repeatable); default: the IEEE and Springer versions",
+        help="manuscript to check (repeatable); default: the IEEE, Springer and OJ-CS versions",
     )
     parser.add_argument("--strict", action="store_true", help="fail on unlisted numbers too")
     args = parser.parse_args()
-    texs = args.tex or [
-        str(REPO / "paper" / name) for name in MANUSCRIPTS if (REPO / "paper" / name).is_file()
+    jobs: list[tuple[Path, list[Path]]] = [
+        (Path(args.manifest), [Path(tex)])
+        for tex in args.tex
+        or [REPO / "paper" / n for n in MANUSCRIPTS if (REPO / "paper" / n).is_file()]
     ]
+    if not args.tex and OJCS_MANIFEST.is_file():  # the article and its supplement
+        names = yaml.safe_load(OJCS_MANIFEST.read_text(encoding="utf-8"))["tex"]
+        jobs.append((OJCS_MANIFEST, [OJCS_MANIFEST.parent / n for n in names]))
     bad = False
-    for tex in texs:
-        failures, unlisted = check(Path(args.manifest), Path(tex))
-        print(f"== {Path(tex).name}")
+    for manifest, texs in jobs:
+        failures, unlisted = check(manifest, texs)
+        print(f"== {' + '.join(p.name for p in texs)}")
         for line in failures:
             print(f"FAIL  {line}")
         if unlisted:
