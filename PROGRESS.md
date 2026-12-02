@@ -256,6 +256,30 @@ still public 2026-07-15 — anonymous clone succeeded).
 
 ## Completed
 <!-- - YYYY-MM-DD · item · commit ref · [machine tag: master | laptop-B | ...] -->
+- 2026-12-03 · **OJ-CS VERSION, compared with published OJ-CS papers; every run in.**
+  16 papers of the journal were read (eight on fraud or laundering, six evaluation
+  studies, two on neural networks). Length, references and abstract were already in
+  their range. *Gaps found and closed:* a table of related evaluations (Table 1), tuned
+  GNNs, ROC-AUC/precision/recall/F1, a table of size and speed, a correction for
+  multiple tests, a direct answer to RQ2, a roadmap, four uncited OJ-CS papers.
+  *Search on Elliptic++* (`gnn_search_elliptic_pp.yaml`, 24 trials, 5.4 h): test
+  0.248–0.589, median 0.431. Validation's first choice (GraphSAGE trial 10) ranks 18th
+  of 24 on test; the best on test (GATv2 trial 8) ranks 20th on validation; rho 0.14,
+  p = 0.50. The selected configurations over seeds 0–4: GATv2 0.5372 ± 0.0348,
+  GraphSAGE 0.4227 ± 0.0365, both below B3 on every seed (p ≤ 0.001). Tuning closes
+  about a fifth of the distance between GATv2 and B3. The four best trials on test all
+  have one layer and weight decay 0.005, and validation ranks them 3rd, 8th, 10th and
+  20th. *Classification metrics:* on Mendeley the R-GCN has the highest F1 (0.527) with
+  a ROC-AUC of 0.363. B2 and B3 reach F1 0.800 and 0.821 on Elliptic++, in line with the
+  dataset's authors (0.754 and 0.828). *Holm:* 24 paired tests, largest adjusted p 0.024.
+  *Cost:* B3 26 s for a whole run, the headline GATv2 16.6 min for one training run.
+  *Corrected in the draft:* the setting behind the GADBench values, what Xu et al.
+  score (bids, not firms), eight protocol rules rather than six, GraphSAGE's second use.
+  Article 12 of 12 pages with a third of a page free, supplement 8 pages, 62 references.
+  457 tests pass; `verify_numbers --strict` and `ojcs_crossrefs.py` clean.
+  *Author content still open:* funding, the final AI-use text, ORCIDs. *Decision still
+  open:* merging this branch into `main`, where the article's repository link leads.
+  · [revision laptop, i5-11300H]
 - 2026-12-02 · **OJ-CS VERSION: journal audit, new article and supplement.**
   The user supplied 89 IEEE Q1 titles (`New folder/`, not committed) and asked for
   the best fit and the easiest acceptance, cost being no constraint. *Choice:* IEEE
@@ -1645,13 +1669,9 @@ still public 2026-07-15 — anonymous clone succeeded).
 
 ## In-flight
 <!-- exactly what is unfinished, where, why, and which machine/branch has it -->
-- **OJ-CS version, hyperparameter search on Elliptic++ [revision laptop,
-  2026-12-02]:** `gnn_search_elliptic_pp.yaml` is running (12 random configurations
-  each of GATv2 and GraphSAGE, then the selected ones on seeds 1-4; resumable, so
-  starting it again continues it). When `eval_outputs/elliptic_pp/gnn_search/search.json`
-  exists: run `scripts/ojcs_search_tables.py` and `scripts/ojcs_figures.py`, add the
-  result to Sections V-A, V-C and VI-D of the article, to Section S4-C of the
-  supplement, to `paper/ojcs/numbers_manifest.yaml` and to `docs/reproducibility.md`.
+- ~~OJ-CS version, hyperparameter search on Elliptic++~~ **DONE 2026-12-03 [revision
+  laptop]: in the article, the supplement, the manifest and the config map (see
+  Completed). Nothing is running on the revision laptop.**
 - ~~§7 step 32 (−focal on GATv2): 5-seed wce campaign running~~ **LANDED same day —
   0.4435 ± 0.0615, the −focal row is SETTLED as second-order (see Completed).
   Nothing is running on laptop-B.**
