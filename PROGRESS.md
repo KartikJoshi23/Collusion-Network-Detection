@@ -256,6 +256,38 @@ still public 2026-07-15 — anonymous clone succeeded).
 
 ## Completed
 <!-- - YYYY-MM-DD · item · commit ref · [machine tag: master | laptop-B | ...] -->
+- 2026-12-02 · **OJ-CS VERSION: journal audit, new article and supplement.**
+  The user supplied 89 IEEE Q1 titles (`New folder/`, not committed) and asked for
+  the best fit and the easiest acceptance, cost being no constraint. *Choice:* IEEE
+  Open Journal of the Computer Society (OJ-CS); *backup:* IEEE Transactions on Big
+  Data, which follows the same Computer Society rules. Evidence and scores are in
+  `New folder/Journal_Audit_One_Stack_Two_Ledgers.xlsx`. No journal publishes an
+  acceptance rate. *Text:* `paper/ojcs/` holds a hand-written article (11 of 12
+  pages, IEEE's open journal class) and a supplement (7 pages). RQ1 detection, RQ2
+  transfer, RQ3 model selection under shift, RQ4 explanations; Table 10 shows what
+  six protocol rules change. *New runs for likely reviewer questions:* (1) the
+  Mendeley R-GCN with B3's inputs, 0.2672 ± 0.0021, still below the base rate;
+  (2) boosted trees on the market folds, pooled lift 0.97 / 0.93 (Mendeley) and
+  1.30 / 1.06 (García) for the structural template / B3's inputs, against 0.93 and
+  1.36 for the R-GCN, so the failure on Mendeley does not depend on the model and
+  B3's extra inputs do not carry over on García; (3) a random search over the
+  R-GCN on Mendeley: 24 of 24 configurations below the base rate, and validation
+  picks the one that ranks 22nd on test; (4) the precision of the procurement queue
+  with ties broken by the stored order. *New checks:* number manifests can extend
+  one another (`paper/ojcs/numbers_manifest.yaml`), `scripts/ojcs_crossrefs.py`
+  compares the references between article and supplement, the hygiene test reads
+  the supplement's configuration map. 453 tests pass; `verify_numbers --strict`
+  clean on all three versions.
+  *Found in the approved IEEE and Springer versions (left unchanged there):*
+  (a) the abstract and the results call 0.4729 the best graph network that we
+  trained, although their own Table X shows 0.5403 (weight decay) and 0.5646 (10%
+  noise); (b) Appendix C argues that equal, zero tuning is fair because the trees
+  win, but the losing side is the untuned one; (c) they never say that the Mendeley
+  R-GCN reads the structural template only; (d) they name a validator model for the
+  assistant that is configured but never called; (e) they do not say that a failed
+  gate case is asked once more (24 of 26 passed, one at the second attempt).
+  *Author content still open:* funding, the final AI-use text, ORCIDs.
+  · [revision laptop, i5-11300H]
 - 2026-11-17 · **JOURNAL REVISION, approval, language pass and final audit.**
   All five authors approved the revised version; a professional language pass
   followed (no number, citation or reference changed). *Final audit against the
@@ -1613,6 +1645,13 @@ still public 2026-07-15 — anonymous clone succeeded).
 
 ## In-flight
 <!-- exactly what is unfinished, where, why, and which machine/branch has it -->
+- **OJ-CS version, hyperparameter search on Elliptic++ [revision laptop,
+  2026-12-02]:** `gnn_search_elliptic_pp.yaml` is running (12 random configurations
+  each of GATv2 and GraphSAGE, then the selected ones on seeds 1-4; resumable, so
+  starting it again continues it). When `eval_outputs/elliptic_pp/gnn_search/search.json`
+  exists: run `scripts/ojcs_search_tables.py` and `scripts/ojcs_figures.py`, add the
+  result to Sections V-A, V-C and VI-D of the article, to Section S4-C of the
+  supplement, to `paper/ojcs/numbers_manifest.yaml` and to `docs/reproducibility.md`.
 - ~~§7 step 32 (−focal on GATv2): 5-seed wce campaign running~~ **LANDED same day —
   0.4435 ± 0.0615, the −focal row is SETTLED as second-order (see Completed).
   Nothing is running on laptop-B.**
