@@ -57,6 +57,8 @@ def select_train_runner(cfg: dict[str, Any]) -> str:
         return "multiseed"
     if cfg.get("ensemble_multiseed"):
         return "ensemble_multiseed"
+    if cfg.get("gnn_search"):
+        return "gnn_search"
     if cfg.get("label_noise_curve"):
         return "label_noise_curve"
     if cfg.get("loco_matrix"):
@@ -98,6 +100,7 @@ def _cmd_train(args: argparse.Namespace) -> int:
         run_multiseed,
     )
     from collusiongraph.training.rescore import run_normalisation_rescore
+    from collusiongraph.training.search import run_gnn_search
     from collusiongraph.training.transfer_run import (
         run_cross_domain_probe,
         run_full_label_comparison,
@@ -113,6 +116,7 @@ def _cmd_train(args: argparse.Namespace) -> int:
         "injection_recovery": run_injection_recovery,
         "ensemble": run_ensemble,
         "gnn": train_gnn,
+        "gnn_search": run_gnn_search,
         "loco_transfer": run_loco_transfer,
         "loco_matrix": run_loco_matrix,
         "multiseed": run_multiseed,

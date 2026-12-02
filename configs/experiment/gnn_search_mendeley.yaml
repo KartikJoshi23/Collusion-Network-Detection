@@ -1,0 +1,33 @@
+# OJ-CS version: random hyperparameter search for the R-GCN on Mendeley firms. The
+# protocol is that of gnn_mendeley_rgcn_multiseed.yaml. The search also draws the node
+# features: the structural template alone, or with the award screens that B2 to B4 read.
+# The number of trials was fixed before any trial ran. Resumable.
+gnn_search: true
+dataset: mendeley_eu
+store_root: data/interim
+output_dir: eval_outputs/mendeley_eu/gnn_search
+n_trials: 24
+search_seed: 0
+seeds: [0, 1, 2, 3, 4] # the first seed trains the trials
+
+node_type: firm
+split:
+  loss_end: 2010
+  train_end: 2013
+  test_start: 2014
+train_label_policy: mendeley_as_of
+
+space:
+  features: [structural, [structural, screens]]
+  width: [32, 64, 128]
+  num_layers: [1, 2, 3]
+  dropout: [0.0, 0.3, 0.5]
+  lr: [0.001, 0.003, 0.01]
+  weight_decay: [0.0, 0.0005, 0.005]
+  loss: [focal, weighted_ce]
+models:
+  rgcn: {}
+
+epochs: 300
+patience: 30
+budgets: [4, 18, 36]
