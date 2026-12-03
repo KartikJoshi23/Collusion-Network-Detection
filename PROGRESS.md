@@ -22,8 +22,10 @@
 > printed with decimals is checked against its stored file. The earlier versions (IEEEtran and
 > Springer), their scripts, and the planning papers (`docs/paper_blueprint.md`,
 > `revision-plan.md`, `paper/revision-*.md`) were removed on 3 December 2026. They are in
-> the git history up to 6484e12, and the dated entries below that name them describe that
-> history. What is open: Next actions, item 0.
+> the git history up to 6484e12. The archived chatbot (`reference/`), two finished briefs, and
+> `scripts/build_dev_store.py` followed on the same day and are in the history up to 732cd3d.
+> Dated entries below that name these files describe that history. What is open: Next
+> actions, item 0.
 
 > ✅ **SCRIPTS + REPORT NOW ACTUALLY COMPILE [master, 2026-07-26].** A LaTeX
 > toolchain (MiKTeX 25.12) was installed on master — the "no toolchain here"
@@ -74,7 +76,7 @@
 > Next: stakeholder review of the scripts (Next action 0).
 
 > ✅ **FRONTEND OVERHAUL DELIVERED [laptop-C, 2026-07-18]** per
-> [`docs/frontend_overhaul.md`](docs/frontend_overhaul.md): animated network-canvas backdrop with
+> `docs/frontend_overhaul.md`: animated network-canvas backdrop with
 > coral flagged pulses, Motion throughout (view transitions, nav/domain sliding pills, KPI
 > count-up, queue stagger, subdued risk pulse), glass/gradient-border panels over aurora washes +
 > film grain, per-domain accent ramps (financial cyan→teal ⇄ procurement violet→magenta), motif
@@ -87,7 +89,7 @@
 > 237/237 + frontend 8/8, and the procurement deep-link bug found during the walk is fixed.
 > **⛔ RE-REVIEW VERDICT (2026-07-18, master): REJECTED AGAIN — "still horrible… single color
 > dominant… massive overhaul needed". OVERHAUL V2 is now the top next action**, per the
-> rewritten research-grounded brief in [`docs/frontend_overhaul.md`](docs/frontend_overhaul.md)
+> rewritten research-grounded brief in `docs/frontend_overhaul.md`
 > (diagnosis: monochrome single-accent token usage, imperceptible glass, no hover language,
 > §5.3 flagship features deferred). Phase-2 ML work stays gated behind UI acceptance (§7).
 >
@@ -141,7 +143,7 @@
 > level our project is… proper hover effects, glassmorphism, not a single color
 > dominated schema, proper tabs, an icon/logo for the chatbot… should look like it is
 > built using modern frontend tech (WebGL, GSAP, Framer)." Diagnosis + V3 requirements
-> appended to [`docs/frontend_overhaul.md`](docs/frontend_overhaul.md) (V3 section):
+> appended to `docs/frontend_overhaul.md` (V3 section):
 > V2 executed correctly but too quietly — the depth layer whispers, the nav doesn't
 > read as tabs, the Copilot has no identity, one hue still owns ~80% of any screen at
 > rest. *(21st.dev Magic MCP considered per the user's suggestion: `.mcp.json` is
@@ -232,6 +234,22 @@ still public 2026-07-15 — anonymous clone succeeded).
 
 ## Completed
 <!-- - YYYY-MM-DD · item · commit ref · [machine tag: master | laptop-B | ...] -->
+- 2026-12-03 · **CLEAN-UP, AND A FALSE ALARM OF THE SECRET SCANNER.**
+  *Removed because nothing uses them:* `reference/` (source of the chatbot that was ported to
+  `backend/copilot/`), `docs/frontend_overhaul.md` and `docs/presentation_scripts_brief.md`
+  (briefs for work that was delivered in July), `scripts/build_dev_store.py` (synthetic data
+  for the design of the dashboard, with hard-coded results from before the corrections), and
+  the empty `configs/data`, `configs/model`, `configs/train` and `data/corpus`. Comments,
+  settings and documents no longer point to them.
+  *False alarm:* the gitleaks job failed on 732cd3d. It took five field names of result files,
+  such as rows.1.reach.n_hits, for leaked secrets, because they followed the word "key" in
+  `paper/ojcs/numbers_manifest.yaml`. No secret was published. The label is now "field", in the
+  manifest and in `verify_numbers.py`, and the rules of the scanner are unchanged.
+  *Audit scripts:* four of the checkers in `scripts/audit/` held a path on another laptop. They
+  now find the repository themselves and run on every machine.
+  No result and no page of the article changed. 476 tests pass; `verify_numbers --strict` and
+  `ojcs_crossrefs.py` are clean · 68602d4, 33d380c, 05b245a, d9c0301 ·
+  [revision laptop, i5-11300H]
 - 2026-12-03 · **AUDIT OF THE ARTICLE, THE CODE, AND THE DOCUMENTS.** Before the submission,
   the code, the stored results, the article, its supplement and the documents were read
   again and compared with each other. Values named "old" below are wrong and replaced.
@@ -517,7 +535,7 @@ still public 2026-07-15 — anonymous clone succeeded).
   worst overfull 6.9 pt, 11 pages. Suite 391 green · [master]
 - 2026-08-17 · **M8 PAPER WRITTEN FROM THE BLUEPRINT — `.tex` + seven
   artifact-driven PNG figures, compile-verified.** Next-action 0 delivered.
-  [`paper/collusiongraph_paper.tex`](paper/collusiongraph_paper.tex) is a fresh
+  `paper/collusiongraph_paper.tex` is a fresh
   write; the deleted exploratory draft was NOT resurrected. **The user chose
   BOTH framings:** option (a), the blueprint's fully-measured paper, is the
   spine, and option (b), the joint cross-crime / dual-actor model, is
@@ -541,7 +559,7 @@ still public 2026-07-15 — anonymous clone succeeded).
   0.08 — that contrast is now the queue-granularity subsection), and the
   Mendeley + García explanation bundles carry **zero** proven motifs, reported
   as a coverage limitation rather than smoothed over.
-  *Figures:* [`scripts/paper_figures.py`](scripts/paper_figures.py) regenerates
+  *Figures:* `scripts/paper_figures.py` regenerates
   all seven as **400-DPI PNGs in the repo root** (user uploads to Overleaf,
   refines in Canva). Times New Roman to match IEEEtran body text, muted
   colour-blind-safe palette, two-column sizing. **Every plotted value is read
@@ -594,7 +612,7 @@ still public 2026-07-15 — anonymous clone succeeded).
   (`fig_pipeline/joint_graph/injection_recovery.png`, `scripts/paper_figures.py`)
   were written and then REMOVED at the user's instruction: the diagrams were
   rejected as not publication-grade, and the paper is to be written fresh
-  following [`docs/paper_blueprint.md`](docs/paper_blueprint.md). Lessons banked
+  following `docs/paper_blueprint.md`. Lessons banked
   in Next-action 0: figures are PNGs in root (user uploads to Overleaf, polishes
   in Canva) — NOT inline TikZ, which broke that workflow; the user compiles the
   PDF on Overleaf, not locally; a joint cross-crime / dual-actor research
@@ -972,7 +990,7 @@ still public 2026-07-15 — anonymous clone succeeded).
   step-31 kit, step-32 remainder, M8 artifacts incl. `poe paper-tables` + red-team
   review + repro map, frontend V3, CI cp1252 fix); verified on master — backend
   **373/373**, frontend **31/31 + build**. *Docs:* **(a)
-  [`docs/architecture.html`](architecture.html)** — self-contained architecture
+  [`docs/architecture.html`](docs/architecture.html)** — self-contained architecture
   reference: layered system architecture (data → IR → batch ML → artifacts →
   torch-free serving → console/copilot), 9-step data-flow with the batch/serving trust
   boundary, AWS deployment architecture (edge/storage/compute/batch/ops zones, Track
@@ -980,7 +998,7 @@ still public 2026-07-15 — anonymous clone succeeded).
   ≈$14–55/mo; growth ≈$90–183/mo, yearly figures included); dark default + light
   toggle, BOTH themes contrast-audited programmatically (all text ≥4.3:1; verified in
   the browser — the pane's frozen animation clock explains the one measurement
-  artifact, not a real defect). **(b) [`docs/paper_blueprint.md`](paper_blueprint.md)**
+  artifact, not a real defect). **(b) `docs/paper_blueprint.md`**
   — the paper writing blueprint: framing decisions (title/venue/claim shape),
   section-by-section content plans with every claim mapped to its measured artifact,
   the T1–T8 table map keyed to `poe paper-tables` outputs with per-machine 🔶 status,
@@ -1799,7 +1817,9 @@ still public 2026-07-15 — anonymous clone succeeded).
 
 0. **[authors] SUPPLY THE MISSING CONTENT AND SUBMIT THE ARTICLE.** The article and its
    supplement are complete except for the text in red: the funding statement, the final
-   wording on the use of AI tools, and any thanks. Each author needs an ORCID. Four files
+   wording on the use of AI tools, and any thanks. Each author needs an ORCID iD, which goes
+   into the IEEE Author Portal and not into the manuscript. Four of the five authors have
+   supplied theirs; the one of the corresponding author is missing. Four files
    go to the journal: the article, the supplement, the cover letter, and `Report.pdf` as
    the copy of earlier work that the Computer Society asks for. Build and checks:
    [`paper/ojcs/README.md`](paper/ojcs/README.md).
@@ -1851,8 +1871,9 @@ still public 2026-07-15 — anonymous clone succeeded).
    `> **SAY THIS**` block and **exits non-zero on any violation** — jargon,
    printed decimals (`0.32` instead of "about a third"), bullet lists, or a
    sentence over 30 words. Run it after touching either script file. Current:
-   42 blocks, 0 violations. Pass 1 (the screen) sits at 7 accepted hits — 6
-   chart/metric labels where the metric's real name belongs, 1 JSON export key.
+   52 blocks, 0 violations. Pass 1 (the screen) sits at 8 accepted hits — 6
+   chart/metric labels where the metric's real name belongs, the label of the
+   review-budget buttons, 1 JSON export key.
    **If you add a user-facing string, run this before you push:** the last
    round's "5 remaining, all accepted" was wrong because the detector could not
    see short lowercase JSX text.
@@ -1874,9 +1895,8 @@ still public 2026-07-15 — anonymous clone succeeded).
 1. **[user/stakeholder] REVIEW the V4 theme (review #6) on the multi-dataset console.**
    V4 answered review #5's "still blue dominated / not industry grade" — chrome is now
    neutral black and hue is reserved for meaning (see Completed for the measured
-   before/after: backdrop went from 59.1% strongly-blue pixels to 0.0%). On any
-   machine: `uv run python scripts/build_dev_store.py` (synthetic, keyless) OR use a
-   machine with real artifacts → `uv run collusiongraph serve --port 8001` and, in
+   before/after: backdrop went from 59.1% strongly-blue pixels to 0.0%). On a
+   machine with the stored results: `uv run collusiongraph serve --port 8001` and, in
    `frontend/`, `VITE_API_TARGET=http://127.0.0.1:8001 npm run dev` (port 8000 may be
    occupied — check first). Walk all six views in BOTH domains AND both datasets per
    domain (the dataset dropdown offers two each: financial = elliptic_pp +
@@ -1924,9 +1944,8 @@ still public 2026-07-15 — anonymous clone succeeded).
 7. **Optional dashboard polish.** The García queue is honestly thin — **3 alerts**, because
    its bipartite market graph (firm–tender–bid) rolls up few multi-firm communities. A
    firm-firm co-bidding projection before Leiden would yield a richer procurement queue;
-   worth doing only if the demo wants it. (Japan market yields 5 alerts at P 0.2 if a
-   different fold is preferred — Italy was chosen because all 3 of its alerts are confirmed
-   cartels.)
+   worth doing only if the demo wants it. (Italy is shown because all 3 of its alerts are
+   confirmed cartels.)
 8. **[user] standing actions.** Rotate/revoke the OpenAI API key exposed in the original
    `Gen-AI Chatbot/.../.env` AND embedded in the original `FIX_FRONTEND.md` (two
    exposures) at platform.openai.com; consider rotating the Kaggle token shared in a chat
