@@ -69,12 +69,14 @@ packages = ["backend/collusiongraph", "backend/api", "backend/copilot"]
 # ─── Task runner (cross-platform; Windows-first per §4.1) ────────────
 [tool.poe.tasks]
 fmt = "black backend scripts"
+fmt-check = "black --check backend scripts"
 lint = "ruff check backend scripts"
 lint-fix = "ruff check --fix backend scripts"
-typecheck = "mypy backend/collusiongraph"
+typecheck = "mypy backend/collusiongraph backend/copilot"
 test = "pytest backend/tests"
 test-leakage = "pytest backend/tests -m leakage"
-check = ["lint", "typecheck", "test"]
+# what CI runs on the Python side: run it before every push
+check = ["lint", "fmt-check", "typecheck", "test"]
 data = "python scripts/download_data.py"
 ingest = "python -m collusiongraph.cli ingest"
 train = "python -m collusiongraph.cli train"

@@ -1,5 +1,5 @@
-# Revision brief item B2: the +screens tree rows of Table IV over five seeds,
-# so every XGBoost row in the table carries a dispersion. Otherwise identical
+# The Mendeley trees with the dataset's screens over five seeds, so every
+# XGBoost row of the Mendeley table carries a dispersion. Otherwise identical
 # to baselines_mendeley_screens_ablation.yaml.
 dataset: mendeley_eu
 domain: procurement

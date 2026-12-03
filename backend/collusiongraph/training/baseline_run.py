@@ -92,7 +92,7 @@ def assemble_features(
     of ``tabular``: B2/B3 inputs stay byte-identical to the published M1 runs —
     B4 configs (and future ablations) opt in by naming ``pc_*`` columns.
 
-    ``feature_set="local"`` (financial only; revision brief item B3) restricts
+    ``feature_set="local"`` (financial only) restricts
     ``tabular`` to the local raw columns. Everything derived from edges moves
     to ``graph``: the money-flow pack, the structural template, and the
     neighbour means, which are taken over the local columns only. The default

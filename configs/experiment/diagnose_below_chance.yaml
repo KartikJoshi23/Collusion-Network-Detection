@@ -1,10 +1,10 @@
-# Revision brief item B4: diagnose the results that sit below their prevalence
-# baseline. For each case it reports the AUC-PR of the score and of its
-# inversion, the label encoding, split facts, and train-versus-test feature
-# distributions, with each side featurised as the models saw it, and per-window
-# feature-label associations for the two cases with a training window. It reads
-# stored scores only. The proc2fin_source case is not in the brief: the source
-# encoder of the probe also scores below prevalence on its own Mendeley test set.
+# Diagnose the results that sit below their prevalence baseline. For each case
+# it reports the AUC-PR of the score and of its inversion, the label encoding,
+# split facts, and train-versus-test feature distributions, with each side
+# featurised as the models saw it, and per-window feature-label associations
+# for the two cases with a training window. It reads stored scores only. The
+# case proc2fin_source is the source encoder of the probe, which also scores
+# below prevalence on its own Mendeley test set.
 diagnostics: true
 store_root: data/interim
 output_dir: eval_outputs/diagnostics/below_chance

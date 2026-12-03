@@ -1,4 +1,4 @@
-"""Journal revision item D24: re-score stored GNN checkpoints under two normalisations.
+"""Re-score stored GNN checkpoints under two normalisations.
 
 The ``normalisation: per_graph`` switch in ``train_gnn`` reaches only the
 inference graph. Validation is scored on the train graph with the frozen train

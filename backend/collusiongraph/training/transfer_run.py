@@ -789,8 +789,8 @@ def _standardise(x_fit: np.ndarray, x_eval: np.ndarray) -> tuple[np.ndarray, np.
 
 
 def run_full_label_comparison(config: dict[str, Any] | str | Path) -> dict[str, Any]:
-    """Revision brief item B6: the frozen cross-domain probe against
-    target-domain models at full labels, per direction.
+    """The frozen cross-domain probe against target-domain models at full
+    labels, per direction.
 
     Comparators, all fit on the same target train pool and scored on the same
     test pool as the published probe:

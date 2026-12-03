@@ -135,7 +135,7 @@ def test_train_score_queue_eval_end_to_end(tmp_path) -> None:
 
 
 def test_multiseed_queue_matches_single_queues(tmp_path) -> None:
-    """Revision item D25: one queue per model seed over the same communities."""
+    """One queue per model seed over the same communities."""
     store = synthetic_financial_store(tmp_path)
     root = tmp_path / "campaign"
     for s in (0, 1):

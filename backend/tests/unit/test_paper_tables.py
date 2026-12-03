@@ -140,7 +140,7 @@ def ablation_tree(tmp_path: Path) -> Path:
 
 
 def revision_tree(tmp_path: Path) -> Path:
-    """Artifacts of the journal-revision tables (items B1, B2, B5, B6, B7, B8)."""
+    """Artifacts behind the tables that the article and its supplement print."""
     _write(
         tmp_path,
         "eval_outputs/derived/derived_numbers.json",

@@ -1,4 +1,4 @@
-"""Pooled and size-weighted transfer lift with per-fold CIs (revision brief item B5).
+"""Pooled and size-weighted transfer lift with per-fold CIs.
 
 The transfer matrices report a macro lift: the unweighted mean of per-fold
 lifts. Small folds can carry it. This module adds three summaries computed

@@ -10,44 +10,20 @@
 ## Current milestone
 
 > ⚠️ **BEFORE ANY GIT OPERATION, READ "Next actions" ITEM 0a.** `main`'s history
-> was force-pushed away on 2026-08-15 and is a 5-commit orphan; the real
+> was force-pushed away on 2026-08-15 and starts from an orphan commit; the real
 > 207-commit record hangs on five stale remote branches plus one laptop's reflog.
 > Do not delete those branches, do not `git gc --prune` on master, do not
 > force-push. Content loss from that rewrite was repaired 2026-08-17 (6d709d0);
 > the history repair is a pending user decision. It does **not** block the paper.
 
-> ✅ **THE PAPER IS WRITTEN [master, 2026-08-17, 09c027b].**
-> [`paper/collusiongraph_paper.tex`](paper/collusiongraph_paper.tex) — IEEEtran
-> two-column, 10 pages, compile-verified (0 errors, 0 undefined refs), with
-> seven 400-DPI PNG figures in the repo root regenerated from `eval_outputs/`
-> by [`scripts/paper_figures.py`](scripts/paper_figures.py). The blueprint's
-> measured paper is the spine and the joint cross-crime / dual-actor model is
-> Section VII, explicitly boxed as unrun design. **User actions before
-> submission: supply the affiliation (two `[INSTITUTION]` placeholders) and
-> compile on Overleaf.** Next actions item 0 now holds the follow-ups.
-
-> 🔴🔴 **SUPERSEDED — the brief below produced the paper above; kept for the
-> constraints it records.**
-> **[originally] WRITE THE RESEARCH PAPER FROM SCRATCH, FOLLOWING
-> [`docs/paper_blueprint.md`](docs/paper_blueprint.md).**
-> The blueprint is authoritative: it carries the title, the four RQs, the
-> section-by-section content plan, the T1–T8 table map (`uv run poe
-> paper-tables`), the figure list (F1–F7), the writing order, and the
-> submission checklist. Read it in full first, then write.
->
-> **The earlier exploratory paper draft has been DELETED — start clean, do not
-> resurrect it.** Removed 2026-07-27: `paper/collusiongraph_paper.tex` (an
-> off-blueprint IEEEtran draft) and its matplotlib figures
-> (`fig_pipeline.png`, `fig_joint_graph.png`, `fig_injection_recovery.png`,
-> `scripts/paper_figures.py`) — the diagrams were rejected as not
-> publication-grade. The blueprint's own figure plan (F1–F7, mostly Model-Lab
-> chart exports + an architecture figure) supersedes them. A separate research
-> direction was discussed — a **joint cross-crime / "dual-actor" model** (a
-> launderer who also rigs bids); it is NOT in the blueprint's RQ set and is a
-> framing decision to settle with the user before writing (blueprint RQ4 is
-> cross-domain *transfer*, already measured). Authors: Dr. Rachit Garg (mentor),
-> Kartik Joshi, Prem Kukreja, Gagandeep Singh, Samuel Alex. Everything else
-> below is done and green.
+> ✅ **THE ARTICLE IS WRITTEN; ONLY CONTENT FROM THE AUTHORS IS MISSING [2026-12-03].**
+> [`paper/ojcs/`](paper/ojcs/README.md) holds its one version: a 12-page article and a
+> supplement in the format of the IEEE Open Journal of the Computer Society. Every
+> printed number is checked against its stored file. The earlier versions (IEEEtran and
+> Springer), their scripts, and the planning papers (`docs/paper_blueprint.md`,
+> `revision-plan.md`, `paper/revision-*.md`) were removed on 3 December 2026. They are in
+> the git history up to 6484e12, and the dated entries below that name them describe that
+> history. What is open: Next actions, item 0.
 
 > ✅ **SCRIPTS + REPORT NOW ACTUALLY COMPILE [master, 2026-07-26].** A LaTeX
 > toolchain (MiKTeX 25.12) was installed on master — the "no toolchain here"
@@ -1735,8 +1711,8 @@ still public 2026-07-15 — anonymous clone succeeded).
 0a. ⚠️ **[read before touching git on ANY machine — does NOT block item 0]
    THE REPO HISTORY IS ORPHANED AND ITS BACKUP IS FRAGILE.**
    On 2026-08-15 someone force-pushed a re-initialised history over
-   `origin/main`. Current `main` is 5 commits rooted at `aeaa04a` and shares no
-   ancestor with the project's real 207-commit history. Content was recovered in
+   `origin/main`. `main` (85 commits on 2026-12-03) is rooted at `aeaa04a` and shares
+   no ancestor with the project's real 207-commit history. Content was recovered in
    6d709d0; the history was **deliberately left alone** at the user's request.
 
    *Until the user settles it, three prohibitions hold on every machine:*
@@ -1769,73 +1745,27 @@ still public 2026-07-15 — anonymous clone succeeded).
    is on the remote as a tag or as an ancestor of `main` — that is the "secured"
    the user's approval was conditioned on.
 
-0. ✅ **DONE 2026-08-17 (09c027b) — THE PAPER IS WRITTEN.** See Completed. What
-   remains is user-side and review-side, not writing:
-   - **[user] Supply the affiliation** — the `.tex` says `[INSTITUTION —
-     replace before submission]` in two author blocks, and the
-     acknowledgements section is a placeholder.
-   - **[user] Compile on Overleaf.** Upload `paper/collusiongraph_paper.tex`
-     plus the seven root PNGs (`fig1_architecture.png` …
-     `fig7_dual_actor.png`) into one flat project. Nothing else is needed —
-     tables are inlined, the bibliography is a `thebibliography` block, and
-     there is no `.bib` or `\input` to resolve.
-   - **[any machine] Re-run `uv run python scripts/paper_figures.py`** after any
-     experiment rerun, so the figures never drift from `eval_outputs/`. The
-     script exits non-zero if an artifact it needs is missing.
-   - **[review] Red-team the draft** against the blueprint §12 checklist. Still
-     open on that checklist: the practitioner human phase (M7 gate, unrun — the
-     paper reports this as a limitation), the Zenodo DOI (mint at submission),
-     and venue CFP dates.
-   - **Optional, if a reviewer wants the joint model measured:** Section VII
-     pre-specifies the dual-actor injection experiment. Running it is a real
-     piece of work (merged heterogeneous graph + paired motif injection) and is
-     deliberately NOT claimed anywhere in the current draft.
-
-   *Original brief, retained for reference:*
-   **Read [`docs/paper_blueprint.md`](docs/paper_blueprint.md) in full before
-   writing a line** — it is the authoritative plan and reduces the paper to
-   prose-ifying each block.
-
-   *What the blueprint gives you:* the working title (*"One Stack, Two Ledgers:
-   Budget-Evaluated, Explainable Collusion Screening…"*), target venue (ACM
-   ICAIF, 9–10 pp main + appendix), the four RQs, the abstract skeleton (write
-   LAST), section-by-section content with each claim mapped to the artifact that
-   proves it, the **T1–T8 table map** (`uv run poe paper-tables` →
-   `paper/tables/*.tex`, gitignored/per-machine — regenerate, never retype
-   numbers), the **figure list F1–F7** (mostly Model-Lab chart exports +
-   architecture), the fastest-honest writing order (§11), and the submission
-   checklist (§12).
-
-   *Constraints from the user:*
-   - **13–15 pages max.** LaTeX, **compiled by the user on Overleaf — do NOT
-     build the paper PDF locally** (MiKTeX exists on master, but this is the
-     user's step). Format per blueprint (IEEEtran/ICAIF two-column is fine).
-   - **Figures: save as PNG in the repo root**; the user uploads them to
-     Overleaf and refines them in **Canva** for a premium look. The `.tex`
-     should reference them with `\includegraphics{fig_*.png}`. Do NOT inline
-     TikZ (rejected — it broke the user's PNG→Canva workflow). Prior matplotlib
-     diagrams were rejected as not premium; per the blueprint, results figures
-     come from the Model-Lab SVG/PNG exports. Confirm the figure approach with
-     the user.
-   - **Authors:** Dr. Rachit Garg (mentor), Kartik Joshi, Prem Kukreja,
-     Gagandeep Singh, Samuel Alex. Affiliation is an editable placeholder — ask
-     the user for the institution.
-   - **Every number traced to an artifact/table** (blueprint house rule; no
-     retyped numbers). Regenerate 🔶 tables first (`poe paper-tables`).
-
-   *Framing decision to settle with the user FIRST:* the blueprint's RQ4 is
-   cross-domain **transfer** (done, measured). A newer idea was floated — a
-   **joint cross-crime / "dual-actor" model** (the same actor launders AND rigs
-   bids, linked by the common-control motif; a heterogeneous shared-firm graph;
-   a dual-actor injection experiment comparing a joint model vs two siloed
-   detectors). That experiment is **not yet run** and is **not in the
-   blueprint**. Decide with the user: (a) write the blueprint's paper as-is
-   (fully backed, submittable), or (b) add the joint model as a forward RQ4
-   extension with a clearly-marked pending results section. Recommendation on
-   record: (a) as the spine, (b) as the forward contribution.
-
-   *Do NOT resurrect the deleted draft* (`paper/collusiongraph_paper.tex` and
-   its figures were removed 2026-07-27). Start clean from the blueprint.
+0. **[authors] SUPPLY THE MISSING CONTENT AND SUBMIT THE ARTICLE.** The article and its
+   supplement are complete except for the text in red: the funding statement, the final
+   wording on the use of AI tools, and any thanks. Each author needs an ORCID. Four files
+   go to the journal: the article, the supplement, the cover letter, and `Report.pdf` as
+   the copy of earlier work that the Computer Society asks for. Build and checks:
+   [`paper/ojcs/README.md`](paper/ojcs/README.md).
+   - **Facts for the statement on AI tools.** Commits that name an assistant, over all
+     branches on 2026-12-03 (`git log --all --format=%B`): Claude Fable 5 in 131, Claude
+     Opus 5 in 34, Claude Opus 4.8 in 12, Claude Opus 5.5 in 72 and counting. Commit
+     09c027b (2026-08-17), the first full draft of the paper, names Claude Opus 5. All
+     work since November 2026, the present article included, names Claude Opus 5.5.
+   - **Two decisions for the authors.** (a) Three notebooks showed 13 rows of raw data on
+     `main` until 2026-12-03 (5 Mendeley, 5 García, 3 AMLworld). The files are clean now,
+     but the git history still holds the rows; removing them means rewriting the history.
+     (b) A tagged release on Zenodo would give the code a DOI to cite. It needs the
+     account of one of the authors.
+   - **After any change to a result:** rerun the figures, the references, and
+     `uv run python scripts/audit/verify_numbers.py --strict`.
+   - **Optional, if a reviewer asks:** the practitioner study (item 2), and the joint
+     model of actors who launder money and rig bids. The article names the second as
+     future work; it has not been run.
 
 0b. **[user/stakeholder] READ THE TWO SCRIPTS ALOUD AND SAY WHERE THEY FAIL.**
    They are written, measured and pushed, in LaTeX, in the reference slide
@@ -1911,23 +1841,11 @@ still public 2026-07-15 — anonymous clone succeeded).
    (iv) collect `ratings_<rater>.csv`, run `summarize_study` (command in the doc), record
    per-dimension means, Krippendorff α, per-arm comparison and themes in this ledger.
    Check capstone ethics rules before recruiting (lightweight expected).
-3. **§7 step 33 — M8 close-out (the paper).** The writing blueprint is
-   [`docs/paper_blueprint.md`](docs/paper_blueprint.md): section-by-section content plans
-   with every claim mapped to the artifact that proves it, the T1–T8 table map keyed to
-   `poe paper-tables`, the figure list, writing order and submission checklist.
-   ~~(i) run `uv run poe paper-tables` on the master machine…~~ **(i) DONE
-   2026-07-25 [master]: all TEN tables build, zero skips** (the four missing artifacts —
-   Mendeley baselines, wce multiseed, proc2fin curve, OCDS injection — were regenerated
-   on master; T7 `ablations` was added as a builder). Outputs are in `paper/tables/`
-   (gitignored, per-machine): one `.md` + one `.tex` per table plus `BUILD_REPORT.json`.
-   **Rerun `uv run poe paper-tables` before each manuscript revision** and copy values
-   from those files — never retype from this ledger; (ii) **[user]** write per
-   §10.4 honoring RT-1 (label the seed-0 paired-bootstrap deltas wherever quoted beside
-   multi-seed means) and RT-3 (state the no-search-on-either-side tuning policy in the
-   baselines section); (iii) OPTIONAL, only if the writing wants a queue-necessity claim:
-   the RT-4 B3-scored queue — clone `alert_queue_elliptic_pp_ensemble.yaml` and point
-   `scores_dir`/`scores_file` at the B3 baseline parquet; (iv) **[user]** submission +
-   Zenodo DOI (M8 definition of done).
+3. **§7 step 33 — M8 close-out (the paper): written, see item 0.** `uv run poe
+   paper-tables` rebuilds the result tables from the stored files (`paper/tables/`,
+   gitignored). One optional experiment is left from the red-team review (RT-4): a review
+   queue scored by B3. Clone `alert_queue_elliptic_pp_ensemble.yaml` and point
+   `scores_dir`/`scores_file` at the B3 baseline parquet.
 4. **Copilot semantic layer — two gaps MEASURED live 2026-07-20** (see the query-battery
    Completed entry). (a) *Derived-number false alarms:* the numeric-sanity gate flags
    correct arithmetic derived from GROUNDED operands (100 ÷ 2 = 50; 50/254 = 19.7%) as
@@ -2248,25 +2166,15 @@ still public 2026-07-15 — anonymous clone succeeded).
 
 ## Known issues
 
-- **`docs/paper_blueprint.md` §2 still carries the WRONG EU AI Act hook** —
-  "high-risk obligations enforceable 2 Aug 2026 (fraud/AML explicitly in
-  scope)". Both halves are wrong: the date moved to 2 Dec 2027 (Digital
-  Omnibus, Reg. (EU) 2026/1744), and Annex III 5(b) *excludes* fraud detection
-  (the carve-out just doesn't reach AML/CFT). The paper was corrected
-  2026-08-19; **the blueprint was not** — fix it before anyone writes from it
-  again. Found by the paper audit.
-- **`docs/reproducibility.md` quotes a GATv2-wCE multiseed figure that master's
-  artifact does not reproduce.** The doc says `0.4435 ± 0.0615`; master's
-  `gnn_gatv2_wce_multiseed/multiseed.json` gives **0.4388 ± 0.0505** (per-seed
-  0.4869/0.4531/0.4421/0.4584/0.3535, sample s.d.). The paper uses master's
-  artifact. This is plausibly laptop-B's legitimately-different machine result
-  (the ledger records the wce campaign as cross-machine confounded), so it was
-  **deliberately not overwritten** — someone with laptop-B context should
-  confirm which machine the doc is quoting and label it. Note the drift guard
-  (`test_repro_map_matches_configs`) only checks config↔map correspondence, not
-  the quoted values, so it stays green either way. Found 2026-08-19.
+- ~~`docs/paper_blueprint.md` §2 carries a wrong statement on the EU AI Act.~~ **CLOSED
+  2026-12-03:** the file is removed. The article states the law as published: fraud
+  detection is excluded from Annex III, point 5(b), and the duties for stand-alone
+  high-risk systems start on 2 December 2027 (Regulation (EU) 2026/1744).
+- ~~`docs/reproducibility.md` quotes a GATv2-wCE figure that master's artifact does not
+  reproduce.~~ **CLOSED:** it now quotes the stored result, 0.4388 ± 0.0505, which the
+  article uses, and names 0.4435 ± 0.0615 as the measurement on laptop-B.
 - 🔴 **`main` HAS NO PROJECT HISTORY, AND THE ONLY BACKUP IS FRAGILE.** Since the
-  2026-08-15 force-push, `origin/main` is a 5-commit orphan; the real 207-commit
+  2026-08-15 force-push, `origin/main` starts from an orphan commit; the real 207-commit
   record survives only (i) on the five stale remote branches, and (ii) for the
   four newest commits, on the **master laptop alone** (`pre-rewrite-main` tag +
   reflog, and reflogs expire — default 90 days, so ~2026-11-13). **Do not delete

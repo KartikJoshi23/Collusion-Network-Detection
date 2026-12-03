@@ -142,7 +142,7 @@ def build_alert_queue(config: dict[str, Any] | str | Path) -> dict[str, Any]:
 
 
 def build_alert_queue_multiseed(config: dict[str, Any] | str | Path) -> dict[str, Any]:
-    """One queue per model seed over the same communities (revision item D25).
+    """One queue per model seed over the same communities.
 
     ``scores_root`` holds a multiseed campaign's ``seed_<s>`` folders. Each model
     seed runs the full single-queue pipeline on its own scores. ``seed`` stays

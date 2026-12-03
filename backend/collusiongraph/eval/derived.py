@@ -1,11 +1,11 @@
 """Derived numbers the paper quotes, computed from stored artifacts.
 
-Revision rule: every number in the paper comes from a committed config, and
-nothing is computed by hand. This module covers the few derived quantities:
+Every number in the paper comes from a committed config, and nothing is
+computed by hand. This module covers the few derived quantities:
 a Wilson score interval for a proportion (the copilot's grounding rate),
 differences and ratios of stored values (for example, a difference of
 multi-seed means or a lift over prevalence), AUC-PR over a window of time
-steps pooled from stored score files (the pre/post-step-43 table, item B1),
+steps pooled from stored score files (the pre/post-step-43 table),
 the effect of breaking risk-score ties by stored rank on a queue's
 precision (the protocol table of the article), common classification metrics
 over the stored seeds of a model, the degrees of the two classes, and a Holm

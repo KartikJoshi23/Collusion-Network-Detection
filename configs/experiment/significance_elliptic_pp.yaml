@@ -1,7 +1,6 @@
-# Table III as published: the two seed-0 paired bootstraps. Before this config
-# no committed code wrote significance.json (revision plan, item D15). It must
-# reproduce the stored values exactly (check R8): the bootstrap is seeded and
-# uses no torch.
+# The two seed-0 paired bootstraps. Before this config no committed code wrote
+# significance.json. It reproduces the stored values exactly: the bootstrap is
+# seeded and uses no torch.
 significance: true
 dataset: elliptic_pp
 store_root: data/interim

@@ -1,6 +1,6 @@
-# Revision brief item B7, step 2: an alternative temporal validation window.
-# The loss uses steps 1-31 and early stopping uses steps 32-34 (headline: loss
-# 1-29, validation 30-34). Test steps 35-49 are unchanged; seeds 0-4.
+# An alternative temporal validation window. The loss uses steps 1-31 and early
+# stopping uses steps 32-34 (headline: loss 1-29, validation 30-34). Test steps
+# 35-49 are unchanged; seeds 0-4.
 budgets:
 - 50
 - 100

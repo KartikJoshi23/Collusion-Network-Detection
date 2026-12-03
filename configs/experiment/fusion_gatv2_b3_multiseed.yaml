@@ -1,9 +1,9 @@
-# Revision brief item B2 (optional part): add the strongest model, B3, to a
-# calibrated fusion. It uses the same isotonic calibrated_fusion as the
-# published ensemble, applied to the two supervised members. GATv2 uses its
-# stored per-seed validation (steps 30-34) and test scores. B3 comes from
-# baselines_elliptic_pp_calib_multiseed.yaml (trained on steps 1-29). The
-# fusion and both members are evaluated on the same test nodes (steps 35-49).
+# Add the strongest model, B3, to a calibrated fusion. It uses the same
+# isotonic calibrated_fusion as the published ensemble, applied to the two
+# supervised members. GATv2 uses its stored per-seed validation (steps 30-34)
+# and test scores. B3 comes from baselines_elliptic_pp_calib_multiseed.yaml
+# (trained on steps 1-29). The fusion and both members are evaluated on the
+# same test nodes (steps 35-49).
 supervised_fusion: true
 dataset: elliptic_pp
 store_root: data/interim

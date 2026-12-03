@@ -1,7 +1,7 @@
-# Revision brief item B2 (optional part): B3 trained on steps 1-29 only, so
-# that steps 30-34 can calibrate it out of sample before it joins a fusion
-# (fusion_gatv2_b3_multiseed.yaml). Its scores cover steps 30-49. Its own
-# scoreboard, computed over steps 30-49, is not a paper number.
+# B3 trained on steps 1-29 only, so that steps 30-34 can calibrate it out of
+# sample before it joins a fusion (fusion_gatv2_b3_multiseed.yaml). Its scores
+# cover steps 30-49. Its own scoreboard, computed over steps 30-49, is not a
+# paper number.
 dataset: elliptic_pp
 domain: financial
 store_root: data/interim

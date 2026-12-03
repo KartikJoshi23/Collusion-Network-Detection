@@ -1,6 +1,6 @@
-# Revision brief item B2: the Mendeley tree baselines (B2, B3) over five seeds,
-# with the row and column sampling of baselines_elliptic_pp_multiseed.yaml.
-# Otherwise identical to baselines_mendeley_eu.yaml (as-of training labels).
+# The Mendeley tree baselines (B2, B3) over five seeds, with the row and column
+# sampling of baselines_elliptic_pp_multiseed.yaml. Otherwise identical to
+# baselines_mendeley_eu.yaml (as-of training labels).
 dataset: mendeley_eu
 domain: procurement
 node_type: firm

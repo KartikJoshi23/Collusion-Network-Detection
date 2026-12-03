@@ -1,8 +1,8 @@
-# Revision brief item B2 (and B1): the Elliptic++ tree baselines over five
-# seeds. Identical to baselines_elliptic_pp.yaml except that XGBoost samples
-# rows and columns (subsample and colsample_bytree 0.8, fixed before any run,
-# no tuning), so the seed matters. per_time_step feeds the B1 curve (Fig. 3).
-# B1 rules are deterministic and stay in baselines_elliptic_pp.yaml.
+# The Elliptic++ tree baselines over five seeds. Identical to
+# baselines_elliptic_pp.yaml except that XGBoost samples rows and columns
+# (subsample and colsample_bytree 0.8, fixed before any run, no tuning), so the
+# seed matters. per_time_step feeds the curve per time step (Fig. 3). The rules
+# of baseline B1 are deterministic and stay in baselines_elliptic_pp.yaml.
 dataset: elliptic_pp
 domain: financial
 store_root: data/interim

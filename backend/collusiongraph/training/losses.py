@@ -28,7 +28,7 @@ def focal_loss(
     unit tests pin. ``alpha`` is the positive-class weight ∈ (0, 1); None means
     unweighted. ``label_smoothing`` = ε moves the cross-entropy targets to
     y(1 − ε) + ε/2. The focal weight keeps the hard targets, and ε = 0
-    reproduces the published loss exactly (revision brief item B7).
+    reproduces the published loss exactly.
     """
     if not 0.0 <= label_smoothing < 1.0:
         raise ValueError(f"label_smoothing must be in [0, 1), got {label_smoothing}")

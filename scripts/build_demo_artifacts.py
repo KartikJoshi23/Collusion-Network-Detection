@@ -25,8 +25,8 @@ EVAL = REPO / "eval_outputs"
 # serves exactly the queue the paper reports. (Until 2026-11 this file carried
 # its own copies of the queue settings. They had drifted to other models,
 # gatv2_multi_s0 and sage_struct_s0, and overwrote the published queue
-# folders; see revision-plan.md, Section 0.2.) "metrics" lists the run
-# metrics the dashboard shows beside each queue.
+# folders.) "metrics" lists the run metrics the dashboard shows beside each
+# queue.
 DEMOS = [
     {
         "config": "configs/experiment/alert_queue_elliptic_pp_ensemble.yaml",

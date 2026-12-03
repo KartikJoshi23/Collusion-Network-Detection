@@ -187,7 +187,7 @@ def lomo_garcia(root: Path) -> Table:
 
 
 def transfer_pooled(root: Path) -> Table:
-    """Revision item B5: per-fold lift with bootstrap CIs, pooled and size-weighted."""
+    """Per-fold lift with bootstrap CIs, pooled and size-weighted."""
     payload = _load(root, "eval_outputs/transfer_pooled/transfer_pooled.json")
     rows: list[Row] = []
     for key, matrix in payload["matrices"].items():
@@ -220,7 +220,7 @@ def transfer_pooled(root: Path) -> Table:
 
 
 def significance(root: Path) -> Table:
-    """Revision item B2: per-seed-pair range and seed-averaged comparison."""
+    """Paired bootstrap: per-seed-pair range and seed-averaged comparison."""
     payload = _load(root, "eval_outputs/elliptic_pp/significance/significance_multiseed.json")
     rows: list[Row] = []
     for c in payload["comparisons"].values():
@@ -274,7 +274,7 @@ def significance_seed0(root: Path) -> Table:
 
 
 def step43(root: Path) -> Table:
-    """Revision item B1: AUC-PR before and after the step-43 market closure."""
+    """AUC-PR before and after the step-43 market closure."""
     items = _load(root, "eval_outputs/derived/derived_numbers.json")["items"]
     rows: list[Row] = []
     for window in ("35_42", "43_49"):
@@ -296,7 +296,7 @@ def step43(root: Path) -> Table:
 
 
 def full_label(root: Path) -> Table:
-    """Revision item B6: cross-domain probes at full labels."""
+    """Cross-domain probes at full labels."""
     payload = _load(
         root, "eval_outputs/cross_domain/full_label_comparison/full_label_comparison.json"
     )
@@ -331,7 +331,7 @@ def full_label(root: Path) -> Table:
 
 
 def explainer_metrics(root: Path) -> Table:
-    """Revision item B8: standard explainer metrics on the rebuilt queue."""
+    """Standard explainer metrics on the stored queue."""
     payload = _load(root, "eval_outputs/elliptic_pp/explainer_metrics/explainer_ablation.json")
     rows: list[Row] = []
     for arm, s in payload["arms"].items():
@@ -388,7 +388,7 @@ _REGULARISER_ARMS = (
 
 
 def regularisers(root: Path) -> Table:
-    """Revision item B7: label noise against explicit regularisers, five seeds each.
+    """Label noise against explicit regularisers, five seeds each.
 
     The clean row is the headline campaign. Every other row changes one
     setting; the last column counts seeds whose test AUC-PR beats the clean

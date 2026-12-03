@@ -1,10 +1,10 @@
-# Revision brief item B8: standard explainer metrics (Fidelity+, Fidelity-,
-# sparsity) for PGExplainer, GNNExplainer and attention on the same 50 alerts.
-# Same protocol as explainer_ablation_elliptic_pp.yaml: the stored seed-0
-# GATv2 checkpoint, a 2-hop ego window, the top 20 edges. It runs on the queue
-# rebuilt from alert_queue_elliptic_pp_ensemble.yaml (check R6). The output
-# adds per-arm sparsity, both sanity rates, the implausible counts, and the
-# overlap between arms' chosen edges.
+# Standard explainer metrics (Fidelity+, Fidelity-, sparsity) for PGExplainer,
+# GNNExplainer and attention on the same 50 alerts. Same protocol as
+# explainer_ablation_elliptic_pp.yaml: the stored seed-0 GATv2 checkpoint, a
+# 2-hop ego window, the top 20 edges. It runs on the queue rebuilt from
+# alert_queue_elliptic_pp_ensemble.yaml. The output adds per-arm sparsity, both
+# sanity rates, the implausible counts, and the overlap between arms' chosen
+# edges.
 dataset: elliptic_pp
 domain: financial
 store_root: data/interim

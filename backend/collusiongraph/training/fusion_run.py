@@ -1,10 +1,9 @@
-"""Calibrated fusion of stored supervised members (revision brief item B2).
+"""Calibrated fusion of stored supervised members.
 
-The published ensemble fuses GATv2 with unsupervised members only. The brief
-asks why the strongest model, the B3 tree, was left out. This runner fuses
-supervised members from stored score files with the same isotonic
-``calibrated_fusion`` the ensemble uses, so the comparison changes one thing:
-which members are fused.
+The published ensemble fuses GATv2 with unsupervised members only and leaves
+out the strongest model, the B3 tree. This runner fuses supervised members
+from stored score files with the same isotonic ``calibrated_fusion`` the
+ensemble uses, so the comparison changes one thing: which members are fused.
 
 Calibration needs out-of-sample validation scores. GATv2 brings its own
 (``scores_val.parquet``: confirmed nodes in steps loss_end+1 .. train_end,

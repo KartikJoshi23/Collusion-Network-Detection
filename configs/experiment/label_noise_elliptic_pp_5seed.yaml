@@ -1,6 +1,6 @@
-# Revision brief item B7: the label-noise curve on five seeds instead of three.
-# Identical to label_noise_elliptic_pp.yaml except for the seeds. The rate-0
-# runs use the headline protocol, so the clean anchor is a five-seed mean.
+# The label-noise curve on five seeds instead of three. Identical to
+# label_noise_elliptic_pp.yaml except for the seeds. The rate-0 runs use the
+# headline protocol, so the clean anchor is a five-seed mean.
 dataset: elliptic_pp
 store_root: data/interim
 output_dir: eval_outputs/elliptic_pp/label_noise_curve_5seed

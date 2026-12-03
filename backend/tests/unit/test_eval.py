@@ -248,7 +248,7 @@ class TestAlertQueueMetrics:
     def tied_queue(order: list[str]) -> tuple[pl.DataFrame, pl.DataFrame]:
         """A leads; B, C and D tie below it and only C is a hit. ``order`` sets
         the ranks inside the tie (the community-id tie-break), which must not
-        move any metric (revision item D28)."""
+        move any metric."""
         members = {"A": ["bad1"], "B": ["ok1"], "C": ["bad2", "bad3"], "D": ["ok2"]}
         risk = {"A": 0.9, "B": 0.5, "C": 0.5, "D": 0.5}
         rows = [{"alert_id": "A", "rank": 1, "members": members["A"]}] + [

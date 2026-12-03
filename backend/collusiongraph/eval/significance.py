@@ -169,7 +169,7 @@ def _seed_paths(spec: Any, seeds: list[int]) -> list[Path]:
 
 
 def run_significance(config: dict[str, Any] | str | Path) -> dict[str, Any]:
-    """Config-driven paired bootstrap (revision brief item B2; Table III).
+    """Config-driven paired bootstrap.
 
     ``comparisons`` maps a name to ``{label_a, label_b, scores_a, scores_b}``.
     Without ``seeds`` each comparison is one ``compare_score_files`` call, and

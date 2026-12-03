@@ -166,8 +166,8 @@ def train_gnn(config: dict[str, Any] | str | Path) -> dict[str, Any]:
     # normalization stats are FIT on the train graph and FROZEN for inference
     # (F3): the model trains and scores under one normalization, not two
     train_raw, fusion_spans = _feature_frame(feature_kind, t_nodes, t_edges, train_end, n_raw)
-    # revision brief item B4 (diagnostic ablation): drop named feature columns
-    # from both featurisations; the default (none) is the published protocol
+    # diagnostic ablation: drop named feature columns from both featurisations;
+    # the default (none) is the published protocol
     exclude: list[str] = list(cfg.get("exclude_features", []))
     if exclude:
         missing = sorted(set(exclude) - set(train_raw.columns))
@@ -185,9 +185,9 @@ def train_gnn(config: dict[str, Any] | str | Path) -> dict[str, Any]:
     infer_raw, _ = _feature_frame(feature_kind, nodes, edges, None, n_raw)
     if exclude:
         infer_raw = infer_raw.drop(exclude)
-    # journal revision (item D24): "per_graph" refits the z-score on the
-    # inference graph. That is the test-time adaptation the frozen protocol
-    # removed; it exists only to measure the effect, never as a protocol choice
+    # "per_graph" refits the z-score on the inference graph. That is the
+    # test-time adaptation the frozen protocol removed; it exists only to
+    # measure the effect, never as a protocol choice
     normalisation = cfg.get("normalisation", "frozen")
     if normalisation not in ("frozen", "per_graph"):
         raise ValueError(f"normalisation must be 'frozen' or 'per_graph', got {normalisation!r}")

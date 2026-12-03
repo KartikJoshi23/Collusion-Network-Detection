@@ -143,7 +143,7 @@ def _cmd_score(args: argparse.Namespace) -> int:
     )
 
     cfg = load_config(args.config)
-    # a ``seeds`` list rebuilds the queue once per model seed (revision item D25)
+    # a ``seeds`` list rebuilds the queue once per model seed
     runner = build_alert_queue_multiseed if cfg.get("seeds") else build_alert_queue
     summary = runner(cfg)
     print(json.dumps(summary, indent=2))
@@ -169,7 +169,7 @@ def _cmd_eval(args: argparse.Namespace) -> int:
     from collusiongraph.eval import load_config, run_eval, run_sensitivity
 
     cfg = load_config(args.config)
-    # revision brief: config-driven analyses over stored artifacts (no training)
+    # config-driven analyses over stored artifacts (no training)
     analyses = {
         "significance": ("collusiongraph.eval.significance", "run_significance"),
         "diagnostics": ("collusiongraph.eval.diagnostics", "run_below_chance_diagnostics"),

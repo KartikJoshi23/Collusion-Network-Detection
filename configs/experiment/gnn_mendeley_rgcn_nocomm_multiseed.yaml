@@ -1,12 +1,11 @@
-# Revision brief item B4, diagnostic ablation (added during the revision; the
-# brief does not list it). The R-GCN headline scores below its prevalence, and
-# its 1 - score lies above it on every seed. The largest train-versus-test
-# shift is in the two component features of the structural template:
-# community_size (the weakly connected component size) and
-# degree_rel_community. Train firms see the graph as of 2013, test firms the
-# full graph, where the components merge. This run drops those two columns and
-# keeps everything else identical to gnn_mendeley_rgcn_multiseed.yaml. It is a
-# test of the diagnosis, not a new headline model.
+# Diagnostic ablation. The R-GCN headline scores below its prevalence, and its
+# 1 - score lies above it on every seed. The largest train-versus-test shift is
+# in the two component features of the structural template: community_size (the
+# weakly connected component size) and degree_rel_community. Train firms see
+# the graph as of 2013, test firms the full graph, where the components merge.
+# This run drops those two columns and keeps everything else identical to
+# gnn_mendeley_rgcn_multiseed.yaml. It is a test of the diagnosis, not a new
+# headline model.
 dataset: mendeley_eu
 store_root: data/interim
 output_dir: eval_outputs/mendeley_eu/gnn_rgcn_focal_nocomm_multiseed

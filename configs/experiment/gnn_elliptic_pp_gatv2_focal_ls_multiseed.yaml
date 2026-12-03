@@ -1,6 +1,7 @@
-# Revision brief item B7: an explicit regulariser compared with 20% label noise.
-# Arm: label smoothing, epsilon 0.1. Clean labels, seeds 0-4; otherwise identical to
-# gnn_elliptic_pp_gatv2_focal_multiseed.yaml. The value was fixed before any run.
+# An explicit regulariser, compared with training on noisy labels. Arm: label
+# smoothing, epsilon 0.1. Clean labels, seeds 0-4; otherwise identical to
+# gnn_elliptic_pp_gatv2_focal_multiseed.yaml. The value was fixed before any
+# run.
 budgets:
 - 50
 - 100

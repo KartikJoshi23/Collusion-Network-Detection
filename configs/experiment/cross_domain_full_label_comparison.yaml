@@ -1,11 +1,11 @@
-# Revision brief item B6: at full labels, compare the frozen cross-domain probe
-# with models that use the target domain's own inputs. It loads the STORED
-# source encoders (the published probe weights) and never retrains them, so
-# the frozen-probe rows reproduce cross_domain_probe_{fin2proc,proc2fin}.yaml
-# exactly. Comparators per direction: the frozen probe, a probe on the
-# target's own structural template, a probe on B2's inputs, and the stored
-# five-seed B2 XGBoost result. Encoders never ingest raw features: both
-# domains enter through the same structural template, z-scored per graph.
+# At full labels, compare the frozen cross-domain probe with models that use
+# the target domain's own inputs. It loads the STORED source encoders (the
+# published probe weights) and never retrains them, so the frozen-probe rows
+# reproduce cross_domain_probe_{fin2proc,proc2fin}.yaml exactly. Comparators
+# per direction: the frozen probe, a probe on the target's own structural
+# template, a probe on B2's inputs, and the stored five-seed B2 XGBoost result.
+# Encoders never ingest raw features: both domains enter through the same
+# structural template, z-scored per graph.
 full_label_comparison: true
 store_root: data/interim
 output_dir: eval_outputs/cross_domain/full_label_comparison

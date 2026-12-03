@@ -136,7 +136,7 @@ def _per_step_aggregate(boards: list[dict[str, Any]], name: str) -> dict[str, An
 
 
 def run_baselines_multiseed(config: dict[str, Any] | str | Path) -> dict[str, Any]:
-    """Revision brief item B2: the tree baselines over several seeds.
+    """The tree baselines over several seeds.
 
     Each seed is an ordinary ``run_baselines`` call that differs only in
     ``seed`` and ``output_dir``. The seed reaches XGBoost's ``random_state``,

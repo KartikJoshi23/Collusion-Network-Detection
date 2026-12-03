@@ -1,8 +1,8 @@
-"""Below-chance diagnostics (revision brief item B4).
+"""Below-chance diagnostics.
 
 A scorer whose AUC-PR sits below its prevalence baseline has ranked the
-positives worse than random. The brief names three possible causes: a label
-inversion, a score inversion, or a train–test shift. For each case this
+positives worse than random. Three causes are possible: a label inversion, a
+score inversion, or a train–test shift. For each case this
 module reads stored score files and the IR store, and reports:
 
 * score checks: AUC-PR of the score and of its inversion (``-score``, which

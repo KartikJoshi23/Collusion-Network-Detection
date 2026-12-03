@@ -1,7 +1,6 @@
-# Journal revision, item D24 (not in the brief). The five-seed measurement of
-# test-time re-normalisation on Elliptic++.
+# The five-seed measurement of test-time re-normalisation on Elliptic++.
 #
-# The paper used to say that removing test-time re-normalisation lowered the
+# An early draft said that removing test-time re-normalisation lowered the
 # headline GATv2 number from 0.693 to 0.532. Those figures come from a fix pass
 # that changed many things at once. This config isolates the one effect.
 #
@@ -14,9 +13,10 @@
 #
 # Guards: each checkpoint must reproduce its run's validation AUC-PR, and the
 # frozen pass must reproduce its run's test AUC-PR, within `tolerance`.
-# Cross-check: seed 0 of gnn_elliptic_pp_gatv2_focal_pergraphnorm_multiseed.yaml
-# trained the per-graph arm end to end and must match the per-graph pass here.
-# This is a measurement of the effect, not a protocol option.
+# Cross-check: seed 0 of
+# gnn_elliptic_pp_gatv2_focal_pergraphnorm_multiseed.yaml trained the per-graph
+# arm end to end and must match the per-graph pass here. This is a measurement
+# of the effect, not a protocol option.
 normalisation_rescore: true
 source_config: configs/experiment/gnn_elliptic_pp_gatv2_focal_multiseed.yaml
 seeds: [0, 1, 2, 3, 4]

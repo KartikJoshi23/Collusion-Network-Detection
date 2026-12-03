@@ -1,11 +1,10 @@
-# Journal revision, item D25 (not in the brief). The paper quotes the actor
-# R-GCN from seed 0 (0.2473 AUC-PR) and calls its P@100 of 0.98 "stable across
-# seeds". That stability comes from a three-seed check run on another laptop
-# in July 2026 (ledger: 0.326 +- 0.078 AUC-PR; P@100 0.98 / 1.00 / 1.00) with
-# no committed config and no stored artifact. This config makes it a five-seed
-# run under the committed protocol, identical to gnn_elliptic_actor_rgcn.yaml
-# except for the seeds. The seed_0 run doubles as a reproduction check of the
-# stored single-seed run.
+# An early draft quoted the actor R-GCN from seed 0 (0.2473 AUC-PR) and called
+# its P@100 of 0.98 "stable across seeds". That stability came from a
+# three-seed check on another laptop in July 2026 (ledger: 0.326 +- 0.078
+# AUC-PR; P@100 0.98 / 1.00 / 1.00) without a committed config or a stored
+# artifact. This config makes it a five-seed run under the committed protocol,
+# identical to gnn_elliptic_actor_rgcn.yaml except for the seeds. The seed_0
+# run doubles as a reproduction check of the stored single-seed run.
 dataset: elliptic_pp_actor
 store_root: data/interim
 output_dir: eval_outputs/elliptic_pp_actor/gnn_rgcn_focal_multiseed

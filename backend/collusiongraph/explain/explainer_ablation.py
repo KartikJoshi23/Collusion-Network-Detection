@@ -193,8 +193,8 @@ def run_explainer_ablation(config: dict[str, Any] | str | Path) -> dict[str, Any
                 "hard_fidelity_minus": fid_minus,
                 "hard_sane": fid_plus >= fid_minus,
                 "n_kept_edges": len(pairs),
-                # revision brief item B8: sparsity = share of the ego window's
-                # edges the explanation leaves out
+                # sparsity = share of the ego window's edges that the
+                # explanation leaves out
                 "n_ego_edges": n_ego,
                 "n_kept_mask_edges": n_masked,
                 "sparsity": 1.0 - n_masked / n_ego if n_ego else None,

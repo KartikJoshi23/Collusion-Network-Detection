@@ -1,13 +1,13 @@
-# Derived numbers the revised paper quotes, computed from stored artifacts so
-# that none is typed by hand: the copilot grounding interval (A3), the lift
-# over prevalence of the procurement-to-financial probe, and the B1 pre- and
-# post-step-43 AUC-PR for GATv2-focal (stored five-seed scores) and for the
-# seeded B3 of baselines_elliptic_pp_multiseed.yaml. Item D24 adds the same
-# windows for the per-graph pass of normalisation_rescore_elliptic_pp.yaml.
-# Item B7 adds them for each noise rate of label_noise_elliptic_pp_5seed.yaml
-# and for each regulariser arm, to show where each effect falls. The OJ-CS
-# version adds the effect of index-broken ties on the procurement queue and a Holm
-# correction over the paired tests of significance_elliptic_pp_{multiseed,search}.yaml.
+# Derived numbers that the article quotes, computed from stored artifacts so
+# that none is typed by hand: the copilot grounding interval, the lift over
+# prevalence of the procurement-to-financial probe, and the AUC-PR before and
+# after step 43 for GATv2-focal (stored five-seed scores) and for the seeded B3
+# of baselines_elliptic_pp_multiseed.yaml. The same windows follow for the
+# per-graph pass of normalisation_rescore_elliptic_pp.yaml, for each noise rate
+# of label_noise_elliptic_pp_5seed.yaml, and for each regulariser arm, to show
+# where each effect falls. The last items are the effect of index-broken ties
+# on the procurement queue and a Holm correction over the paired tests of
+# significance_elliptic_pp_{multiseed,search}.yaml.
 derived_numbers: true
 output_dir: eval_outputs/derived
 items:

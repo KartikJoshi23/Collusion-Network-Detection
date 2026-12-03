@@ -794,7 +794,7 @@ class TestFullLabelComparison:
 
 
 class TestNormalisationAblation:
-    """D24: per-graph normalisation is recorded and the default is unchanged."""
+    """Per-graph normalisation is recorded and the default is unchanged."""
 
     def _cfg(self, store, out, **extra) -> dict:
         return {
@@ -838,7 +838,7 @@ class TestNormalisationAblation:
 
 
 class TestNormalisationRescore:
-    """D24: stored checkpoints re-scored under frozen and per-graph statistics."""
+    """Stored checkpoints re-scored under frozen and per-graph statistics."""
 
     def _source(self, store, tmp_path) -> Path:
         import yaml
