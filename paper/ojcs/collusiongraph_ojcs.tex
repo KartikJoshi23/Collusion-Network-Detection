@@ -281,9 +281,7 @@ Table~\ref{tab:data} lists the five public datasets and the six graph views that
 adapters build from them. Two views are labeled anchors that carry the headline
 results: the Elliptic++ graph of Bitcoin transactions and the Mendeley release on
 cartels in seven European countries. The others provide an actor-level view, scale,
-further markets, and an unlabeled population for injection experiments. Each dataset is
-downloaded from its canonical source and verified against a committed checksum
-manifest.
+further markets, and an unlabeled population for injection experiments.
 
 \begin{table*}[t]
 \caption{Five public datasets in the six graph views built by the adapters. Positives
@@ -316,7 +314,7 @@ Brazil, and the USA), so identity graphs cover those four. Second, Mendeley is a
 case-control sample whose fold prevalences range from $0.29$ to $0.89$, so raw scores
 cannot be compared across its folds. Third, AMLworld has a tail after its nominal
 window in which 59.1\% of 1,108 transactions are laundering, roughly 580 times the base
-rate. Our splitter excludes this tail.
+rate. We remove this tail from training and from evaluation.
 
 \subsection{EVALUATION SETTINGS AND BASE RATES}
 \label{sec:prevalence}
@@ -324,8 +322,6 @@ Table~\ref{tab:settings} lists the evaluation settings. A score is meaningful on
 right base rate. In Elliptic++, about 2\% of all transactions are labeled illicit and 77\%
 carry no label. Unlabeled nodes take part in message passing but never enter a loss or a
 metric for nodes. The base rate of every result is therefore the prevalence among the confirmed test items.
-Mendeley results are at the level of firms and AMLworld results at the level of accounts, not of
-contracts or transactions.
 
 \begin{table*}[t]
 \caption{Evaluation settings. ``Selection'' data calibrate scores and stop the training of GNNs
@@ -344,7 +340,7 @@ Mendeley firms & firm & first seen to 2010 & 2011--2013 & first seen from 2014 &
 Mendeley countries & firm & other countries & smallest usable country & each of 7 countries in turn & 1,001 & 0.29--0.89 \\
 Garc\'ia markets & firm & other markets & smallest usable market & each of 4 markets in turn & 2,878 & 0.25--0.55 \\
 Planted motifs (OCDS) & node & none & none & one window of 162,387 nodes & 940 planted & --- \\
-AMLworld & account & first 272,661 accounts & none & all later accounts & 242,417 & 0.0103 \\
+AMLworld & account & first 272,661 accounts & none & later accounts & 242,417 & 0.0096 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -395,7 +391,7 @@ validation AUC-PR.
 
 \textit{Unsupervised detectors.} DOMINANT~\cite{dominant} and a graph autoencoder
 (GAE)~\cite{kipf2016} score reconstruction error. The structural floor, a deterministic
-reference, averages the positive standardized values of the structural template. These detectors need no
+reference, averages the standardized columns of the structural template, with negative values set to zero. These detectors need no
 labels and are fitted on the graph that they score. They are the only ones that run on the
 unlabeled procurement population.
 
@@ -450,8 +446,8 @@ The evaluation follows eight rules.
 \begin{enumerate}
 \item \textit{Inductive splits.} Test nodes and their edges are unseen in training.
 Temporal splits fence the boundary in time, and leave-one-country-out and
-leave-one-market-out splits hold out entire markets. Every feature derived from a history
-is computed as of the split boundary. The published features of the Elliptic++ wallets are totals over a
+leave-one-market-out splits hold out entire markets. In training, every feature and every label
+that derives from a history is taken as of the split boundary. The published features of the Elliptic++ wallets are totals over a
 wallet's whole life, so we hide those of training wallets that stay active after the boundary.
 \item \textit{Frozen statistics.} Features are standardized with the mean and the standard
 deviation of the training data. Recomputing them on the test graph uses the unlabeled test
@@ -484,7 +480,7 @@ under~(\ref{eq:fidelity}). A library check is reported for comparison.
 \end{enumerate}
 
 Automated tests enforce the splits, the as-of features, the frozen statistics, and the queue
-rules. Every number in this article traces to a committed configuration (supplement, \supMap), and
+rules. Every result in this article traces to a committed configuration (supplement, \supMap), and
 \supMethods{} of the supplement lists every feature, rule, and setting. The trees use common settings without
 tuning. The settings of the GNNs were chosen by hand, and a random search on each anchor dataset tests this
 choice (supplement, \supSearch).
@@ -572,8 +568,8 @@ closes at step 43. The peak at step 46 rests on two illicit transactions.\label{
 (Table~\ref{tab:mendeley}). R-GCN scores $0.2808 \pm 0.0087$, below the prevalence of $0.358$
 on every seed. Adding the award screens to its inputs, so that it reads what B3 reads, gives
 $0.2672 \pm 0.0021$. A random search over 24 configurations does not reach the base rate either, with test
-values from $0.269$ to $0.322$ (supplement, \supSearch). The labels map correctly; the cause is a reversal over
-time. Among firms first
+values from $0.269$ to $0.322$ (supplement, \supSearch). The labels map correctly, and the cause is a reversal over
+time (supplement, \supDiagnoses). Among firms first
 seen up to 2010, where the R-GCN computes its loss, every usable structural feature ranks
 licit firms above cartel firms. Degree, for example, separates the two classes with an area under the receiver operating
 characteristic curve (ROC-AUC) of $0.38$ in that period and $0.61$ in the test period. A model fitted to
@@ -620,11 +616,11 @@ $0.5004 \pm 0.0141$, against $0.1614 \pm 0.0190$ for the R-GCN and a base rate o
 seed.
 
 \textit{Nodes versus groups.} An analyst reviews groups, and a good ranking of transactions does not ensure a good
-queue. B3 trained on steps 1--29 ranks the labeled transactions without an error up to a budget of 200, yet the
+queue. B3 trained on steps 1--29 ranks the labeled transactions without an error up to a budget of 200. Yet the
 queue built from its scores reaches a precision of only $0.41 \pm 0.02$ at 50. The calibrated fusion falls from
 $0.77 \pm 0.17$ to $0.34 \pm 0.03$, and its first 50 groups cover 8.7\% of the confirmed illicit transactions.
-Groups without a labeled member, which count as misses, explain only a small part of this loss (supplement,
-\supQueues). The formation of the groups explains more. At the Leiden resolution of 1, which we fixed before this
+Groups without a labeled member, which count as misses, explain only a small part of this loss, and a stricter rule
+for a hit lowers precision by at most $0.03$ (supplement, \supQueues). The formation of the groups explains more. At the Leiden resolution of 1, which we fixed before this
 analysis, 89\% of the confirmed illicit transactions fall into groups of more than 100 members and leave the queue.
 At a resolution of 20, B3 reaches $0.83 \pm 0.03$ and the fusion $0.51 \pm 0.04$. The validation window also
 favors finer groups and would select a resolution of 10, at which B3 reaches $0.64 \pm 0.02$.
@@ -748,8 +744,8 @@ B2 XGBoost & $0.3849 \pm 0.0099$ & $0.8039 \pm 0.0017$ \\
 
 \subsection{RQ3: MODEL SELECTION UNDER SHIFT}
 \label{sec:rq3}
-The answer to \RQ{3} is also no. Figure~\ref{fig:selection} shows validation and test AUC-PR for the GNNs that we
-trained on Elliptic++. Validation data could guide the choice only if the two rose together, and they do not.
+The answer to \RQ{3} is also no. Figure~\ref{fig:selection} shows validation and test AUC-PR for a random search
+and for eight ways to train GATv2 on Elliptic++. Validation data could guide the choice only if the two rose together, and they do not.
 Across the 24 configurations of the random search, their rank correlation is $0.14$ ($p=0.50$). The
 configuration with the highest validation AUC-PR, $0.949$, ranks 18th on test with $0.385$. The configuration
 that is best on test ranks 20th on validation. The Mendeley data lead to the same conclusion. Among 24
@@ -773,18 +769,19 @@ closes.
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.92\columnwidth]{garg-fig5.pdf}
-\caption{Validation against test AUC-PR for the GNNs trained on Elliptic++. The random search has 24
-configurations, trained at seed 0. The eight training variants of GATv2 are means over five
-seeds.\label{fig:selection}}
+\caption{Validation against test AUC-PR for GNNs on Elliptic++. The random search has 24
+configurations, trained at seed 0. The training variants are the headline GATv2, four regularized
+versions, and three levels of label noise, each a mean over five seeds.\label{fig:selection}}
 \end{figure}
 
-\textit{Ablations.} Table~\ref{tab:ablation} varies the components of GATv2. Direction-aware edges
+\textit{Ablations.} Table~\ref{tab:ablation} varies the components and inputs of GATv2. Direction-aware edges
 matter most. Removing the reverse edges costs $0.194$ at seed~0, consistent with the gains of reverse
 message passing on other data~\cite{egressy2024}. Focal loss adds $0.034$ over weighted cross-entropy, less than the spread over seeds.
+The inputs include the time step, which in the test period always lies beyond its training range. Without this
+column GATv2 reaches $0.4633 \pm 0.0612$, so extrapolation over time does not explain its distance from the trees.
 Additional input channels lower AUC-PR in every case, which suggests that extra capacity is spent on
 patterns that do not persist. Under the protocol, no GNN that we trained on Elliptic++ exceeds a five-seed
-mean of $0.5646$, the value with 10\% label noise. At seed 0, the queues do not depend on a tuned suppression
-threshold, whereas a stricter hit rule lowers precision by up to $0.03$ (supplement, \supQueues).
+mean of $0.5646$, the value with 10\% label noise.
 
 \begin{table}[t]
 \caption{Components of GATv2 on Elliptic++ (AUC-PR). The last four rows are single runs at seed 0
@@ -798,6 +795,7 @@ Variant & Seeds & AUC-PR & Change \\
 \midrule
 Headline (focal, reverse edges) & 0--4 & $0.4729 \pm 0.0525$ & \\
 Weighted cross-entropy & 0--4 & $0.4388 \pm 0.0505$ & $-0.0341$ \\
+Without the time step & 0--4 & $0.4633 \pm 0.0612$ & $-0.0096$ \\
 \midrule
 Headline & 0 & $0.5492$ & \\
 Without reverse edges & 0 & $0.3549$ & $-0.1943$ \\
@@ -808,10 +806,10 @@ With context fusion & 0 & $0.3242$ & $-0.2250$ \\
 \end{tabular}
 \end{table}
 
-\textit{Scale.} On AMLworld, with five million transactions, B2 and B3 score $0.0063$ and
-$0.0062$ in single runs without random sampling, below the account-level prevalence of $0.0103$. The split by first appearance leaves
-one hour of training data, in which the features carry almost no label signal (supplement,
-\supDiagnoses). We therefore draw no conclusion about model families from this dataset.
+\textit{Scale.} On AMLworld, with five million transactions, B2 and B3 score $0.0157$ and
+$0.0134$ in single runs without random sampling, against an account-level prevalence of $0.0096$. The split by first
+appearance leaves one hour of training data with only 41 illicit accounts, so we draw no conclusion about model families
+from this dataset.
 
 \subsection{RQ4: EXPLANATIONS}
 \label{sec:rq4}
@@ -819,7 +817,7 @@ one hour of training data, in which the features carry almost no label signal (s
 highest-ranked financial alerts, each keeping 20 edges of the two-hop window
 (Table~\ref{tab:explainers}). Under the fidelity check of the PyTorch Geometric (PyG)
 library~\cite{fey2019}, PGExplainer returns sane explanations for 49 of 50 nodes, against 10 for
-GNNExplainer, in under a third of the time, which is why we adopted it. That check, however, records only whether the
+GNNExplainer. It also needs less than a third of the time, which is why we adopted it. That check, however, records only whether the
 predicted class changes, and an explanation also passes when no class changes. The test in~(\ref{eq:fidelity}) removes or keeps the
 selected edges outright and measures the change in probability. Under this test the three methods are close,
 and only 22 to 25 of 50 explanations are sane. Raw attention
@@ -862,8 +860,8 @@ alerts that we examined.
 Table~\ref{tab:protocol} lists seven results that we could have reported, each without one of the
 rules of Section~\ref{sec:protocol}. The first row compares two trainings. The published wallet totals double the
 AUC-PR of the R-GCN, although they reach into the test period for only 2\% of the training wallets. The other rows
-evaluate the same models in two ways. An unweighted mean over countries turns a failed transfer into a success, for
-example, and an arbitrary order within a tie gives one queue a precision of $0.50$ at one budget and $0.33$ at another.
+evaluate the same models in two ways. An unweighted mean over countries, for example, turns a failed transfer into a
+success. An arbitrary order within a tie gives one queue a precision of $0.50$ at one budget and $0.33$ at another.
 None of these shortcuts is visible in the reported number itself. We therefore regard the protocol, and not
 any single detector, as the main contribution.
 
@@ -949,9 +947,9 @@ The code, the configurations, the number manifest, and the leakage tests are ava
 \url{https://github.com/KartikJoshi23/Collusion-Network-Detection}. The datasets are public and
 are obtained from their canonical sources (Table~\ref{tab:data}); no raw or modified data are
 redistributed. The repository also holds a course project report on an earlier state of this
-work~\cite{joshi2026report}. Where the two differ, this article replaces the report. Its transfer from
-procurement to financial data rests on one seed, its wallet results use features that cover the test
-period, and it measures validation under label noise on the flipped labels.
+work~\cite{joshi2026report}. Where the two differ, this article replaces the report. The report's transfer from
+procurement to financial data rests on one seed. Its wallet features and its AMLworld training labels
+reach into the test period. It also measures validation under label noise on the flipped labels.
 
 \section*{ACKNOWLEDGMENT}
 \AUTHORS{Draft for the authors to confirm or correct before submission.} The authors used AI

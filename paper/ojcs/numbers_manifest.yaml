@@ -65,6 +65,17 @@ numbers:
       - {id: auc_sd, v: "0.0505", key: aggregate.auc_pr_std}
       - {id: p100, v: "0.7240", key: "aggregate.precision@100_mean"}
       - {id: p100_sd, v: "0.1466", key: "aggregate.precision@100_std"}
+  - id: gatv2_no_time_step
+    file: eval_outputs/elliptic_pp/gnn_gatv2_focal_no_time_step_multiseed/multiseed.json
+    items:
+      - {id: auc, v: "0.4633", key: aggregate.auc_pr_mean}
+      - {id: auc_sd, v: "0.0612", key: aggregate.auc_pr_std}
+  - id: no_time_step_change
+    v: "-0.0096"
+    file: eval_outputs/elliptic_pp/gnn_gatv2_focal_no_time_step_multiseed/multiseed.json
+    key: aggregate.auc_pr_mean
+    op: sub
+    b: {file: eval_outputs/elliptic_pp/gnn_gatv2_focal_multiseed/multiseed.json, key: aggregate.auc_pr_mean}
   - id: focal_cost
     v: "-0.0341"
     file: eval_outputs/elliptic_pp/gnn_gatv2_wce_multiseed/multiseed.json
@@ -613,17 +624,12 @@ numbers:
       - {id: loss_degree, v: "0.38", key: cases.mendeley_rgcn.label_association.windows.loss.roc_auc.degree_total, fmt: "{:.2f}"}
       - {id: test_degree, v: "0.61", key: cases.mendeley_rgcn.label_association.windows.test.roc_auc.degree_total, fmt: "{:.2f}"}
       - {id: val_prev, v: "0.89", key: cases.mendeley_rgcn.label_association.windows.val.prevalence, fmt: "{:.2f}"}
-      - {id: aml_b2_inv, v: "0.0211", key: cases.amlworld_trees.score_checks.b2_xgb.auc_pr_inverted}
-      - {id: aml_b3_inv, v: "0.0239", key: cases.amlworld_trees.score_checks.b3_xgb_graph.auc_pr_inverted}
-      - {id: aml_train_min, v: "0.49", key: cases.amlworld_trees.label_association.windows.train.roc_auc.*, reduce: min, fmt: "{:.2f}"}
-      - {id: aml_train_max, v: "0.54", key: cases.amlworld_trees.label_association.windows.train.roc_auc.*, reduce: max, fmt: "{:.2f}"}
-      - {id: aml_test_max, v: "0.74", key: cases.amlworld_trees.label_association.windows.test.roc_auc.*, reduce: max, fmt: "{:.2f}"}
   - id: amlworld
     file: eval_outputs/amlworld_hi_small/baselines/scoreboard.json
     items:
-      - {id: b2, v: "0.0063", key: baselines.b2_xgb.auc_pr}
-      - {id: b3, v: "0.0062", key: baselines.b3_xgb_graph.auc_pr}
-      - {id: prevalence, v: "0.0103", key: baselines.b2_xgb.prevalence_baseline}
+      - {id: b2, v: "0.0157", key: baselines.b2_xgb.auc_pr}
+      - {id: b3, v: "0.0134", key: baselines.b3_xgb_graph.auc_pr}
+      - {id: prevalence, v: "0.0096", key: baselines.b2_xgb.prevalence_baseline}
   - id: amlworld_laundering_share
     v: "0.102"
     fmt: "{:.3f}"

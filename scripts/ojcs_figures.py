@@ -483,7 +483,7 @@ def fig_transfer() -> None:
 
 
 # --------------------------------------------------------------------------
-# Figure 5 -- validation against test AUC-PR for every GNN that was trained
+# Figure 5 -- validation against test AUC-PR: the random search and eight variants
 # --------------------------------------------------------------------------
 def _arm(path: str) -> tuple[float, float]:
     """Mean validation and test AUC-PR of a five-seed campaign."""

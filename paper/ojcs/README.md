@@ -16,7 +16,7 @@ are in the git history up to commit 6484e12.
 | `references_ojcs.tex`, `references_supplement.tex` | the two reference lists in order of citation; generated, do not edit |
 | `references_check.md` | the source that each reference was checked against |
 | `table_search_elliptic.tex`, `table_search_mendeley.tex` | tables of the hyperparameter searches; generated, do not edit |
-| `numbers_manifest.yaml` | the stored file behind each printed number |
+| `numbers_manifest.yaml` | the stored file behind each result that is printed with decimals |
 | `figures/` | vector figures, named as the Computer Society asks |
 | `ieeetj.cls` | IEEE's class for its open journals, unmodified (LPPL) |
 
@@ -36,7 +36,7 @@ On Overleaf, upload the folder as it is and compile each `.tex` file on its own.
 ## Checks
 
 ```bash
-uv run python scripts/audit/verify_numbers.py --strict   # every number against its stored file
+uv run python scripts/audit/verify_numbers.py --strict   # results with decimals against their stored files
 uv run python scripts/ojcs_crossrefs.py                  # references between article and supplement
 uv run pytest backend/tests/unit/test_repo_hygiene.py    # named configurations, reference lists
 ```
