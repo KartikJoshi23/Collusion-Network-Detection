@@ -6,6 +6,7 @@
 * AMLworld HI-Small: account graph — account nodes, one ``pays`` edge per
   transaction with true amount; edge-level laundering ground truth rides in
   ``raw_attrs`` and is rolled up to node labels (full ground truth, §4.3 D2).
+  The pack ``label_history`` dates the roll-up for training.
 
 Adapters are faithful: they do not filter or fence anything. The AMLworld
 post-window tail (59.1% laundering after the primary window — Week-1 EDA) is

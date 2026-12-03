@@ -65,6 +65,32 @@ def test_repro_map_matches_configs() -> None:
     ), f"repro map references configs that do not exist: {sorted(phantom_in_doc)}"
 
 
+def test_rolled_up_labels_never_train_by_default() -> None:
+    """The stored label of a firm, a wallet or an account counts its whole history.
+    A config that trains on a period must therefore name the rule that dates the
+    labels. Five configs did not until 2026-12-03 (AMLworld and the transfer probes)."""
+    import yaml
+
+    rolled_up = {"mendeley_eu", "elliptic_pp_actor", "amlworld_hi_small"}
+
+    def time_splits(block: object) -> list[dict]:
+        if isinstance(block, list):
+            return [found for item in block for found in time_splits(item)]
+        if not isinstance(block, dict):
+            return []
+        own = [block] if "train_end" in (block.get("split") or {}) else []
+        return own + [found for item in block.values() for found in time_splits(item)]
+
+    undated = [
+        path.name
+        for path in sorted((REPO_ROOT / "configs" / "experiment").glob("*.yaml"))
+        for block in time_splits(yaml.safe_load(path.read_text(encoding="utf-8")))
+        if block.get("dataset") in rolled_up
+        and block.get("train_label_policy", "static") == "static"
+    ]
+    assert not undated, f"these configs train on labels from after the split: {undated}"
+
+
 def test_supplement_names_only_existing_configs() -> None:
     """The article's number-to-config map (Section S1 of the supplement) may only
     name configs that exist, so the printed map cannot rot. Config names may be
