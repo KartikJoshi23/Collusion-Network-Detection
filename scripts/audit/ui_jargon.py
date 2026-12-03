@@ -4,23 +4,23 @@ Two passes:
 
 1. THE SCREEN — user-facing strings in the console: JSX text, title=, label=,
    placeholder=. Not comments, not variable names, not CSS.
-2. THE SPOKEN SCRIPTS — the `> **SAY THIS**` blocks in
-   docs/presentation_script_*.md. These are read ALOUD to an evaluator, so they
+2. THE SPOKEN SCRIPTS — the `saythis` blocks in
+   docs/presentation_scripts/*.tex. These are read ALOUD to an evaluator, so they
    are held to a stricter bar than the screen: no jargon at all (the screen
-   list plus the brief's banned vocabulary), no printed decimals ("about a
+   list plus SPOKEN_ONLY below), no printed decimals ("about a
    third", never "0.32"), no bullet lists (nobody speaks bullet points), and no
    sentence long enough to run the speaker out of breath.
 
 Exit code is 1 if any SAY THIS violation exists; the screen count is reported
-but does not fail, because its five remaining hits are accepted (chart axis
-labels where the metric's real name belongs — see scripts/audit/README.md).
+but does not fail, because its remaining hits are accepted (chart labels where
+the metric's real name belongs, mostly — see scripts/audit/README.md).
 """
 
 import re
 import sys
 from pathlib import Path
 
-ROOT = Path(r"D:/MAIB/Term - 3/Deep Learning/Collusion-Network-Detection")
+ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "frontend" / "src"
 DOCS = ROOT / "docs"
 
@@ -128,8 +128,8 @@ print(f"\n{total} user-facing strings containing jargon")
 
 
 # ------------------------------------------------------------- spoken pass
-# docs/presentation_scripts_brief.md §4. The screen list above is the floor;
-# these are the extra words that only ever surface in a spoken explanation.
+# The screen list above is the floor; these are the extra words that only ever
+# surface in a spoken explanation.
 SPOKEN_ONLY = {
     "precision@k",
     "recall@k",

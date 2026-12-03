@@ -5,9 +5,8 @@ a decision ("2 layers", "5 seeds", "0.5 threshold") is a place an evaluator asks
 import re
 from pathlib import Path
 
-tex = Path(
-    r"D:/MAIB/Term - 3/Deep Learning/Collusion-Network-Detection/docs/internal_report/collusiongraph_internal_report.tex"
-).read_text(encoding="utf-8")
+ROOT = Path(__file__).resolve().parents[2]
+tex = (ROOT / "docs/internal_report/collusiongraph_internal_report.tex").read_text(encoding="utf-8")
 
 # strip comments + tables (tables are results, not choices)
 body = re.sub(r"(?m)^\s*%.*$", "", tex)

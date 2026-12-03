@@ -9,9 +9,8 @@ Not a style opinion — three mechanical signals:
 import re
 from pathlib import Path
 
-tex = Path(
-    r"D:/MAIB/Term - 3/Deep Learning/Collusion-Network-Detection/docs/internal_report/collusiongraph_internal_report.tex"
-).read_text(encoding="utf-8")
+ROOT = Path(__file__).resolve().parents[2]
+tex = (ROOT / "docs/internal_report/collusiongraph_internal_report.tex").read_text(encoding="utf-8")
 
 # drop preamble, comments, tables (tables are reference, not prose)
 body = tex[tex.find(r"\begin{document}") :]
