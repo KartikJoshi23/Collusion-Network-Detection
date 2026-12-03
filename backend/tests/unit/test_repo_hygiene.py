@@ -23,9 +23,9 @@ def test_gitignore_exists() -> None:
 def test_raw_data_is_gitignored() -> None:
     lines = _gitignore_lines()
     for pattern in ("data/raw/", "data/interim/", "data/processed/", "eval_outputs/"):
-        assert pattern in lines, (
-            f"{pattern} missing from .gitignore — raw data must not be committed"
-        )
+        assert (
+            pattern in lines
+        ), f"{pattern} missing from .gitignore — raw data must not be committed"
 
 
 def test_env_files_are_gitignored() -> None:
@@ -62,9 +62,9 @@ def test_repro_map_matches_configs() -> None:
         f"configs missing from docs/reproducibility.md: {sorted(missing_from_doc)} — "
         "every experiment config gets a row in the repro map"
     )
-    assert not phantom_in_doc, (
-        f"repro map references configs that do not exist: {sorted(phantom_in_doc)}"
-    )
+    assert (
+        not phantom_in_doc
+    ), f"repro map references configs that do not exist: {sorted(phantom_in_doc)}"
 
 
 MANUSCRIPTS = (
@@ -164,9 +164,9 @@ def test_m8_governance_docs_present_and_caveated() -> None:
         assert (datasheets / f"{name}.md").is_file(), f"datasheet missing: {name}"
     for doc in ("model_card.md", "ethics_and_scope.md"):
         text = (REPO_ROOT / "docs" / doc).read_text(encoding="utf-8")
-        assert SCREENING_CAVEAT.split(" — ")[0].lower() in text.lower(), (
-            f"{doc} must carry the screening caveat (R11)"
-        )
+        assert (
+            SCREENING_CAVEAT.split(" — ")[0].lower() in text.lower()
+        ), f"{doc} must carry the screening caveat (R11)"
 
 
 def test_red_team_review_covers_the_checklist() -> None:

@@ -153,7 +153,9 @@ def queue_tie_effect(spec: dict[str, Any]) -> dict[str, Any]:
     budgets = {}
     for k in [int(b) for b in spec["budgets"]]:
         budgets[f"@{k}"] = {
-            "by_rank": float(labeled.head(k)["is_hit"].cast(pl.Float64).mean()),
+            "by_rank": float(
+                labeled.head(k).select(pl.col("is_hit").cast(pl.Float64).mean()).item()
+            ),
             "tie_aware": alert_queue_metrics(labeled, [k])[f"@{k}"]["precision"],
         }
     top = labeled["risk_score"].max()
