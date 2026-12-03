@@ -18,8 +18,8 @@
 
 > ✅ **THE ARTICLE IS WRITTEN; ONLY CONTENT FROM THE AUTHORS IS MISSING [2026-12-03].**
 > [`paper/ojcs/`](paper/ojcs/README.md) holds its one version: a 12-page article and a
-> supplement in the format of the IEEE Open Journal of the Computer Society. Every
-> printed number is checked against its stored file. The earlier versions (IEEEtran and
+> supplement in the format of the IEEE Open Journal of the Computer Society. Every result
+> printed with decimals is checked against its stored file. The earlier versions (IEEEtran and
 > Springer), their scripts, and the planning papers (`docs/paper_blueprint.md`,
 > `revision-plan.md`, `paper/revision-*.md`) were removed on 3 December 2026. They are in
 > the git history up to 6484e12, and the dated entries below that name them describe that
@@ -232,6 +232,58 @@ still public 2026-07-15 — anonymous clone succeeded).
 
 ## Completed
 <!-- - YYYY-MM-DD · item · commit ref · [machine tag: master | laptop-B | ...] -->
+- 2026-12-03 · **AUDIT OF THE ARTICLE, THE CODE, AND THE DOCUMENTS.** Before the submission,
+  the code, the stored results, the article, its supplement and the documents were read
+  again and compared with each other. Values named "old" below are wrong and replaced.
+  *Errors in results, all corrected and measured again:*
+  (1) *Wallet graph.* The published features of a wallet are totals over its whole life, and
+  the pairs of wallets carry no dates. Of the training wallets, 10,471 (2.0%) therefore
+  described the test period, and 10,048 training edges were later transactions. The adapter
+  now dates the edges, and the training view hides such features. R-GCN: old 0.3400 ±
+  0.0632, now 0.1614 ± 0.0190. Its queue at 50: old 0.14 ± 0.03, now no hit on any seed.
+  New: B2 0.5004 ± 0.0141 and B3 0.6199 ± 0.0218. Controls: with the published totals the
+  R-GCN reaches 0.3458 ± 0.0366 and B3 0.6876 ± 0.0043; without the block heights the R-GCN
+  reaches 0.1355 ± 0.0071.
+  (2) *Label noise.* Validation was measured on the flipped labels. On the original labels
+  it is 0.9380, 0.9180, 0.9060 and 0.8602 at 0, 5, 10 and 20% noise (old at 10%: 0.6832).
+  The test values stand.
+  (3) *Transfer between the crimes.* Five encoder seeds and an untrained encoder as a control
+  replace the single seed. Procurement to financial: 0.1223 ± 0.0224 trained, 0.1480 ±
+  0.0190 untrained. Reverse: 0.2844 ± 0.0120 and 0.2936 ± 0.0115. The weak transfer that was
+  reported before (0.1502, the best of the five seeds) is withdrawn.
+  (4) *Nodes against groups.* The comparison mixed the unit with the treatment of unlabeled
+  items. `derived_unit_under_review.yaml` reports both units under both treatments.
+  (5) *DOMINANT* drew its non-edges from a generator without a seed, and the recall of
+  planted motifs ordered tied nodes by index. The largest change in a mean AUC-PR is 0.0005.
+  (6) *AMLworld.* The stored label of an account counts its whole record. The trees therefore
+  trained on labels from after the split, with 3,841 illicit accounts instead of 41, and the
+  test labels and features counted the tail that the article says it removes. The adapter now
+  dates the labels. B2: old 0.0063, now 0.0157. B3: old 0.0062, now 0.0134. Base rate: old
+  0.0103, now 0.0096. The trees are above their base rate, so the diagnosis of November 2026
+  is withdrawn. The runners refuse rolled-up labels for training from now on. The probes that
+  train on Mendeley firms in the transfer study read the stored labels as well. For all 638
+  training firms these equal the labels as of 2013, so no value changed.
+  *New analyses:* both queues over five seeds; a queue from the scores of B3, 0.41 ± 0.02 at
+  50 against 0.34 ± 0.03 for the fusion (closes RT-4); the reach of each queue (11%, 3% and
+  25% of the confirmed illicit items for transactions, wallets and procurement); the Leiden
+  resolution as the main limit of the transaction queue (`queue_resolution_elliptic_pp.yaml`);
+  GATv2 without the column "Time step", which in the test period always lies beyond its
+  training range: 0.4633 ± 0.0612 against 0.4729 ± 0.0525, so the column does not explain the distance
+  to the trees.
+  *Statements corrected:* the supplement now says when a García firm and an AMLworld account
+  count as positive; small procurement groups are one firm with one contract, not two firms;
+  communities do not overlap; the Mendeley identifiers do reveal the countries, so the
+  article only says that it keeps the codes; the duties for high-risk systems start in
+  December 2027, and the article does not call the screener such a system; Figure 5 shows
+  the random search and eight ways to train GATv2, not every network; the structural floor
+  sets negative z-scores to zero; the number check covers results printed with decimals.
+  *Repository:* the older versions of the article are removed (868b0f8), and `poe check` runs
+  the Python checks of CI. A new test requires a label rule in every config that trains on a
+  period. 476 tests pass, 31 of them leakage tests. Article 12 pages, supplement
+  10, 62 references; `verify_numbers --strict` and `ojcs_crossrefs.py` are clean. The
+  addendum of `docs/red_team_review.md` lists what the review of July missed.
+  *Author content still open:* funding, the final AI-use text, ORCIDs.
+  · [revision laptop, i5-11300H]
 - 2026-12-03 · **PAPER BRANCH MERGED INTO `main`.** With the user's approval, `main`
   moved from 3f5188d to 512af3f: a fast-forward of 68 commits, without force. The
   article's repository link now leads to the code and configurations behind it. The
@@ -1753,16 +1805,11 @@ still public 2026-07-15 — anonymous clone succeeded).
    [`paper/ojcs/README.md`](paper/ojcs/README.md).
    - **Facts for the statement on AI tools.** Commits that name an assistant, over all
      branches on 2026-12-03 (`git log --all --format=%B`): Claude Fable 5 in 131, Claude
-     Opus 5 in 34, Claude Opus 4.8 in 12, Claude Opus 5.5 in 72 and counting. Commit
+     Opus 5 in 34, Claude Opus 4.8 in 12, Claude Opus 5.5 in 86 and counting. Commit
      09c027b (2026-08-17), the first full draft of the paper, names Claude Opus 5. All
      work since November 2026, the present article included, names Claude Opus 5.5.
-   - **The audit of 2026-12-03 is not finished; do not submit the current PDFs.** Done in
-     code: validation under label noise on the original labels, both review queues and the
-     transfer between crimes over five seeds, wallet features and edges as of the split.
-     Open: the wallet runs (`gnn_elliptic_actor_rgcn_multiseed`, `gnn_elliptic_actor_rgcn`,
-     `baselines_elliptic_actor_multiseed`, both actor queues, `explanations_elliptic_actor`),
-     then the text of the article and the supplement, the number manifest, Figure S1, the
-     README, the model card, the datasheets, and `docs/ethics_and_scope.md`.
+   - **The audit of 2026-12-03 is finished** (see Completed). PDFs built before commit
+     ff2da0d hold wrong values and must not be submitted.
    - **Two decisions for the authors.** (a) Three notebooks showed 13 rows of raw data on
      `main` until 2026-12-03 (5 Mendeley, 5 García, 3 AMLworld). The files are clean now,
      but the git history still holds the rows; removing them means rewriting the history.
@@ -1850,9 +1897,8 @@ still public 2026-07-15 — anonymous clone succeeded).
    Check capstone ethics rules before recruiting (lightweight expected).
 3. **§7 step 33 — M8 close-out (the paper): written, see item 0.** `uv run poe
    paper-tables` rebuilds the result tables from the stored files (`paper/tables/`,
-   gitignored). One optional experiment is left from the red-team review (RT-4): a review
-   queue scored by B3. Clone `alert_queue_elliptic_pp_ensemble.yaml` and point
-   `scores_dir`/`scores_file` at the B3 baseline parquet.
+   gitignored). The review queue from the scores of B3 (RT-4) has been run:
+   `alert_queue_elliptic_pp_b3_multiseed.yaml`.
 4. **Copilot semantic layer — two gaps MEASURED live 2026-07-20** (see the query-battery
    Completed entry). (a) *Derived-number false alarms:* the numeric-sanity gate flags
    correct arithmetic derived from GROUNDED operands (100 ÷ 2 = 50; 50/254 = 19.7%) as
@@ -2174,9 +2220,10 @@ still public 2026-07-15 — anonymous clone succeeded).
 ## Known issues
 
 - ~~`docs/paper_blueprint.md` §2 carries a wrong statement on the EU AI Act.~~ **CLOSED
-  2026-12-03:** the file is removed. The article states the law as published: fraud
-  detection is excluded from Annex III, point 5(b), and the duties for stand-alone
-  high-risk systems start on 2 December 2027 (Regulation (EU) 2026/1744).
+  2026-12-03:** the file is removed. The article states that the duties for stand-alone
+  high-risk systems start on 2 December 2027 (Regulation (EU) 2026/1744), and it does not
+  claim that the screener is such a system. `docs/ethics_and_scope.md` and
+  `implementation-plan.md` carry the same correction.
 - ~~`docs/reproducibility.md` quotes a GATv2-wCE figure that master's artifact does not
   reproduce.~~ **CLOSED:** it now quotes the stored result, 0.4388 ± 0.0505, which the
   article uses, and names 0.4435 ± 0.0615 as the measurement on laptop-B.
