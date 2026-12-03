@@ -7,9 +7,10 @@ differences and ratios of stored values (for example, a difference of
 multi-seed means or a lift over prevalence), AUC-PR over a window of time
 steps pooled from stored score files (the pre/post-step-43 table),
 the effect of breaking risk-score ties by stored rank on a queue's
-precision (the protocol table of the article), common classification metrics
-over the stored seeds of a model, the degrees of the two classes, and a Holm
-correction over stored p values.
+precision (the protocol table of the article), the precision of nodes and of
+groups under the same treatment of unlabeled items, common classification
+metrics over the stored seeds of a model, the degrees of the two classes, and a
+Holm correction over stored p values.
 
 An input is either a literal number or a reference ``{file, key}``. ``key``
 is a dotted path into the JSON file; integer segments index lists.
@@ -208,6 +209,69 @@ def queue_tie_effect(spec: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def unit_precision(spec: dict[str, Any]) -> dict[str, Any]:
+    """Tie-aware precision at each budget for single nodes and for the groups of
+    the queue that is built from the same scores, with mean ± std (ddof=1) over
+    seeds.
+
+    The usual node metric leaves unlabeled nodes out, whereas the queue counts a
+    group without a labeled member as a miss. The two numbers therefore differ in
+    the unit and in the treatment of unlabeled items. This function reports both
+    units under both treatments: ``nodes_labeled`` and ``groups_labeled`` leave
+    unlabeled items out, ``nodes_all`` and ``groups_all`` count them as misses.
+    ``groups_all`` is the precision of the queue. ``groups_labeled_share`` is the
+    expected share of groups with a labeled member among the first k.
+
+    ``scores``, ``alerts`` and ``labels`` are path templates with ``{seed}``;
+    ``labels`` holds every node of the scored window, also the unlabeled ones."""
+    budgets = [int(k) for k in spec["budgets"]]
+    rows: list[dict[str, float]] = []
+    counts: list[dict[str, int]] = []
+    for seed in spec["seeds"]:
+        labels = pl.read_parquet(str(spec["labels"]).format(seed=seed)).select("node_id", "label")
+        scores = pl.read_parquet(str(spec["scores"]).format(seed=seed)).join(
+            labels, on="node_id", how="inner"
+        )
+        node_hit = (scores["label"] == "illicit").cast(pl.Int8).to_numpy()
+        node_known = scores["label"].is_in(["illicit", "licit"]).to_numpy()
+        node_score = scores["score"].to_numpy()
+        groups = apply_hit_rule(pl.read_parquet(str(spec["alerts"]).format(seed=seed)), labels)
+        group_hit = groups["is_hit"].cast(pl.Int8).to_numpy()
+        group_known = (groups["n_confirmed_members"] > 0).to_numpy()
+        group_score = groups["risk_score"].to_numpy()
+        row: dict[str, float] = {}
+        for k in budgets:
+            row[f"nodes_labeled@{k}"] = precision_at_k(
+                node_hit[node_known], node_score[node_known], k
+            )
+            row[f"nodes_all@{k}"] = precision_at_k(node_hit, node_score, k)
+            row[f"groups_labeled@{k}"] = precision_at_k(
+                group_hit[group_known], group_score[group_known], k
+            )
+            row[f"groups_all@{k}"] = precision_at_k(group_hit, group_score, k)
+            row[f"groups_labeled_share@{k}"] = precision_at_k(
+                group_known.astype(np.int8), group_score, k
+            )
+        rows.append(row)
+        counts.append(
+            {
+                "n_nodes": len(node_hit),
+                "n_nodes_labeled": int(node_known.sum()),
+                "n_groups": len(group_hit),
+                "n_groups_labeled": int(group_known.sum()),
+                "n_groups_hit": int(group_hit.sum()),
+            }
+        )
+    if any(c != counts[0] for c in counts):
+        raise ValueError(f"the seeds do not score the same nodes and groups: {counts}")
+    out: dict[str, Any] = {"op": "unit_precision", "n_seeds": len(rows), **counts[0]}
+    for key in rows[0]:
+        values = [r[key] for r in rows]
+        out[f"{key}_mean"] = float(np.mean(values))
+        out[f"{key}_std"] = float(np.std(values, ddof=1)) if len(values) > 1 else 0.0
+    return out
+
+
 def lookup(ref: Any) -> float:
     """Resolve a literal or a ``{file, key}`` reference to a float."""
     if isinstance(ref, (int, float)):
@@ -249,6 +313,8 @@ def compute_item(spec: dict[str, Any]) -> dict[str, Any]:
         return window_auc_pr(spec)
     if op == "queue_tie_effect":
         return queue_tie_effect(spec)
+    if op == "unit_precision":
+        return unit_precision(spec)
     if op == "classification_metrics":
         return classification_metrics(spec)
     if op == "degree_by_label":
@@ -257,7 +323,7 @@ def compute_item(spec: dict[str, Any]) -> dict[str, Any]:
         return holm(spec)
     raise ValueError(
         f"unknown op {op!r} (expected wilson, difference, ratio, window_auc_pr, "
-        "queue_tie_effect, classification_metrics, degree_by_label or holm)"
+        "queue_tie_effect, unit_precision, classification_metrics, degree_by_label or holm)"
     )
 
 

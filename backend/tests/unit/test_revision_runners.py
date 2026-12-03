@@ -464,6 +464,48 @@ class TestDerivedNumbers:
         assert out["budgets"]["@2"]["tie_aware"] == pytest.approx(0.5)
         assert out["budgets"]["@4"]["by_rank"] == out["budgets"]["@4"]["tie_aware"] == 0.5
 
+    def test_unit_precision_by_hand(self, tmp_path) -> None:
+        """Four groups of two nodes. The first group has no labeled member, the
+        second one illicit node, the third only licit ones, the fourth one of each.
+        The unlabeled nodes of the first group score highest."""
+        labels = {
+            **{"a1": "unknown", "a2": "unknown", "b1": "illicit", "b2": "unknown"},
+            **{"c1": "licit", "c2": "licit", "d1": "illicit", "d2": "licit"},
+        }
+        scores = {"a1": 0.9, "a2": 0.8, "b1": 0.7, "b2": 0.6, "c1": 0.5, "c2": 0.4}
+        scores |= {"d1": 0.2, "d2": 0.1}
+        pl.DataFrame({"node_id": list(labels), "label": list(labels.values())}).write_parquet(
+            tmp_path / "labels_0.parquet"
+        )
+        _write_scores(tmp_path / "scores_0.parquet", list(scores), list(scores.values()))
+        pl.DataFrame(
+            {
+                "alert_id": ["a", "b", "c", "d"],
+                "rank": [1, 2, 3, 4],
+                "risk_score": [0.9, 0.7, 0.5, 0.2],
+                "member_node_ids": [["a1", "a2"], ["b1", "b2"], ["c1", "c2"], ["d1", "d2"]],
+            }
+        ).write_parquet(tmp_path / "alerts_0.parquet")
+        out = compute_item(
+            {
+                "op": "unit_precision",
+                "scores": str(tmp_path / "scores_{seed}.parquet"),
+                "alerts": str(tmp_path / "alerts_{seed}.parquet"),
+                "labels": str(tmp_path / "labels_{seed}.parquet"),
+                "seeds": [0],
+                "budgets": [1, 2, 4],
+            }
+        )
+        assert (out["n_nodes"], out["n_nodes_labeled"]) == (8, 5)
+        assert (out["n_groups"], out["n_groups_labeled"], out["n_groups_hit"]) == (4, 3, 2)
+        # labeled items only: b1, c1, c2, d1 and the groups b, c, d
+        assert [out[f"nodes_labeled@{k}_mean"] for k in (1, 2, 4)] == [1.0, 0.5, 0.5]
+        assert [out[f"groups_labeled@{k}_mean"] for k in (1, 2)] == [1.0, 0.5]
+        # unlabeled items are misses: they fill the head of both rankings
+        assert [out[f"nodes_all@{k}_mean"] for k in (1, 2, 4)] == [0.0, 0.0, 0.25]
+        assert [out[f"groups_all@{k}_mean"] for k in (1, 2, 4)] == [0.0, 0.5, 0.5]
+        assert [out[f"groups_labeled_share@{k}_mean"] for k in (1, 2, 4)] == [0.0, 0.5, 0.75]
+
     def test_classification_metrics_by_hand(self, tmp_path) -> None:
         store = toy_financial_store(tmp_path)
         labels = store.read("toyfin", "labels").filter(pl.col("label") != "unknown")
