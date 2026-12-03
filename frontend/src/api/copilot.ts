@@ -1,5 +1,5 @@
-// Copilot client (§4.6 / §5.3 view 7). The SSE parser is the archive's FIXED
-// implementation (reference/genai-chatbot + FIX_FRONTEND.md): CRLF→LF
+// Copilot client (§4.6 / §5.3 view 7). The SSE parser is the FIXED
+// implementation of the earlier chatbot (see backend/copilot/__init__.py): CRLF→LF
 // normalisation before splitting event blocks — the backend deliberately
 // frames with CRLF so the fix stays exercised end-to-end. Parsing helpers are
 // pure and unit-tested (lib-style, no fetch inside).

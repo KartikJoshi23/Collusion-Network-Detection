@@ -7,7 +7,6 @@ __pycache__
 data/
 eval_outputs/
 notebooks/
-reference/
 Gen-AI Chatbot/
 frontend/node_modules/
 paper/

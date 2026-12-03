@@ -624,6 +624,13 @@ Development is shared across collaborators through GitHub; continuity between se
 
 ## 8. File & Folder Structure
 
+> **Note, 3 December 2026.** This is the layout as planned in July 2026. The README shows the current one.
+> `reference/` (the archived chatbot) left the tree after the port was finished; it is in the git history up to
+> commit 732cd3d. Every experiment is one file in `configs/experiment/`, so `configs/data/`, `configs/model/` and
+> `configs/train/` stayed empty. So did `data/corpus/`, because the Copilot reads the red-flag tables in
+> `backend/collusiongraph/explain/`, its own glossary, and `docs/red_flag_mappings.md`. The empty folders are
+> removed.
+
 ```
 collusiongraph/
 ├── README.md                        # quickstart, demo instructions, ethics statement

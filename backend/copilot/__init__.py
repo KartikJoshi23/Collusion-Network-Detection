@@ -1,6 +1,7 @@
-"""Investigator Copilot (§4.6, §7 step 27a) — ported from the archived
-Gen-AI chatbot (`reference/genai-chatbot/`) and retargeted at the
-CollusionGraph artifact store.
+"""Investigator Copilot (§4.6, §7 step 27a) — ported from an earlier Gen-AI
+chatbot and retargeted at the CollusionGraph artifact store. The source of the
+port ("the archive") is in the git history: `reference/genai-chatbot/`, last
+present in commit 732cd3d.
 
 This first slice is the §4.6 cut-order core: the SQL agent's bounded
 tool-calling loop + alert_tools over the serving artifacts, the deterministic

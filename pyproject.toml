@@ -96,7 +96,7 @@ demo = ["demo-artifacts", "serve"]
 [tool.ruff]
 target-version = "py311"
 line-length = 100
-extend-exclude = ["reference", "notebooks"]
+extend-exclude = ["notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
@@ -113,7 +113,7 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 [tool.black]
 line-length = 100
 target-version = ["py311"]
-extend-exclude = "reference|notebooks"
+extend-exclude = "notebooks"
 
 [tool.mypy]
 python_version = "3.11"

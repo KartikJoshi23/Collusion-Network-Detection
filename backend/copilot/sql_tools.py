@@ -1,6 +1,6 @@
-"""SQL tools for the Copilot's function-calling loop — ported from
-`reference/genai-chatbot/backend/app/tools/sql_tools.py` and retargeted at the
-artifact-store views (§4.6 disposition: keep, retarget; SELECT-only enforced).
+"""SQL tools for the Copilot's function-calling loop — ported from the
+`sql_tools.py` of the archived chatbot (see `copilot/__init__.py`) and retargeted at
+the artifact-store views (§4.6 disposition: keep, retarget; SELECT-only enforced).
 
 Deltas from the source: markdown rendering is hand-rolled (no tabulate dep);
 the read-only guarantee comes from the in-memory view connection PLUS the

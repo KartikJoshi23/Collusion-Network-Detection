@@ -11,8 +11,8 @@ data/interim/
 data/processed/
 eval_outputs/
 
-# ── Untriaged original chatbot folder (contains its own .env) ───────
-# The triaged, key-free port source lives in reference/genai-chatbot/.
+# ── Original chatbot folder on some machines (contains its own .env) ─
+# Its code was ported to backend/copilot/. Never commit the folder.
 Gen-AI Chatbot/
 
 # ── Python ───────────────────────────────────────────────────────────
@@ -54,6 +54,3 @@ desktop.ini
 
 # derived paper tables (regenerable via poe paper-tables; artifacts are per-machine)
 paper/tables/
-
-# ── Internal report (local only, not for the repo) ──────────────────
-docs/internal_report/

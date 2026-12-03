@@ -123,7 +123,6 @@ backend/copilot/    Investigator Copilot: read-only SQL agent + RAG + guilt-lang
                     guard, mounted at /api/v1/copilot (goldens gate: poe copilot-goldens)
 backend/tests/      unit / integration / leakage tests (leakage tests protect the paper)
 frontend/           React + WebGL investigator console (six views + Copilot dock)
-reference/          archived Gen-AI Chatbot source (ported into backend/copilot in Week 11)
 notebooks/          numbered EDA notebooks, read-only after merge
 scripts/            download_data.py, the figures of the article, and the audit checks
 paper/ojcs/         the article and its supplement (LaTeX), figures, and number manifest
