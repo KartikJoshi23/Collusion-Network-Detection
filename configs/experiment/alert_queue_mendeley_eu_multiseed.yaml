@@ -1,0 +1,25 @@
+# The procurement queue, rebuilt from the R-GCN of every seed, so that its
+# precision rests on five seeds and not on the stored seed-0 queue alone
+# (alert_queue_mendeley_eu.yaml). The protocol is otherwise the same. `seed`
+# stays the Leiden seed: every model seed is ranked over the same communities.
+# Seed 0 doubles as a reproduction check of the stored queue.
+dataset: mendeley_eu
+domain: procurement
+store_root: data/interim
+seeds: [0, 1, 2, 3, 4]
+scores_root: eval_outputs/mendeley_eu/gnn_rgcn_focal_multiseed
+output_dir: eval_outputs/mendeley_eu/alert_queue_multiseed
+model_run_id: rgcn_focal
+seed: 0
+
+split:
+  test_start: 2014
+
+resolution: 1.0
+min_community_size: 2
+top_p: 0.25
+budgets: [4, 18, 36]
+
+# training and calibration targets use labels derived from awards up to the
+# cutoff; the evaluation keeps the stored full-knowledge labels
+train_label_policy: mendeley_as_of

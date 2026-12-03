@@ -791,6 +791,85 @@ class TestFullLabelComparison:
     def test_dispatch(self) -> None:
         cfg = {"full_label_comparison": True, "directions": {}}
         assert select_train_runner(cfg) == "full_label_comparison"
+        cfg = {"cross_domain_multiseed": True, "directions": {}, "seeds": [0, 1]}
+        assert select_train_runner(cfg) == "cross_domain_multiseed"
+
+    def test_multiseed_trains_one_encoder_per_seed(self, tmp_path) -> None:
+        from collusiongraph.training.transfer_run import (
+            run_cross_domain_multiseed,
+            run_full_label_comparison,
+        )
+
+        from .test_transfer import financial_store
+
+        store = financial_store(tmp_path)
+        source = {
+            "dataset": "toysrc",
+            "store_root": str(store.root),
+            "features": "structural",
+            "split": {"loss_end": 2, "train_end": 3, "test_start": 5},
+            "model": {"name": "graphsage", "hidden_dim": 8, "dropout": 0.0},
+            "epochs": 5,
+            "patience": 5,
+            "budgets": [4],
+        }
+        direction = {
+            "target": {
+                "dataset": "toysrc",
+                "domain": "financial",
+                "split": {"train_end": 3, "test_start": 5},
+            },
+            "budgets": [4],
+        }
+        out = tmp_path / "multi"
+        cfg = {
+            "cross_domain_multiseed": True,
+            "seeds": [0, 1],
+            "store_root": str(store.root),
+            "output_dir": str(out),
+            "n_boot": 50,
+            "n_draws": 2,
+            "directions": {"toy": {**direction, "source": source, "k_grid": [4, 6]}},
+        }
+        block = run_cross_domain_multiseed(cfg)["directions"]["toy"]
+        frozen = block["auc_pr"]["frozen_probe"]
+        assert frozen["mean"] == pytest.approx(sum(frozen["per_seed"]) / 2)
+        for s in (0, 1):
+            run = json.loads((out / f"seed_{s}/encoders/toy/run.json").read_text(encoding="utf-8"))
+            assert run["seed"] == s
+        # seed 1 equals a single comparison on the encoder of seed 1
+        single = run_full_label_comparison(
+            {
+                "full_label_comparison": True,
+                "untrained_encoder": True,
+                "store_root": str(store.root),
+                "output_dir": str(tmp_path / "single"),
+                "n_boot": 50,
+                "directions": {
+                    "toy": {**direction, "source_run": str(out / "seed_1/encoders/toy")}
+                },
+            }
+        )["directions"]["toy"]
+        for comp, stored in block["auc_pr"].items():
+            assert stored["per_seed"][1] == single["comparators"][comp]["node_level"]["auc_pr"]
+        # the probes on the target's own inputs do not depend on the encoder
+        assert block["auc_pr"]["structural_probe"]["std"] == 0.0
+        for versus in block["frozen_probe_versus"].values():
+            assert versus["n_seeds_above"] + versus["n_seeds_below"] <= 2
+            assert versus["seed_averaged"]["n"] == block["n_probe_test"]
+        # the curve over few labels averages the encoders at each budget
+        few = block["few_labels"]
+        assert [row["k"] for row in few] == [4, 6]
+        assert all(len(row["transfer_gain"]["per_seed"]) == 2 for row in few)
+        # a second call reuses the stored encoders; another seed's encoder is refused
+        marker = out / "seed_0/encoders/toy/run.json"
+        before = marker.stat().st_mtime_ns
+        run_cross_domain_multiseed(cfg)
+        assert marker.stat().st_mtime_ns == before
+        record = json.loads(marker.read_text(encoding="utf-8"))
+        marker.write_text(json.dumps({**record, "seed": 7}), encoding="utf-8")
+        with pytest.raises(ValueError, match="refusing to resume"):
+            run_cross_domain_multiseed(cfg)
 
 
 class TestNormalisationAblation:

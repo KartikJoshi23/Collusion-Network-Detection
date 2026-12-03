@@ -1,0 +1,60 @@
+# The transfer between the two crimes over five encoder seeds. The single-seed
+# configs (cross_domain_full_label_comparison.yaml, label_efficiency_*.yaml) use one
+# encoder per direction, trained at seed 0, and their bootstrap intervals cover only
+# the choice of test nodes. Here every seed trains its own encoder with the settings
+# of cross_domain_probe_{fin2proc,proc2fin}.yaml. Each encoder is then compared at
+# full labels with probes on the target's own inputs and with an untrained encoder of
+# the same shape, and probed with few target labels. The probes on the target's own
+# inputs do not depend on the encoder. Seed 0 doubles as a reproduction check of the
+# stored single-seed results. `seed` is the seed of the bootstrap, the same for every
+# encoder.
+cross_domain_multiseed: true
+seeds: [0, 1, 2, 3, 4]
+store_root: data/interim
+output_dir: eval_outputs/cross_domain/multiseed
+seed: 0
+n_boot: 2000
+n_draws: 5
+
+directions:
+  fin2proc:
+    source:
+      dataset: elliptic_pp
+      store_root: data/interim
+      features: structural
+      split: {loss_end: 29, train_end: 34, test_start: 35}
+      model: {name: graphsage, hidden_dim: 64, num_layers: 2, dropout: 0.3}
+      loss: {name: focal, gamma: 2.0}
+      lr: 0.005
+      weight_decay: 0.0005
+      epochs: 200
+      patience: 20
+      budgets: [50, 100, 200]
+    target:
+      dataset: mendeley_eu
+      domain: procurement
+      node_type: firm
+      split: {train_end: 2013, test_start: 2014}
+    budgets: [4, 18, 36]
+    k_grid: [10, 25, 50, 100, 250, 500]
+  proc2fin:
+    source:
+      dataset: mendeley_eu
+      store_root: data/interim
+      features: structural
+      node_type: firm
+      split: {loss_end: 2010, train_end: 2013, test_start: 2014}
+      model: {name: graphsage, hidden_dim: 64, num_layers: 2, dropout: 0.3}
+      loss: {name: focal, gamma: 2.0}
+      lr: 0.01
+      weight_decay: 0.0005
+      epochs: 300
+      patience: 30
+      train_label_policy: mendeley_as_of
+      budgets: [4, 18, 36]
+    target:
+      dataset: elliptic_pp
+      domain: financial
+      split: {train_end: 34, test_start: 35}
+    budgets: [50, 100, 200]
+    k_grid: [10, 25, 50, 100, 250, 500, 1000]

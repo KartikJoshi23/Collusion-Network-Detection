@@ -147,6 +147,8 @@ def build_alert_queue_multiseed(config: dict[str, Any] | str | Path) -> dict[str
     ``scores_root`` holds a multiseed campaign's ``seed_<s>`` folders. Each model
     seed runs the full single-queue pipeline on its own scores. ``seed`` stays
     the Leiden seed, so every model seed is ranked over identical communities.
+    The report holds, per seed, the precision and the illicit coverage at every
+    budget and the number of alerts that share the highest risk score.
     """
     cfg = load_config(config)
     seeds: list[int] = list(cfg["seeds"])
@@ -165,19 +167,25 @@ def build_alert_queue_multiseed(config: dict[str, Any] | str | Path) -> dict[str
             }
         )
         queue = summary["alert_level"]["queue"]
+        risk = pl.read_parquet(out_root / f"seed_{s}" / "alerts.parquet")["risk_score"]
         per_seed.append(
             {
                 "seed": s,
                 "n_communities": summary["n_communities"],
                 "n_alerts": summary["n_alerts"],
+                "n_tied_at_top": int((risk == risk.max()).sum()),
                 "precision": {budget: queue[budget]["precision"] for budget in queue},
+                "coverage": dict(summary["alert_level"]["illicit_coverage"]),
             }
         )
     aggregate: dict[str, float] = {}
-    for budget in per_seed[0]["precision"]:
-        values = [row["precision"][budget] for row in per_seed]
-        aggregate[f"precision{budget}_mean"] = statistics.mean(values)
-        aggregate[f"precision{budget}_std"] = statistics.stdev(values) if len(values) > 1 else 0.0
+    for metric in ("precision", "coverage"):
+        for budget in per_seed[0][metric]:
+            values = [row[metric][budget] for row in per_seed]
+            aggregate[f"{metric}{budget}_mean"] = statistics.mean(values)
+            aggregate[f"{metric}{budget}_std"] = (
+                statistics.stdev(values) if len(values) > 1 else 0.0
+            )
     report = {
         "kind": "alert_queue_multiseed",
         "dataset": cfg["dataset"],

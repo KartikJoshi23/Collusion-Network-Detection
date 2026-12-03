@@ -38,7 +38,7 @@ from collusiongraph.models.gnn import GraphSAGE, make_model
 from collusiongraph.schema import GraphStore
 from collusiongraph.splits import loco_folds
 
-from .baseline_run import _binary_labels, assemble_features
+from .baseline_run import _binary_labels, assemble_features, raw_features_as_of
 from .graph_build import build_graph, confirmed_mask_for
 from .losses import make_loss
 from .trainer import train_gnn
@@ -573,13 +573,15 @@ def run_label_efficiency(config: dict[str, Any] | str | Path) -> dict[str, Any]:
     structural features). Both score the full target test pool (AP + its
     prevalence). ``n_draws`` subsample draws per k give mean ± std. The
     encoder and embeddings are computed once; nothing is tuned toward a
-    desired curve (§4.4 honest reporting — the comparator can and may win)."""
+    desired curve (§4.4 honest reporting — the comparator can and may win).
+
+    The encoder is either trained here (``source``, a ``train_gnn`` config) or
+    read from an earlier run (``source_run``)."""
     cfg = load_config(config)
     seed: int = cfg.get("seed", 0)
     torch.manual_seed(seed)
     np.random.seed(seed)
 
-    source_cfg = dict(cfg["source"])
     target_cfg = dict(cfg["target"])
     out_dir = Path(cfg["output_dir"])
     store = GraphStore(cfg.get("store_root", "data/interim"))
@@ -588,25 +590,23 @@ def run_label_efficiency(config: dict[str, Any] | str | Path) -> dict[str, Any]:
     if any(k < 2 for k in k_grid):
         raise ValueError("k_grid values must be >= 2 (a probe fit needs both classes)")
 
-    if source_cfg.get("features", "structural") != "structural":
-        raise ValueError("the cross-domain probe operates on the shared structural channel only")
-    source_record = train_gnn(source_cfg)
-    checkpoint = Path(source_cfg["output_dir"]) / "model.pt"
+    if "source_run" in cfg:
+        source_run = Path(cfg["source_run"])
+    else:
+        source_cfg = dict(cfg["source"])
+        if source_cfg.get("features", "structural") != "structural":
+            raise ValueError(
+                "the cross-domain probe operates on the shared structural channel only"
+            )
+        train_gnn(source_cfg)
+        source_run = Path(source_cfg["output_dir"])
 
     dataset: str = target_cfg["dataset"]
     prefix = f"{target_cfg['node_type']}:" if target_cfg.get("node_type") else ""
     train_data, infer_data, times, train_end, test_start = _target_graphs(target_cfg, store)
 
-    encoder = GraphSAGE(in_dim=train_data.x.shape[1], **_source_encoder_kwargs(source_record))
-    encoder.load_state_dict(torch.load(checkpoint, weights_only=True))
-    encoder.eval()
-    with torch.no_grad():
-        emb_train = encoder.embed(
-            train_data.x, train_data.edge_index, train_data.edge_direction
-        ).numpy()
-        emb_infer = encoder.embed(
-            infer_data.x, infer_data.edge_index, infer_data.edge_direction
-        ).numpy()
+    encoder, source_record = _load_stored_encoder(source_run, int(train_data.x.shape[1]))
+    emb_train, emb_infer = _embed(encoder, train_data), _embed(encoder, infer_data)
 
     idx_tr = _pool_indices(train_data, times, prefix, lo=0, hi=train_end)
     idx_te = _pool_indices(infer_data, times, prefix, lo=test_start, hi=None)
@@ -661,7 +661,7 @@ def run_label_efficiency(config: dict[str, Any] | str | Path) -> dict[str, Any]:
 
     record = {
         "kind": "label_efficiency",
-        "direction": f"{source_cfg['dataset']} -> {dataset}",
+        "direction": f"{source_record['dataset']} -> {dataset}",
         "seed": seed,
         "n_draws": n_draws,
         "n_pool_train": len(y_tr),
@@ -711,11 +711,7 @@ def run_cross_domain_probe(config: dict[str, Any] | str | Path) -> dict[str, Any
     encoder.load_state_dict(state)
     encoder.eval()
 
-    def _embed(data: Any) -> np.ndarray:
-        with torch.no_grad():
-            return encoder.embed(data.x, data.edge_index, data.edge_direction).numpy()
-
-    emb_train, emb_infer = _embed(train_data), _embed(infer_data)
+    emb_train, emb_infer = _embed(encoder, train_data), _embed(encoder, infer_data)
 
     # 4. Probe: fit on target train-period confirmed nodes, score the test period.
     idx_tr = _pool_indices(train_data, times, prefix, lo=0, hi=train_end)
@@ -771,6 +767,11 @@ def _load_stored_encoder(source_run: Path, in_dim: int) -> tuple[GraphSAGE, dict
     return encoder, record
 
 
+def _embed(encoder: GraphSAGE, data: Any) -> np.ndarray:
+    with torch.no_grad():
+        return encoder.embed(data.x, data.edge_index, data.edge_direction).numpy()
+
+
 def _aligned_matrix(view: pl.DataFrame, ids: list[str], cols: list[str]) -> np.ndarray:
     """Rows of ``view`` in ``ids`` order; nulls and NaNs become 0 before scaling."""
     frame = pl.DataFrame({"node_id": pl.Series(ids, dtype=pl.Utf8)}).join(
@@ -802,13 +803,15 @@ def run_full_label_comparison(config: dict[str, Any] | str | Path) -> dict[str, 
     * ``b2_inputs_probe``: logistic probe on the inputs of B2 (Elliptic's raw
       columns plus the money-flow pack; Mendeley's award screens), featurised
       as B2 sees them (train side as of train_end, test side on the full graph);
+    * ``untrained_probe`` (only with ``untrained_encoder: true``): logistic
+      probe on embeddings from an encoder of the same shape whose weights are
+      drawn at the seed of the source run and never trained. It shows what the
+      architecture alone contributes, without anything learned on the source;
     * ``in_domain_reference``: the stored multi-seed B2 XGBoost result.
 
     Each AUC-PR carries a stratified bootstrap 95% CI, and the frozen probe is
     compared with each other probe by a paired bootstrap."""
     from collusiongraph.eval.significance import bootstrap_auc_pr_ci, paired_bootstrap_auc_pr
-
-    from .baseline_run import assemble_features
 
     cfg = load_config(config)
     if not cfg.get("full_label_comparison"):
@@ -835,13 +838,7 @@ def run_full_label_comparison(config: dict[str, Any] | str | Path) -> dict[str, 
         source_run = Path(spec["source_run"])
         in_dim = int(train_data.x.shape[1])
         encoder, source_record = _load_stored_encoder(source_run, in_dim)
-        with torch.no_grad():
-            emb_tr = encoder.embed(
-                train_data.x, train_data.edge_index, train_data.edge_direction
-            ).numpy()
-            emb_te = encoder.embed(
-                infer_data.x, infer_data.edge_index, infer_data.edge_direction
-            ).numpy()
+        emb_tr, emb_te = _embed(encoder, train_data), _embed(encoder, infer_data)
 
         idx_tr = _pool_indices(train_data, times, prefix, lo=0, hi=train_end)
         idx_te = _pool_indices(infer_data, times, prefix, lo=test_start, hi=None)
@@ -860,7 +857,12 @@ def run_full_label_comparison(config: dict[str, Any] | str | Path) -> dict[str, 
         n_raw = int(meta.get("n_features", 0))
         names = meta.get("feature_names")
         train_view, groups = assemble_features(
-            domain, nodes, edges, as_of=train_end, n_raw_features=n_raw, feature_names=names
+            domain,
+            raw_features_as_of(nodes, store, dataset, train_end),
+            edges,
+            as_of=train_end,
+            n_raw_features=n_raw,
+            feature_names=names,
         )
         test_view, _ = assemble_features(
             domain, nodes, edges, as_of=None, n_raw_features=n_raw, feature_names=names
@@ -876,6 +878,13 @@ def run_full_label_comparison(config: dict[str, Any] | str | Path) -> dict[str, 
             "structural_probe": (train_data.x.numpy()[idx_tr], infer_data.x.numpy()[idx_te]),
             "b2_inputs_probe": (b2_tr, b2_te),
         }
+        if cfg.get("untrained_encoder"):
+            torch.manual_seed(int(source_record["seed"]))
+            untrained = GraphSAGE(in_dim=in_dim, **_source_encoder_kwargs(source_record)).eval()
+            inputs["untrained_probe"] = (
+                _embed(untrained, train_data)[idx_tr],
+                _embed(untrained, infer_data)[idx_te],
+            )
         out_dir = out_root / name
         out_dir.mkdir(parents=True, exist_ok=True)
         scores: dict[str, np.ndarray] = {}
@@ -907,7 +916,8 @@ def run_full_label_comparison(config: dict[str, Any] | str | Path) -> dict[str, 
             f"frozen_probe_vs_{comp}": paired_bootstrap_auc_pr(
                 y_te, scores["frozen_probe"], scores[comp], n_boot=n_boot, seed=seed
             )
-            for comp in ("structural_probe", "b2_inputs_probe")
+            for comp in inputs
+            if comp != "frozen_probe"
         }
 
         reference: dict[str, Any] | None = None
@@ -938,6 +948,160 @@ def run_full_label_comparison(config: dict[str, Any] | str | Path) -> dict[str, 
 
     out_root.mkdir(parents=True, exist_ok=True)
     (out_root / "full_label_comparison.json").write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    return report
+
+
+def _mean_std(values: list[float]) -> dict[str, Any]:
+    return {
+        "per_seed": values,
+        "mean": float(np.mean(values)),
+        "std": float(np.std(values, ddof=1)) if len(values) > 1 else 0.0,
+    }
+
+
+def run_cross_domain_multiseed(config: dict[str, Any] | str | Path) -> dict[str, Any]:
+    """The transfer between the two crimes over several encoder seeds.
+
+    ``directions.<name>.source`` is a ``train_gnn`` config without ``seed`` and
+    ``output_dir``. Each seed trains its own source encoder. On it run the
+    full-label comparison, with the untrained encoder of the same seed as a
+    control, and the label-efficiency curve (``k_grid``, ``n_draws``).
+
+    The probes on the target's own inputs do not depend on the encoder, and the
+    bootstrap uses the same draws for every seed (``seed``), so the spread at
+    full labels is that of the encoder alone. ``seed_averaged`` compares the
+    scores of two probes after averaging each over the encoder seeds.
+
+    Resumable like ``run_multiseed``: ``train_gnn`` writes ``run.json`` last, so a
+    stored encoder is not trained again, and a guard refuses one that belongs to
+    another dataset or seed."""
+    from collusiongraph.eval.significance import _seed_averaged_scores, compare_score_files
+
+    cfg = load_config(config)
+    if not cfg.get("cross_domain_multiseed"):
+        raise ValueError("run_cross_domain_multiseed expects cross_domain_multiseed: true")
+    seeds = [int(s) for s in cfg["seeds"]]
+    if len(set(seeds)) != len(seeds):
+        raise ValueError("duplicate entries in seeds")
+    boot_seed = int(cfg.get("seed", 0))
+    n_boot = int(cfg.get("n_boot", 2000))
+    store_root = cfg.get("store_root", "data/interim")
+    out_root = Path(cfg["output_dir"])
+    directions: dict[str, dict[str, Any]] = cfg["directions"]
+
+    full: list[dict[str, Any]] = []
+    few: dict[str, list[dict[str, Any]]] = {name: [] for name in directions}
+    for seed in seeds:
+        seed_dir = out_root / f"seed_{seed}"
+        single: dict[str, Any] = {}
+        for name, spec in directions.items():
+            run_dir = seed_dir / "encoders" / name
+            marker = run_dir / "run.json"
+            if marker.is_file():
+                record = json.loads(marker.read_text(encoding="utf-8"))
+                if (record["dataset"], record["seed"]) != (spec["source"]["dataset"], seed):
+                    raise ValueError(f"refusing to resume {run_dir}: another dataset or seed")
+            else:
+                train_gnn({**spec["source"], "seed": seed, "output_dir": str(run_dir)})
+            single[name] = {
+                "source_run": str(run_dir),
+                "target": spec["target"],
+                "budgets": spec["budgets"],
+            }
+            few[name].append(
+                run_label_efficiency(
+                    {
+                        "source_run": str(run_dir),
+                        "target": spec["target"],
+                        "store_root": store_root,
+                        "output_dir": str(seed_dir / f"{name}_few_labels"),
+                        "seed": seed,
+                        "k_grid": spec["k_grid"],
+                        "n_draws": cfg.get("n_draws", 5),
+                    }
+                )
+            )
+        full.append(
+            run_full_label_comparison(
+                {
+                    "full_label_comparison": True,
+                    "untrained_encoder": True,
+                    "store_root": store_root,
+                    "output_dir": str(seed_dir),
+                    "seed": boot_seed,
+                    "n_boot": n_boot,
+                    "directions": single,
+                }
+            )["directions"]
+        )
+
+    others = ("untrained_probe", "structural_probe", "b2_inputs_probe")
+    summary: dict[str, Any] = {}
+    for name, spec in directions.items():
+        blocks = [seed_report[name] for seed_report in full]
+        means: dict[str, Path] = {}
+        for comp in ("frozen_probe", *others):
+            means[comp] = out_root / f"{name}_{comp}_seed_mean.parquet"
+            _seed_averaged_scores(
+                [out_root / f"seed_{s}" / name / f"{comp}.parquet" for s in seeds]
+            ).write_parquet(means[comp])
+        versus: dict[str, Any] = {}
+        for other in others:
+            paired = [b["paired"][f"frozen_probe_vs_{other}"] for b in blocks]
+            versus[other] = {
+                "delta": _mean_std([p["delta"] for p in paired]),
+                "delta_ci_low_min": min(p["delta_ci_low"] for p in paired),
+                "delta_ci_high_max": max(p["delta_ci_high"] for p in paired),
+                "n_seeds_above": sum(p["delta_ci_low"] > 0 for p in paired),
+                "n_seeds_below": sum(p["delta_ci_high"] < 0 for p in paired),
+                "seed_averaged": compare_score_files(
+                    store_root,
+                    spec["target"]["dataset"],
+                    means["frozen_probe"],
+                    means[other],
+                    n_boot=n_boot,
+                    seed=boot_seed,
+                ),
+            }
+        curves = [[r for r in c["curve"] if r["status"] == "completed"] for c in few[name]]
+        few_labels = []
+        for rows in zip(*curves, strict=True):
+            gains = [r["transfer_gain_mean"] for r in rows]
+            few_labels.append(
+                {
+                    "k": rows[0]["k"],
+                    "n_draws_per_seed": [r["n_draws"] for r in rows],
+                    "frozen_probe_auc_pr": _mean_std([r["source_probe_auc_pr_mean"] for r in rows]),
+                    "structural_probe_auc_pr": _mean_std(
+                        [r["raw_probe_auc_pr_mean"] for r in rows]
+                    ),
+                    "transfer_gain": _mean_std(gains),
+                    "n_seeds_positive": sum(g > 0 for g in gains),
+                }
+            )
+        summary[name] = {
+            "direction": blocks[0]["direction"],
+            "prevalence_baseline": blocks[0]["prevalence_baseline"],
+            "n_probe_train": blocks[0]["n_probe_train"],
+            "n_probe_test": blocks[0]["n_probe_test"],
+            "source_val_auc_pr": _mean_std([b["source_best_val_auc_pr"] for b in blocks]),
+            "auc_pr": {
+                comp: _mean_std([b["comparators"][comp]["node_level"]["auc_pr"] for b in blocks])
+                for comp in ("frozen_probe", *others)
+            },
+            "frozen_probe_versus": versus,
+            "few_labels": few_labels,
+        }
+
+    report = {
+        "kind": "cross_domain_multiseed",
+        "seeds": seeds,
+        "n_boot": n_boot,
+        "directions": summary,
+    }
+    (out_root / "cross_domain_multiseed.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     return report

@@ -1,0 +1,25 @@
+# The queue of transaction groups, rebuilt from the calibrated fusion of every
+# seed. The stored queue (alert_queue_elliptic_pp_ensemble.yaml) uses seed 0,
+# which has the highest AUC-PR of the five fusions, so its precision alone
+# would break the rule that learned results are reported over five seeds. The
+# protocol is otherwise the same. `seed` stays the Leiden seed: every model
+# seed is ranked over the same communities. Seed 0 doubles as a reproduction
+# check of the stored queue.
+dataset: elliptic_pp
+domain: financial
+store_root: data/interim
+seeds: [0, 1, 2, 3, 4]
+scores_root: eval_outputs/elliptic_pp/ensemble_multiseed
+scores_file: scores_ensemble_calibrated.parquet
+precalibrated: true
+output_dir: eval_outputs/elliptic_pp/alert_queue_ensemble_multiseed
+model_run_id: ens_cal
+seed: 0
+
+split:
+  test_start: 35
+
+resolution: 1.0
+min_community_size: 2
+top_p: 0.25
+budgets: [50, 100, 200]

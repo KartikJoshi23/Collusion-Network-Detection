@@ -152,6 +152,17 @@ the cost of each detector.
 | `significance_elliptic_pp_search.yaml` | the paired bootstrap of `significance_elliptic_pp_multiseed.yaml` for both selected configurations against B3: on seed-averaged scores −0.264 [−0.287, −0.242] (GATv2) and −0.375 [−0.400, −0.349] (GraphSAGE), p ≤ 0.001 on every seed |
 | `derived_classification.yaml` | ROC-AUC, precision, recall and F1 at a threshold of 0.5 for the main models over the five stored seeds (on Mendeley the R-GCN has the highest F1, 0.527, although its ROC-AUC is 0.363); precision at 100 for the unsupervised detectors and the two fusions; ROC-AUC of every detector below the base rate; the degrees of illicit and licit transactions in the test window |
 | `compute_cost_elliptic_pp.yaml` | parameters, training time and scoring time of the detectors on one laptop processor: B2 17 s and B3 26 s for the whole run, the headline GATv2 16.6 min for one training run; run it on an idle machine, because the times depend on the load |
+| `alert_queue_elliptic_pp_ensemble_multiseed.yaml` | the transaction queue rebuilt from the fusion scores of each seed: 254 alerts, P@50 0.34 ± 0.03, P@100 0.24 ± 0.01, P@200 0.135 ± 0.000; the first 50 alerts cover 8.7% of the confirmed illicit transactions |
+| `alert_queue_mendeley_eu_multiseed.yaml` | the procurement queue rebuilt from the scores of each seed: 223 alerts, tie-aware precision 0.40 ± 0.00 at 4, 18 and 36; 129 or 130 alerts share the highest score on every seed |
+| `cross_domain_multiseed.yaml` | the transfer between the two crimes over five encoder seeds. Financial to procurement 0.2844 ± 0.0120 (base rate 0.358). Procurement to financial 0.1223 ± 0.0224 (base rate 0.065) against 0.1084 for a probe on the target's own structural template, better on three of five seeds. Also an untrained encoder as a control, and few target labels (both added on 2026-12-03, run started that day) |
+| `baselines_elliptic_actor_multiseed.yaml` | B2 and B3 on the wallet graph over seeds 0–4 (added on 2026-12-03, not run yet) |
+
+**Wallet graph, corrected on 2026-12-03.** The published wallet features cover the whole
+life of a wallet. Training wallets that stay active after step 34 therefore carried later
+activity, and undated edges could be later transactions. The adapter now dates every edge,
+and the training view hides such features. Rebuild the store with `uv run collusiongraph
+ingest --dataset elliptic_pp_actor`. The values quoted above for the `*_elliptic_actor*`
+configs precede this correction and are being measured again.
 
 `derived_numbers.yaml` also gained the item `mendeley_queue_ties`: the precision of the
 procurement queue when ties are broken by the stored order (0.50 at 4, 0.33 at 18) against

@@ -1756,6 +1756,13 @@ still public 2026-07-15 — anonymous clone succeeded).
      Opus 5 in 34, Claude Opus 4.8 in 12, Claude Opus 5.5 in 72 and counting. Commit
      09c027b (2026-08-17), the first full draft of the paper, names Claude Opus 5. All
      work since November 2026, the present article included, names Claude Opus 5.5.
+   - **The audit of 2026-12-03 is not finished; do not submit the current PDFs.** Done in
+     code: validation under label noise on the original labels, both review queues and the
+     transfer between crimes over five seeds, wallet features and edges as of the split.
+     Open: the wallet runs (`gnn_elliptic_actor_rgcn_multiseed`, `gnn_elliptic_actor_rgcn`,
+     `baselines_elliptic_actor_multiseed`, both actor queues, `explanations_elliptic_actor`),
+     then the text of the article and the supplement, the number manifest, Figure S1, the
+     README, the model card, the datasheets, and `docs/ethics_and_scope.md`.
    - **Two decisions for the authors.** (a) Three notebooks showed 13 rows of raw data on
      `main` until 2026-12-03 (5 Mendeley, 5 García, 3 AMLworld). The files are clean now,
      but the git history still holds the rows; removing them means rewriting the history.

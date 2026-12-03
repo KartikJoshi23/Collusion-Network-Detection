@@ -34,7 +34,7 @@ from collusiongraph.features import (
 from collusiongraph.models.gnn import make_model
 from collusiongraph.schema import GraphStore
 
-from .baseline_run import raw_feature_frame
+from .baseline_run import raw_feature_frame, raw_features_as_of
 from .graph_build import build_graph, confirmed_mask_for
 from .labels import apply_label_noise, load_label_history, resolve_train_labels
 from .losses import make_loss
@@ -50,8 +50,8 @@ def train_graph_restrict(
     survive only when both endpoints are train-member nodes (they cannot be
     proven past, but they cannot bridge into the future either). This differs
     from the feature layer's ``restrict_as_of``, which excludes undated edges
-    outright — an actor-graph training run (§7 step 26c, undated AddrAddr
-    edgelist) would otherwise train on an edgeless graph."""
+    outright — a dataset with undated edges only would otherwise train on an
+    edgeless graph."""
     t_nodes, t_edges = restrict_as_of(nodes, edges, train_end)
     undated = edges.filter(pl.col("timestamp").is_null())
     if undated.height == 0:
@@ -148,6 +148,7 @@ def train_gnn(config: dict[str, Any] | str | Path) -> dict[str, Any]:
     feature_kind: str | list[str] = cfg.get("features", "raw")
 
     t_nodes, t_edges = train_graph_restrict(nodes, edges, train_end)
+    t_nodes = raw_features_as_of(t_nodes, store, dataset, train_end)
     # training targets: what a supervisor could have known at train_end (F1);
     # history_as_of policies read the adapter's per-step observation pack
     label_policy = cfg.get("train_label_policy", "static")

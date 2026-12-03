@@ -31,6 +31,7 @@ from collusiongraph.features import apply_zscore, fit_zscore, restrict_as_of
 from collusiongraph.models.gnn import make_model
 from collusiongraph.schema import GraphStore
 
+from .baseline_run import raw_features_as_of
 from .graph_build import build_graph, confirmed_mask_for
 from .labels import load_label_history, resolve_train_labels
 from .trainer import _TIME, _feature_frame, _forward, train_graph_restrict
@@ -87,6 +88,7 @@ def run_normalisation_rescore(config: dict[str, Any] | str | Path) -> dict[str, 
     n_raw = meta.get("n_features", 0)
     feature_kind = src.get("features", "raw")
     t_nodes, t_edges = train_graph_restrict(nodes, edges, train_end)
+    t_nodes = raw_features_as_of(t_nodes, store, dataset, train_end)
     label_policy = src.get("train_label_policy", "static")
     history = load_label_history(store, dataset, label_policy)
     train_labels = resolve_train_labels(label_policy, labels, t_edges, train_end, history)

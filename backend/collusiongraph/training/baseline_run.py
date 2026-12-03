@@ -37,7 +37,7 @@ from collusiongraph.models.baselines import (
 from collusiongraph.schema import GraphStore, Label
 from collusiongraph.splits import strict_temporal_split
 
-from .labels import resolve_train_labels
+from .labels import load_label_history, resolve_train_labels
 
 
 def raw_feature_frame(nodes: pl.DataFrame, n_features: int) -> pl.DataFrame:
@@ -45,6 +45,30 @@ def raw_feature_frame(nodes: pl.DataFrame, n_features: int) -> pl.DataFrame:
     return nodes.select(
         "node_id",
         *[pl.col("raw_features").list.get(i).alias(f"raw_{i}") for i in range(n_features)],
+    )
+
+
+def raw_features_as_of(
+    nodes: pl.DataFrame, store: GraphStore, dataset: str, as_of: int
+) -> pl.DataFrame:
+    """``nodes`` without the raw features that cover activity after ``as_of``.
+
+    Most sources describe a node by what is known when it appears. The wallets of
+    Elliptic++ are described by totals over their whole life instead, so the
+    features of a wallet that stays active after the cutoff contain the future.
+    The adapter then writes the pack ``raw_feature_horizon`` (``complete_at`` = the
+    last time step that the features cover). The release holds no earlier version
+    of the values, so they become null, which is the training mean after
+    standardization. Datasets without the pack pass through unchanged."""
+    if not store.has_features(dataset, "raw_feature_horizon"):
+        return nodes
+    horizon = store.read_features(dataset, "raw_feature_horizon")
+    late = horizon.filter(pl.col("complete_at") > as_of)["node_id"].implode()
+    return nodes.with_columns(
+        pl.when(pl.col("node_id").is_in(late))
+        .then(None)
+        .otherwise(pl.col("raw_features"))
+        .alias("raw_features")
     )
 
 
@@ -183,7 +207,7 @@ def run_baselines(config: dict[str, Any] | str | Path) -> dict[str, Any]:
     feature_names = meta.get("feature_names")
     train_view, groups = assemble_features(
         domain,
-        nodes,
+        raw_features_as_of(nodes, store, dataset, split_cfg["train_end"]),
         edges,
         as_of=split_cfg["train_end"],
         n_raw_features=n_raw,
@@ -209,8 +233,13 @@ def run_baselines(config: dict[str, Any] | str | Path) -> dict[str, Any]:
     test_features = test_view.filter(pl.col("node_id").is_in(test_ids.implode()))
     # training targets: what a supervisor could have known at train_end (F1) —
     # test evaluation (inside run_eval) keeps the stored full-knowledge labels
+    label_policy = cfg.get("train_label_policy", "static")
     train_labels = resolve_train_labels(
-        cfg.get("train_label_policy", "static"), labels, edges, split_cfg["train_end"]
+        label_policy,
+        labels,
+        edges,
+        split_cfg["train_end"],
+        load_label_history(store, dataset, label_policy),
     )
     # `node_type` is a node-id PREFIX, and on most datasets it differs from the
     # nodes.node_type column value (amlworld `acct:` vs "account"; elliptic

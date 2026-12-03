@@ -100,15 +100,17 @@ def elliptic_pp_actor_to_ir(
 
     v1 scope — the wallet-level money-flow view:
 
-    * nodes: wallet addresses; ``raw_features`` is the 56-feature vector from
-      the wallet's FIRST-appearance row (knowable at ``time_first_seen`` by
-      construction — later rows describe later activity and would leak);
-      ``time_first_seen`` = the wallet's earliest time step.
-    * edges: the dataset's AddrAddr flow edgelist (input → output wallet),
-      ``pays`` relation. The raw edgelist is UNDATED — the strict splitter
-      already gates undated edges on endpoint membership (2026-07-15
-      decision), so faithfulness is preserved rather than fabricating
-      timestamps.
+    * nodes: wallet addresses; ``time_first_seen`` = the wallet's earliest time
+      step; ``raw_features`` = its 55 published features. These are totals over
+      the WHOLE life of the wallet (each of its rows repeats the same values),
+      so they are complete only at its last step. The feature pack
+      ``raw_feature_horizon`` records that step, and ``raw_features_as_of``
+      hides the features from a training view that ends earlier.
+    * edges: input wallet → output wallet, ``pays`` relation. The release lists
+      these pairs without dates (AddrAddr), but the list is exactly the join of
+      its AddrTx and TxAddr tables, one row per transaction and pair. The
+      adapter builds the join, so every edge carries the time step of its
+      transaction, and refuses files whose join does not match the list.
     * labels: stored labels are the full-knowledge roll-up (any illicit
       observation ever → illicit) for test-side evaluation; the per-step
       class observations are written to the ``label_history`` feature pack so
@@ -116,21 +118,27 @@ def elliptic_pp_actor_to_ir(
       discipline — wallets span steps, so their roll-up label leaks future
       activity exactly like Mendeley firms did).
 
-    The tx–wallet bipartite tables (AddrTx/TxAddr) are deliberately NOT in
-    v1 — mixed 183/56-wide feature spaces need true ``HeteroData``; recorded
-    as the follow-up.
+    The transactions themselves are deliberately NOT nodes in v1 — mixed
+    183/55-wide feature spaces need true ``HeteroData``; recorded as the
+    follow-up.
     """
     raw = Path(raw_dir)
     combined = pl.read_csv(
         raw / "wallets_features_classes_combined.csv", infer_schema_length=10_000
     )
     edgelist = pl.read_csv(raw / "AddrAddr_edgelist.csv", infer_schema_length=10_000)
+    addr_tx = pl.read_csv(raw / "AddrTx_edgelist.csv", infer_schema_length=10_000)
+    tx_addr = pl.read_csv(raw / "TxAddr_edgelist.csv", infer_schema_length=10_000)
+    tx_steps = pl.read_csv(
+        raw / "txs_features.csv", columns=["txId", "Time step"], infer_schema_length=10_000
+    )
 
     addr_col, ts_col, class_col = combined.columns[:3]
     feature_cols = combined.columns[3:]
 
-    # first-appearance row per wallet (earliest step; deterministic)
-    first = combined.sort(ts_col).group_by(addr_col, maintain_order=True).first()
+    # one row per wallet; the order is fixed so that a rebuild gives the same graph
+    first = combined.sort(ts_col).group_by(addr_col).first().sort(addr_col)
+    horizon = combined.group_by(addr_col).agg(pl.col(ts_col).max()).sort(addr_col)
     nodes = first.select(
         (pl.lit("addr:") + pl.col(addr_col).cast(pl.Utf8)).alias("node_id"),
         pl.lit(NodeType.ADDRESS.value).alias("node_type"),
@@ -141,11 +149,23 @@ def elliptic_pp_actor_to_ir(
     )
 
     src_col, dst_col = edgelist.columns[0], edgelist.columns[1]
-    edges = edgelist.select(
+    dated = (
+        addr_tx.join(tx_addr, on="txId", how="inner")
+        .join(tx_steps, on="txId", how="inner")
+        .select(src_col, dst_col, pl.col("Time step").cast(pl.Int64).alias("step"))
+        .sort("step", src_col, dst_col)
+    )
+    pairs = [src_col, dst_col]
+    if not dated.select(pairs).sort(pairs).equals(edgelist.select(pairs).sort(pairs)):
+        raise ValueError(
+            "AddrAddr_edgelist.csv is not the join of AddrTx_edgelist.csv and "
+            "TxAddr_edgelist.csv — the files do not belong to one release"
+        )
+    edges = dated.select(
         (pl.lit("addr:") + pl.col(src_col).cast(pl.Utf8)).alias("src"),
         (pl.lit("addr:") + pl.col(dst_col).cast(pl.Utf8)).alias("dst"),
         pl.lit(EdgeType.PAYS.value).alias("edge_type"),
-        pl.lit(None, dtype=pl.Int64).alias("timestamp"),
+        pl.col("step").alias("timestamp"),
         pl.lit(None, dtype=pl.Float64).alias("amount"),
         pl.lit(True).alias("directed"),
         pl.lit(None, dtype=pl.Utf8).alias("raw_attrs"),
@@ -197,6 +217,15 @@ def elliptic_pp_actor_to_ir(
         history,
         meta={"semantics": "per-step class observations for history_as_of training labels"},
     )
+    store.write_features(
+        dataset,
+        "raw_feature_horizon",
+        horizon.select(
+            (pl.lit("addr:") + pl.col(addr_col).cast(pl.Utf8)).alias("node_id"),
+            pl.col(ts_col).cast(pl.Int64).alias("complete_at"),
+        ),
+        meta={"semantics": "last time step that a node's raw_features cover"},
+    )
     stats = {
         "dataset": dataset,
         "adapter_version": ADAPTER_VERSION,
@@ -207,9 +236,10 @@ def elliptic_pp_actor_to_ir(
         "feature_names": feature_cols,
         "n_history_rows": history.height,
         "label_counts": dict(labels.group_by("label").len().sort("label").iter_rows()),
-        "note": "wallet-level flow view; AddrAddr edges are undated in the raw "
-        "data (splitter gates on endpoint membership); tx–wallet bipartite "
-        "tables deferred to the HeteroData follow-up",
+        "note": "wallet-level flow view; edges are dated by their transaction; "
+        "raw_features cover the whole life of a wallet (see the pack "
+        "raw_feature_horizon); transactions as nodes deferred to the HeteroData "
+        "follow-up",
     }
     store.write_meta(dataset, stats)
     return stats

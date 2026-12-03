@@ -43,6 +43,8 @@ def select_train_runner(cfg: dict[str, Any]) -> str:
     """Dispatch a training config on its distinguishing shape (pure, testable)."""
     if cfg.get("supervised_fusion"):
         return "supervised_fusion"
+    if cfg.get("cross_domain_multiseed"):
+        return "cross_domain_multiseed"
     if cfg.get("full_label_comparison"):
         return "full_label_comparison"
     if cfg.get("normalisation_rescore"):
@@ -102,6 +104,7 @@ def _cmd_train(args: argparse.Namespace) -> int:
     from collusiongraph.training.rescore import run_normalisation_rescore
     from collusiongraph.training.search import run_gnn_search
     from collusiongraph.training.transfer_run import (
+        run_cross_domain_multiseed,
         run_cross_domain_probe,
         run_full_label_comparison,
         run_label_efficiency,
@@ -125,6 +128,7 @@ def _cmd_train(args: argparse.Namespace) -> int:
         "label_efficiency": run_label_efficiency,
         "cross_domain_probe": run_cross_domain_probe,
         "full_label_comparison": run_full_label_comparison,
+        "cross_domain_multiseed": run_cross_domain_multiseed,
         "normalisation_rescore": run_normalisation_rescore,
     }
     cfg = load_config(args.config)

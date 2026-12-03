@@ -189,6 +189,12 @@ def test_multiseed_queue_matches_single_queues(tmp_path) -> None:
     assert rebuilt.equals(direct)
     values = [row["precision"]["@2"] for row in report["per_seed"]]
     assert report["aggregate"]["precision@2_mean"] == pytest.approx(sum(values) / 2)
+    row = report["per_seed"][1]
+    assert row["coverage"] == single["alert_level"]["illicit_coverage"]
+    covered = [r["coverage"]["@2"] for r in report["per_seed"]]
+    assert report["aggregate"]["coverage@2_mean"] == pytest.approx(sum(covered) / 2)
+    risk = direct["risk_score"].to_list()
+    assert row["n_tied_at_top"] == risk.count(max(risk))
     assert (tmp_path / "queues" / "queue_multiseed.json").is_file()
 
 

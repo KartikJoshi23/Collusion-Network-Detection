@@ -113,6 +113,9 @@ class GraphStore:
             )
         return path
 
+    def has_features(self, dataset: str, pack: str) -> bool:
+        return (self.dataset_dir(dataset) / f"features_{pack}.parquet").is_file()
+
     def read_features(self, dataset: str, pack: str) -> pl.DataFrame:
         if not _NAME_RE.match(pack):
             raise SchemaError(f"invalid pack name {pack!r} (letters, digits, underscores only)")

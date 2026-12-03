@@ -35,7 +35,7 @@ from collusiongraph.models.ensemble import calibrated_fusion
 from collusiongraph.models.gnn import make_model
 from collusiongraph.schema import GraphStore, Label
 
-from .baseline_run import raw_feature_frame
+from .baseline_run import raw_feature_frame, raw_features_as_of
 from .graph_build import build_graph
 from .trainer import _forward
 
@@ -128,6 +128,7 @@ def _validation_members(
     edges = store.read(dataset, "edges")
     labels = store.read(dataset, "labels")
     t_nodes, t_edges = restrict_as_of(nodes, edges, split["train_end"])
+    t_nodes = raw_features_as_of(t_nodes, store, dataset, split["train_end"])
     val_ids = t_nodes.filter(pl.col(_TIME).is_not_null() & (pl.col(_TIME) > split["loss_end"]))[
         "node_id"
     ]
