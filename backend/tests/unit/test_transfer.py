@@ -401,6 +401,54 @@ class TestCrossDomainProbe:
         assert 0.0 <= ref["source_probe_auc_pr"] <= 1.0
         assert (tmp_path / "le" / "label_efficiency.json").is_file()
 
+    def test_target_labels_are_those_of_the_split(self, tmp_path) -> None:
+        """The probes train on the target, so cartel awards after the split must not
+        reach their labels. The stored label of a firm counts its whole history."""
+        import json
+
+        from collusiongraph.training.transfer_run import _target_graphs
+
+        store = GraphStore(tmp_path / "t")
+        firms, tenders = [f"firm:M:F{i}" for i in range(3)], [f"tender:M:T{i}" for i in range(4)]
+        nodes = pl.DataFrame(
+            {
+                "node_id": firms + tenders,
+                "node_type": ["firm"] * 3 + ["tender"] * 4,
+                "domain": ["procurement"] * 7,
+                "time_first_seen": [2010, 2010, 2018, 2010, 2010, 2018, 2018],
+            }
+        )
+        edges = pl.DataFrame(
+            {
+                "src": tenders,
+                "dst": [firms[0], firms[1], firms[0], firms[2]],  # F0 wins again in 2018
+                "edge_type": ["awarded"] * 4,
+                "timestamp": [2010, 2010, 2018, 2018],
+                "amount": pl.Series([1.0] * 4),
+                "directed": [True] * 4,
+                "raw_attrs": [json.dumps({"is_cartel": c}) for c in (0, 1, 1, 0)],
+            }
+        )
+        labels = pl.DataFrame(
+            {
+                "node_id": firms,
+                "label": ["illicit", "illicit", "licit"],  # F0 only because of 2018
+                "label_source": ["toy"] * 3,
+                "confidence": [1.0] * 3,
+            }
+        )
+        for name, table in (("nodes", nodes), ("edges", edges), ("labels", labels)):
+            store.write("m", name, table)
+        target = {"dataset": "m", "split": {"train_end": 2013, "test_start": 2014}}
+
+        def train_labels(**extra) -> dict[str, int]:
+            data = _target_graphs(target | extra, store)[0]
+            y = dict(zip(data.node_ids, data.y.tolist(), strict=True))
+            return {f: y[f] for f in firms[:2]}
+
+        assert train_labels(train_label_policy="mendeley_as_of") == {firms[0]: 0, firms[1]: 1}
+        assert train_labels() == {firms[0]: 1, firms[1]: 1}  # the stored labels would leak
+
     def test_stratified_subsample_holds_both_classes(self) -> None:
         import numpy as np
         from collusiongraph.training.transfer_run import _stratified_subsample

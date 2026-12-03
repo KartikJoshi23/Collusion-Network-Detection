@@ -27,8 +27,8 @@ the article and its supplement, and the README there explains how to build them.
 
 Every number in the article comes from a committed configuration.
 [`docs/reproducibility.md`](docs/reproducibility.md) maps each configuration to its result,
-and `uv run python scripts/audit/verify_numbers.py --strict` compares every printed number
-with the stored result files.
+and `uv run python scripts/audit/verify_numbers.py --strict` compares every printed decimal
+number with the stored result files.
 
 [`Report.pdf`](Report.pdf) is the course project report of August 2026 on an earlier state of
 this work. Where the two differ, the article replaces the report.

@@ -157,6 +157,10 @@ def train_gnn(config: dict[str, Any] | str | Path) -> dict[str, Any]:
     # training targets: what a supervisor could have known at train_end (F1);
     # history_as_of policies read the adapter's per-step observation pack
     label_policy = cfg.get("train_label_policy", "static")
+    if fence is not None and label_policy != "static":
+        # run_baselines evaluates on labels as of the fence; this runner, the bootstrap
+        # and the tables read the stored labels, which would count what the fence removed
+        raise ValueError("train_gnn does not support a fence together with rolled-up labels")
     history = load_label_history(store, dataset, label_policy)
     train_labels = resolve_train_labels(label_policy, labels, t_edges, train_end, history)
     # §7 step 29 (iv): optional supervision-noise injection — TRAIN labels only

@@ -444,11 +444,11 @@ function AmlBench() {
           </p>
           <p className="mt-2">
             <b>So why not put it on the dashboard?</b> Honestly — because our per-account model
-            scores <b>below blind guessing</b> on it, and showing that queue would mislead. Its
-            job was never to top a leaderboard. Its job is to be the reference standard: the
-            known answers, all eight real laundering shapes to copy, and real money amounts (our
-            other money dataset is anonymised and has none). Reporting its weak score openly is a
-            credibility feature, not a gap.
+            scores <b>barely above blind guessing</b> on it, and showing that queue would mislead.
+            Its job was never to top a leaderboard. Its job is to be the reference standard: the
+            known answers, all eight real laundering shapes to copy, and an amount on every payment
+            (the payments of our other money dataset carry none). Reporting its weak score openly
+            is a credibility feature, not a gap.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2">

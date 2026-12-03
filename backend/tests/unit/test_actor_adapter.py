@@ -140,12 +140,15 @@ class TestHistoryAsOfPolicy:
         with pytest.raises(ValueError, match="label_history"):
             resolve_train_labels("history_as_of", stored, edges, 34, None)
 
-    def test_load_label_history_loads_only_when_needed(self, store) -> None:
+    def test_load_label_history_guards_the_rolled_up_labels(self, store) -> None:
         from collusiongraph.training.labels import load_label_history
 
-        assert load_label_history(store, "actor_toy", "static") is None
         hist = load_label_history(store, "actor_toy", "history_as_of")
         assert hist is not None and hist.height > 0
+        # the stored wallet labels know the whole life of a wallet
+        with pytest.raises(ValueError, match="history_as_of"):
+            load_label_history(store, "actor_toy", "static")
+        assert load_label_history(store, "another_dataset", "static") is None
 
 
 class TestUndatedTrainGraph:

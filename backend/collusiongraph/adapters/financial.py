@@ -312,19 +312,20 @@ def amlworld_to_ir(
     )
 
     laundering = df.filter(pl.col("Is Laundering") == 1)
-    illicit_nodes = (
+    first_laundering = (
         pl.concat(
             [
-                laundering.select(pl.col("_src").alias("node_id")),
-                laundering.select(pl.col("_dst").alias("node_id")),
+                laundering.select(pl.col("_src").alias("node_id"), pl.col("_ts").alias("step")),
+                laundering.select(pl.col("_dst").alias("node_id"), pl.col("_ts").alias("step")),
             ]
         )
-        .unique()
+        .group_by("node_id")
+        .agg(pl.col("step").min())
         .with_columns(pl.lit(Label.ILLICIT.value).alias("label"))
     )
     labels = (
         nodes.select("node_id")
-        .join(illicit_nodes, on="node_id", how="left")
+        .join(first_laundering.select("node_id", "label"), on="node_id", how="left")
         .select(
             pl.col("node_id"),
             pl.col("label").fill_null(Label.LICIT.value),
@@ -332,10 +333,29 @@ def amlworld_to_ir(
             pl.lit(1.0, dtype=pl.Float32).alias("confidence"),
         )
     )
+    # The stored labels roll up the whole record. An account is illicit only from its
+    # first laundering transaction on, so the dates go into the pack that the
+    # history_as_of policy reads: licit at first sight, illicit from that date.
+    history = pl.concat(
+        [
+            nodes.select(
+                "node_id",
+                pl.col("time_first_seen").alias("step"),
+                pl.lit(Label.LICIT.value).alias("label"),
+            ),
+            first_laundering,
+        ]
+    ).sort("node_id", "step", "label")
 
     store.write(dataset, "nodes", nodes)
     store.write(dataset, "edges", edges)
     store.write(dataset, "labels", labels)
+    store.write_features(
+        dataset,
+        "label_history",
+        history,
+        meta={"semantics": "first transaction (licit) and first laundering one (illicit)"},
+    )
     stats = {
         "dataset": dataset,
         "adapter_version": ADAPTER_VERSION,
@@ -344,9 +364,11 @@ def amlworld_to_ir(
         "n_nodes": nodes.height,
         "n_edges": edges.height,
         "n_laundering_edges": laundering.height,
+        "n_history_rows": history.height,
         "label_counts": dict(labels.group_by("label").len().sort("label").iter_rows()),
         "note": "edge-level ground truth in edges.raw_attrs.is_laundering; "
-        "node labels are the laundering-edge roll-up",
+        "node labels are the laundering-edge roll-up over the whole record, and "
+        "the pack label_history dates them",
     }
     store.write_meta(dataset, stats)
     return stats

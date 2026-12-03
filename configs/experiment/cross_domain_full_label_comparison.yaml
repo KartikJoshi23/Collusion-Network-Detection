@@ -19,6 +19,7 @@ directions:
       domain: procurement
       node_type: firm
       split: {train_end: 2013, test_start: 2014}
+      train_label_policy: mendeley_as_of  # same labels as the stored ones for these firms
     budgets: [4, 18, 36]
     in_domain_reference:
       path: eval_outputs/mendeley_eu/baselines_multiseed/baselines_multiseed.json

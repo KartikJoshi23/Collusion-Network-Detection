@@ -61,7 +61,10 @@ in the whole project that nothing else could.
 
 ---
 
-## Q2. "AMLworld scores below blind guessing — so why keep a dataset you barely use?"
+## Q2. "AMLworld scores barely above blind guessing — so why keep a dataset you barely use?"
+
+*Corrected on 3 December 2026: the score is slightly above guessing (0.016 against 0.010),
+not below it. The old value came from training labels that counted later laundering.*
 
 Scroll to the **known-answer bench** panel (bottom of the Stress Test tab) and
 answer off it.
@@ -75,7 +78,7 @@ answer off it.
 > reference standard: we check the whole machine against the truth, we copy its
 > eight real laundering shapes into our fake cartels, and it gives us real money
 > amounts our other money dataset doesn't have. As for the low score — yes, our
-> per-account model scores below guessing on it, and we *report that openly*.
+> per-account model scores barely above guessing on it, and we *report that openly*.
 > Its job was never to win a leaderboard. Putting a weak queue on the dashboard
 > would mislead, so we don't. A tool that hides its weak spots is the one you
 > shouldn't trust."

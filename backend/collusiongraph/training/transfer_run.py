@@ -40,6 +40,7 @@ from collusiongraph.splits import loco_folds
 
 from .baseline_run import _binary_labels, assemble_features, raw_features_as_of
 from .graph_build import build_graph, confirmed_mask_for
+from .labels import load_label_history, resolve_train_labels
 from .losses import make_loss
 from .trainer import train_gnn
 
@@ -511,7 +512,16 @@ def _target_graphs(
         nodes, edges = restrict_as_of(nodes, edges, fence)
     train_feats, infer_feats = _structural_frames_for_probe(nodes, edges, train_end)
     t_nodes, t_edges = restrict_as_of(nodes, edges, train_end)
-    train_data = build_graph(t_nodes, t_edges, labels, train_feats)
+    # the probes train on the target, so its labels obey the as-of policy too (F1)
+    label_policy = target_cfg.get("train_label_policy", "static")
+    train_labels = resolve_train_labels(
+        label_policy,
+        labels,
+        t_edges,
+        train_end,
+        load_label_history(store, dataset, label_policy),
+    )
+    train_data = build_graph(t_nodes, t_edges, train_labels, train_feats)
     infer_data = build_graph(nodes, edges, labels, infer_feats)
     times = dict(nodes.select("node_id", _TIME).iter_rows())
     return train_data, infer_data, times, train_end, test_start

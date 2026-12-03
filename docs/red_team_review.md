@@ -185,7 +185,7 @@ tracked in PROGRESS.md Next actions.
 ## 4. Addendum of 3 December 2026
 
 Before the submission of the article, a second audit read the code, the stored results, and
-the text again. It closes two findings of this review and corrects five errors that the
+the text again. It closes two findings of this review and corrects six errors that the
 review missed. The values come from the configs that
 [`docs/reproducibility.md`](reproducibility.md) lists.
 
@@ -207,6 +207,7 @@ review missed. The values come from the configs that
 | Error | Section above | What changed |
 |---|---|---|
 | The published features of a wallet are totals over its whole life, and wallet pairs carry no dates. Training wallets that stay active after the split therefore described the test period. The leakage test for wallets removed later rows of the file, but the first row of a wallet already holds its totals. | 1.1 | The R-GCN on wallets falls from 0.3400 ± 0.0632 to 0.1614 ± 0.0190, and the precision of its queue at 50 from 0.14 ± 0.03 to 0. Two end-to-end tests now fail if a later total reaches a training run. |
+| The stored labels of AMLworld count the whole record of an account. The tree baselines trained on them, although the split lies one hour into the data, and evaluated on labels and features that included the fenced tail. | 1.1 | The trees rise from 0.0063 and 0.0062, below a base rate of 0.0103, to 0.0157 and 0.0134 against 0.0096. The article still draws no conclusion about model families from AMLworld. A test fails if later laundering or the tail changes a run, and the runners refuse rolled-up labels for training. |
 | Under label noise, validation was measured on the flipped labels, so it fell with the share of flipped labels whatever the model did. | 1.5 | Validation at 10% noise is 0.9060 on the original labels and not 0.6832. The test values do not change. |
 | The transfer between the two crimes rested on one seed and had no untrained control. | 1.4 | Over five seeds, an untrained encoder of the same shape does as well as the trained one or better in both directions. The weak transfer reported before is withdrawn. |
 | DOMINANT sampled its non-edges from a generator that the seed of a config did not reach, so two runs of one config differed. | 2 | The sampling is seeded. The largest change of a mean AUC-PR is 0.0005. The shifts that Section 2 attributes to the machine may come from this in part. |
@@ -218,5 +219,5 @@ reports both units under both treatments.
 
 ### 4.3 Counts
 
-The suite has 470 tests, 28 of them marked as leakage tests. Section 1.1 and the table in
+The suite has 475 tests, 31 of them marked as leakage tests. Section 1.1 and the table in
 Section 2 give the counts of July 2026.

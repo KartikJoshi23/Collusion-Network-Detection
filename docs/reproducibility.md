@@ -38,7 +38,7 @@ auto-dispatches on config shape). Outputs land in the gitignored
 | Config (`configs/experiment/`) | Produces |
 |---|---|
 | `baselines_elliptic_pp.yaml` | B1 0.0576 / B2 0.8076 / B3 0.8104 AUC-PR, deterministic trees (byte-reproduce cross-machine); the article quotes B1 from here and B2/B3 from `baselines_elliptic_pp_multiseed.yaml` |
-| `baselines_amlworld.yaml` | AMLworld HI-Small tree baselines at 5M-edge scale (added 2026-07-25 to settle whether this machine can train on it at all — it can, in 52 s on CPU). **Honest negative: B2 0.0063 / B3 0.0062 against prevalence 0.0103 — below chance** (with the post-window fence that was set in 2026-11; before it, 0.0064 / 0.0062 against 0.0104). Diagnosed in `diagnose_below_chance.yaml`: the node-first-seen cut falls one hour into the data, and in that hour the money-flow features carry almost no label signal (ROC-AUC 0.49–0.54, against up to 0.74 over the full window). B1 omitted (no agreed rule thresholds) |
+| `baselines_amlworld.yaml` | tree baselines on AMLworld HI-Small, at the scale of five million edges on a laptop CPU: B2 0.0157 and B3 0.0134 against a base rate of 0.0096 among 242,417 accounts. The cut by first appearance falls one hour into the data, where 41 of the 272,661 training accounts are illicit, so the article draws no conclusion about model families. B1 is omitted, because no rule thresholds are agreed. The labels were corrected on 2026-12-03, see the note at the end of this section |
 | `injection_recovery_amlworld.yaml` | AMLworld in its DESIGNED role (§4.3 D2, "validating that the detector recovers known injected patterns") — five financial motif families planted into the real 5M-edge graph, no labels needed, giving the RQ2 finding a financial counterpart to the OCDS procurement study. At seed 0, the 2,000 highest scores among 262,921 accounts hold 0.563 of the members of common control for the floor, 0.138 for the rank fusion, 0.075 for DOMINANT and 0.038 for the GAE. No detector finds a member of a cycle, a fan-in, a fan-out or a pass-through chain |
 | `gnn_elliptic_pp_gatv2_focal.yaml` | headline GATv2-focal single-seed run (seed-0 0.5492 on the master class) |
 | `gnn_elliptic_pp_gatv2_focal_multiseed.yaml` | the headline GATv2: **0.4729 ± 0.0525** (5 seeds) |
@@ -175,6 +175,21 @@ for the R-GCN and a precision of 0.14 ± 0.03 at 50 groups for its queue. With t
 edges, the published totals alone lift the R-GCN from 0.1614 to 0.3458 and B3 from 0.6199 to
 0.6876.
 
+**AMLworld, corrected on 2026-12-03.** An account is illicit when it takes part in a
+laundering transaction, and the stored label counts the whole record. The training accounts
+therefore carried labels from after the split, with 3,841 illicit accounts instead of 41. The
+labels and features of the test accounts also counted the tail after the nominal window. The
+adapter now writes dated labels, and `baselines_amlworld.yaml` takes them as of the split for
+training and as of the fence for testing. Rebuild the store with `uv run collusiongraph ingest
+--dataset amlworld_hi_small`. Before the correction, the trees scored 0.0063 and 0.0062
+against a base rate of 0.0103. The training labels explain this, because the trees fall to
+0.0059 and 0.0057 against 0.0096 when only these labels are put back.
+
+The same check covered the probes that train on Mendeley firms in the transfer study. They
+read the stored labels, which count the whole history of a firm, and now take them as of 2013
+(`train_label_policy: mendeley_as_of`). The two sets of labels agree on all 638 training
+firms. A rerun of `cross_domain_multiseed.yaml` reproduces all of its 599 values.
+
 `derived_numbers.yaml` also gained the item `mendeley_queue_ties`: the precision of the
 procurement queue when ties are broken by the stored order (0.50 at 4, 0.33 at 18) against
 the tie-aware value (0.40 at both). The item `bootstrap_holm` corrects the 24 p values of
@@ -231,8 +246,9 @@ adjusted p value 0.024).
 
 - **Leakage suite.** `uv run pytest backend/tests -m leakage` checks the strict
   temporal splits, features and neighbor aggregates as of a date, rule thresholds
-  that are fitted on the training period, the AMLworld fence, the isolation of
-  held-out countries and markets, and the first-seen dates of the OCDS adapter.
+  that are fitted on the training period, the dated labels and the fence of
+  AMLworld, the isolation of held-out countries and markets, and the first-seen dates
+  of the OCDS adapter.
 - **Other tests.** Frozen input statistics, ties in a ranking, the rules of the
   review queue, and the bootstrap have tests in the main suite.
 - **When they run.** CI runs lint, types, both suites, and the frontend build on
@@ -250,7 +266,7 @@ The article and its supplement are in `paper/ojcs/`; the README there explains h
 build them. Three checks guard the text:
 
 ```bash
-uv run python scripts/audit/verify_numbers.py --strict   # every printed number against its stored file
+uv run python scripts/audit/verify_numbers.py --strict   # every printed decimal number against its stored file
 uv run python scripts/ojcs_crossrefs.py                  # references between article and supplement
 uv run pytest backend/tests/unit/test_repo_hygiene.py    # named configs, generated reference lists
 ```

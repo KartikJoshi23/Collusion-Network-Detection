@@ -9,7 +9,8 @@ neighborhood aggregates) are computed on the graph as of ``train_end`` — the
 train-induced subgraph. Test rows are featurized on the full inference graph
 (the model may see the graph as it exists at test time; §4.3 D1). Only
 confirmed nodes train; unknowns are scored but never evaluated (the harness
-drops them).
+drops them). A ``fence_after`` removes everything later from the features and
+from the labels of the test side as well, not only from the node sets.
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from collusiongraph.features import (
     award_screens,
     financial_features,
     precomputed_screens,
+    restrict_as_of,
     structural_features,
 )
 from collusiongraph.models.baselines import (
@@ -194,13 +196,17 @@ def run_baselines(config: dict[str, Any] | str | Path) -> dict[str, Any]:
     meta = store.read_meta(dataset)
 
     split_cfg = cfg["split"]
+    fence = split_cfg.get("fence_after")
     split = strict_temporal_split(
         nodes,
         edges,
         train_end=split_cfg["train_end"],
         test_start=split_cfg.get("test_start"),
-        fence_after=split_cfg.get("fence_after"),
+        fence_after=fence,
     )
+    if fence is not None:
+        # the split took the whole record, so its report counts what the fence removes
+        nodes, edges = restrict_as_of(nodes, edges, fence)
 
     n_raw = meta.get("n_features", 0)
     feature_set = cfg.get("feature_set", "full")
@@ -240,12 +246,9 @@ def run_baselines(config: dict[str, Any] | str | Path) -> dict[str, Any]:
     # training targets: what a supervisor could have known at train_end (F1) —
     # test evaluation (inside run_eval) keeps the stored full-knowledge labels
     label_policy = cfg.get("train_label_policy", "static")
+    history = load_label_history(store, dataset, label_policy)
     train_labels = resolve_train_labels(
-        label_policy,
-        labels,
-        edges,
-        split_cfg["train_end"],
-        load_label_history(store, dataset, label_policy),
+        label_policy, labels, edges, split_cfg["train_end"], history
     )
     # `node_type` is a node-id PREFIX, and on most datasets it differs from the
     # nodes.node_type column value (amlworld `acct:` vs "account"; elliptic
@@ -270,6 +273,12 @@ def run_baselines(config: dict[str, Any] | str | Path) -> dict[str, Any]:
 
     scores_dir = out_dir / "scores"
     scores_dir.mkdir(parents=True, exist_ok=True)
+    eval_labels: dict[str, str] = {}
+    if fence is not None:
+        # rolled-up labels must not count what the fence removes
+        labels_path = out_dir / "labels_test.parquet"
+        resolve_train_labels(label_policy, labels, edges, fence, history).write_parquet(labels_path)
+        eval_labels = {"labels": str(labels_path)}
     scoreboard: dict[str, Any] = {
         "dataset": dataset,
         "domain": domain,
@@ -277,6 +286,7 @@ def run_baselines(config: dict[str, Any] | str | Path) -> dict[str, Any]:
         "seed": seed,
         "split": split.report,
         "n_train_labeled": train_labeled.height,
+        "n_train_illicit": int(train_labeled["y"].sum()),
         "n_test_scored": test_features.height,
         "feature_set": feature_set,
         **({"lifetime_features": True} if lifetime_features else {}),
@@ -333,6 +343,7 @@ def run_baselines(config: dict[str, Any] | str | Path) -> dict[str, Any]:
                 "node_scores": str(scores_path),
                 "per_time_step": cfg.get("per_time_step", False),
                 "output_dir": str(out_dir / name),
+                **eval_labels,
             }
         )
         scoreboard["baselines"][name] = metrics["node_level"]

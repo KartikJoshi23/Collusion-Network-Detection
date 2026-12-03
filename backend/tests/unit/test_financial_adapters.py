@@ -14,6 +14,7 @@ import polars as pl
 import pytest
 from collusiongraph.adapters.financial import amlworld_to_ir, elliptic_pp_to_ir
 from collusiongraph.schema import GraphStore
+from collusiongraph.training.labels import history_labels_as_of
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
@@ -83,6 +84,28 @@ class TestAMLworld:
             if e["timestamp"] > stats["primary_window_end"]
         ]
         assert len(post_window) == 1  # the Sep-12 fixture row sits beyond the fence
+
+    def test_label_history_dates_the_roll_up(self, tmp_path) -> None:
+        store = GraphStore(tmp_path)
+        stats = amlworld_to_ir(FIXTURES / "amlworld", store)
+        history = store.read_features("amlworld_hi_small", "label_history")
+        assert stats["n_history_rows"] == history.height == 8  # two rows for each account
+
+        def as_of(minute: int) -> dict[str, str]:
+            labels = history_labels_as_of(history, minute)
+            return {
+                n.removeprefix("acct:"): v for n, v in labels.select("node_id", "label").iter_rows()
+            }
+
+        edges = store.read("amlworld_hi_small", "edges").sort("timestamp")["timestamp"]
+        assert as_of(edges[0]) == {"10:A1": "licit", "10:A2": "licit"}
+        # the laundering transaction of September 2 makes both of its ends illicit
+        assert as_of(edges[1]) == {"10:A1": "licit", "10:A2": "illicit", "20:B1": "illicit"}
+        # at the fence, the transaction of September 12 counts for neither A1 nor B2
+        assert as_of(stats["primary_window_end"]) == as_of(edges[1])
+        stored = store.read("amlworld_hi_small", "labels").select("node_id", "label")
+        full = history_labels_as_of(history, edges[-1]).select("node_id", "label")
+        assert full.sort("node_id").equals(stored.sort("node_id"))
 
 
 def _regenerate_goldens() -> None:  # pragma: no cover — manual, deliberate use only

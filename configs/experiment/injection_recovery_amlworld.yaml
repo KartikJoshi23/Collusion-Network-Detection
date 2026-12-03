@@ -9,11 +9,11 @@
 #
 # What IS the blocker for a supervised queue, measured:
 #   AMLworld's ground truth is EDGE-level (which transactions launder), rolled
-#   up to accounts. Splitting on account first-seen puts brand-new accounts in
-#   the test half — median degree 3 vs 13 on the train half — so there is
-#   almost no structure left to score, and the tree baselines land BELOW the
-#   prevalence baseline (0.0064 / 0.0062 against 0.0104). A queue built from
-#   that would mislead, so it stays off the dashboard.
+#   up to accounts. Splitting on account first-seen leaves one hour of training
+#   data with 41 illicit accounts, and the tree baselines stay close to the
+#   prevalence baseline (0.0157 / 0.0134 against 0.0096, corrected 2026-12-03,
+#   see baselines_amlworld.yaml). A queue built from that would mislead, so it
+#   stays off the dashboard.
 #
 # This config uses AMLworld for what it is actually good at instead: it plants
 # motifs of KNOWN shape into a real 5M-edge financial graph and measures how

@@ -8,12 +8,14 @@ firm labels from award-level ground truth at ``train_end``, because the stored
 Mendeley labels roll up a firm's ENTIRE history and would leak future cartel
 activity into train-period targets. ``history_as_of`` is the general form for
 datasets whose adapter writes a ``label_history`` feature pack of per-step
-class observations (Elliptic++ actor wallets; AMLworld when it lands): a node
+class observations (Elliptic++ actor wallets, AMLworld accounts): a node
 is illicit if any illicit observation exists at or before ``train_end``,
 licit if it has known observations and none illicit, absent otherwise.
 
-Test-side EVALUATION always uses the stored full-knowledge labels — ground
-truth is assessed after the fact; training targets must not be.
+Test-side EVALUATION uses the stored full-knowledge labels — ground truth is
+assessed after the fact; training targets must not be. The one exception is a
+run with a fence: what the fence removes must not count as truth either, so
+``run_baselines`` takes the test labels as of the fence under the same policy.
 """
 
 from __future__ import annotations
@@ -29,7 +31,15 @@ POLICIES = ("static", "mendeley_as_of", "history_as_of")
 
 def load_label_history(store: GraphStore, dataset: str, policy: str) -> pl.DataFrame | None:
     """The dataset's ``label_history`` pack when ``policy`` needs it — the one
-    place every training-side consumer (trainer, queue calibration) gets it."""
+    place every training-side consumer (trainer, queue calibration) gets it.
+
+    An adapter writes the pack when its stored labels roll up the whole record of
+    a node. Such labels cover activity after any split, so ``static`` is refused."""
+    if policy == "static" and store.has_features(dataset, "label_history"):
+        raise ValueError(
+            f"the stored labels of {dataset!r} cover activity after the split; "
+            "set train_label_policy: history_as_of"
+        )
     if policy != "history_as_of":
         return None
     return store.read_features(dataset, "label_history")

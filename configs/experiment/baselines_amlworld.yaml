@@ -14,11 +14,15 @@
 # front-loaded — 90% of nodes first appear inside the first ~2,000 minutes,
 # while edges run on to 27,725,298 — so an 80th-percentile EDGE cut leaves the
 # test side with almost no illicit accounts. Cutting on node first-seen at
-# 27,699,900 splits it properly (measured):
-#     train 272,661 accounts,  3,841 illicit
-#     test  242,427 accounts,  2,516 illicit  (prevalence 1.04%)
-# Strict-inductive per §4.5: training message passing sees train-period
-# structure only.
+# 27,699,900 splits it properly. Strict-inductive per §4.5: training message
+# passing sees train-period structure only.
+#
+# Corrected on 2026-12-03. An account is illicit when it takes part in a
+# laundering transaction, and the stored label counts the whole record. The
+# training accounts therefore carried labels from after the split, and the test
+# accounts labels from the tail. Both now come from dated labels: training
+# accounts as of the split, test accounts as of the fence. The fence also
+# removes the tail from the features, which it did not do before.
 dataset: amlworld_hi_small
 domain: financial
 store_root: data/interim
@@ -33,11 +37,11 @@ seed: 0
 split:
   train_end: 27699900
   test_start: 27699901
-  # Journal revision (2026-11): the paper says the splitter fences off the
-  # post-window tail (1,108 transactions after 10 September, 59.1% laundering),
-  # but this config never set the fence. It now does; the value is the
-  # adapter's primary_window_end (2022-09-10 23:59 UTC in epoch minutes).
+  # the tail after the nominal window (1,108 transactions, 59.1% laundering);
+  # the value is the adapter's primary_window_end, 2022-09-10 23:59 UTC
   fence_after: 27714239
+
+train_label_policy: history_as_of
 
 # B1 is omitted: the rules engine needs a hand-written `rules:` block, and no
 # AMLworld red-flag thresholds have been agreed. The tree pair is what answers
