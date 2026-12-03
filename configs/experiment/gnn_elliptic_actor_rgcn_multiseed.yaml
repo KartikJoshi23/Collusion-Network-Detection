@@ -1,10 +1,9 @@
-# An early draft quoted the actor R-GCN from seed 0 (0.2473 AUC-PR) and called
-# its P@100 of 0.98 "stable across seeds". That stability came from a
-# three-seed check on another laptop in July 2026 (ledger: 0.326 +- 0.078
-# AUC-PR; P@100 0.98 / 1.00 / 1.00) without a committed config or a stored
-# artifact. This config makes it a five-seed run under the committed protocol,
-# identical to gnn_elliptic_actor_rgcn.yaml except for the seeds. The seed_0
-# run doubles as a reproduction check of the stored single-seed run.
+# The R-GCN on the wallet graph over five seeds, identical to
+# gnn_elliptic_actor_rgcn.yaml except for the seeds. The seed_0 run doubles as a
+# reproduction check of the stored single-seed run.
+# Results before 2026-12-03 (0.3400 +- 0.0632 AUC-PR) used published features that
+# cover the test period for 2% of the training wallets. The training view now hides
+# them, and gnn_elliptic_actor_rgcn_lifetime_multiseed.yaml measures the difference.
 dataset: elliptic_pp_actor
 store_root: data/interim
 output_dir: eval_outputs/elliptic_pp_actor/gnn_rgcn_focal_multiseed

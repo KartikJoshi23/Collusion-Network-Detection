@@ -253,13 +253,12 @@ class TestRunnersHideLaterTotals:
         import torch
         from collusiongraph.training import train_gnn
 
-        results = []
-        for i, store in enumerate(stores):
+        def weights(name: str, store: GraphStore, **extra) -> dict:
             run = train_gnn(
                 {
                     "dataset": "a",
                     "store_root": str(store.root),
-                    "output_dir": str(tmp_path / f"gnn{i}"),
+                    "output_dir": str(tmp_path / name),
                     "features": "raw",
                     "split": {"loss_end": 25, "train_end": 34, "test_start": 35},
                     "model": {"name": "graphsage", "hidden_dim": 8, "dropout": 0.0},
@@ -267,31 +266,43 @@ class TestRunnersHideLaterTotals:
                     "patience": 5,
                     "budgets": [4],
                     "train_label_policy": "history_as_of",
+                    **extra,
                 }
             )
-            weights = torch.load(tmp_path / f"gnn{i}" / "model.pt", weights_only=True)
-            results.append((run["best_val_auc_pr"], weights))
-        (val_one, one), (val_two, two) = results
-        assert val_one == val_two
-        assert all(torch.equal(one[k], two[k]) for k in one)
+            assert run.get("lifetime_features") == extra.get("lifetime_features")
+            return torch.load(tmp_path / name / "model.pt", weights_only=True)
+
+        def same(one: dict, two: dict) -> bool:
+            return all(torch.equal(one[k], two[k]) for k in one)
+
+        assert same(*[weights(f"gnn{i}", s) for i, s in enumerate(stores)])
+        # the control with the published features does learn from the later totals
+        leaky = [weights(f"ctl{i}", s, lifetime_features=True) for i, s in enumerate(stores)]
+        assert not same(*leaky)
 
     def test_tree_training(self, stores, tmp_path) -> None:
         from collusiongraph.training import run_baselines
 
-        scores = []
-        for i, store in enumerate(stores):
-            run_baselines(
+        def scores(name: str, store: GraphStore, **extra) -> pl.DataFrame:
+            board = run_baselines(
                 {
                     "dataset": "a",
                     "domain": "financial",
                     "store_root": str(store.root),
-                    "output_dir": str(tmp_path / f"trees{i}"),
+                    "output_dir": str(tmp_path / name),
                     "split": {"train_end": 34, "test_start": 35},
                     "baselines": ["b2_xgb"],
                     "budgets": [4],
                     "train_label_policy": "history_as_of",
                     "xgb": {"n_estimators": 5},
+                    **extra,
                 }
             )
-            scores.append(pl.read_parquet(tmp_path / f"trees{i}/scores/b2_xgb.parquet"))
-        assert scores[0].sort("node_id").equals(scores[1].sort("node_id"))
+            assert board.get("lifetime_features") == extra.get("lifetime_features")
+            return pl.read_parquet(tmp_path / name / "scores/b2_xgb.parquet").sort("node_id")
+
+        one, two = (scores(f"trees{i}", s) for i, s in enumerate(stores))
+        assert one.equals(two)
+        # the control with the published features does learn from the later totals
+        one, two = (scores(f"ctl{i}", s, lifetime_features=True) for i, s in enumerate(stores))
+        assert not one.equals(two)

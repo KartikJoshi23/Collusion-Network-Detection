@@ -1,8 +1,12 @@
 # §7 step 26c (Phase-2 P2.1) — heterogeneous-relations experiment on the
 # Elliptic++ ACTOR (wallet) graph: R-GCN over the pays forward/reverse
-# relations, wallet first-appearance features, SAME temporal protocol as the
+# relations, the 55 published wallet features, SAME temporal protocol as the
 # tx-graph runs (train ≤34 / test ≥35) so the actor-level vs tx-level queue
 # comparison (arXiv:2604.23494, §4.5 alert-unit note) is like-for-like.
+# The published features are totals over the whole life of a wallet. Since
+# 2026-12-03 the training view hides them for wallets that stay active after
+# step 34, and every edge carries the step of its transaction. Earlier results
+# of this config (AUC-PR 0.2473) used features and edges of the test period.
 dataset: elliptic_pp_actor
 store_root: data/interim
 output_dir: eval_outputs/elliptic_pp_actor/gnn_rgcn_focal

@@ -148,7 +148,12 @@ def train_gnn(config: dict[str, Any] | str | Path) -> dict[str, Any]:
     feature_kind: str | list[str] = cfg.get("features", "raw")
 
     t_nodes, t_edges = train_graph_restrict(nodes, edges, train_end)
-    t_nodes = raw_features_as_of(t_nodes, store, dataset, train_end)
+    # "lifetime_features" keeps the published features of training nodes that stay
+    # active after the split, although they describe that later activity. It exists
+    # only to measure this leak, never as a protocol choice
+    lifetime_features = bool(cfg.get("lifetime_features", False))
+    if not lifetime_features:
+        t_nodes = raw_features_as_of(t_nodes, store, dataset, train_end)
     # training targets: what a supervisor could have known at train_end (F1);
     # history_as_of policies read the adapter's per-step observation pack
     label_policy = cfg.get("train_label_policy", "static")
@@ -304,6 +309,7 @@ def train_gnn(config: dict[str, Any] | str | Path) -> dict[str, Any]:
         **({} if bidirectional else {"bidirectional": False}),
         **({"exclude_features": exclude} if exclude else {}),
         **({"normalisation": normalisation} if normalisation != "frozen" else {}),
+        **({"lifetime_features": True} if lifetime_features else {}),
         **(
             {
                 "label_noise": {

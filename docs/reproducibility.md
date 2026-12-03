@@ -52,8 +52,8 @@ auto-dispatches on config shape). Outputs land in the gitignored
 | `ensemble_elliptic_pp_multiseed.yaml` | **calibrated 0.4439 ± 0.0497 vs rank 0.0513 ± 0.0019**; DOMINANT 0.0413 ± 0.0004, GAE 0.0386 ± 0.0001, floor 0.0547 |
 | `alert_queue_elliptic_pp.yaml` | M2-era SAGE queue (historical first queue) |
 | `alert_queue_elliptic_pp_ensemble.yaml` | the published queue: 254 alerts, P@50 0.32 |
-| `gnn_elliptic_actor_rgcn.yaml` / `alert_queue_elliptic_actor.yaml` | seed-0 actor view: AUC-PR 0.2473, node P@100 0.98; its queue: 2,514 alerts, tie-aware P@50 0.08 |
-| `explanations_elliptic_actor.yaml` | 20/20 matcher bundles over the actor queue — **15 with motif + FATF flags** (added 2026-07-25: the dashboard audit found the actor dataset served 50 alerts with zero bundles) |
+| `gnn_elliptic_actor_rgcn.yaml` / `alert_queue_elliptic_actor.yaml` | the wallet graph at seed 0: AUC-PR 0.1475, precision at 50 wallets 0.003; its queue holds 2,544 groups with no hit among the first 100 and a precision of 0.015 at 200. The explanations use this queue |
+| `explanations_elliptic_actor.yaml` | 20/20 matcher bundles over the wallet queue, none with a proven motif; the groups have three to five wallets |
 | `injection_recovery_elliptic_pp.yaml` | planted financial motifs in the transaction window, seed 0: the floor finds common control (1.00 at a budget of 1,000, 0.50 at 500); no other detector finds a member of any of the five families |
 | `explanations_elliptic_pp.yaml` | 50/50 PGExplainer bundles |
 | `explainer_ablation_elliptic_pp.yaml` | the §7-27 three-arm fidelity ablation (PGExplainer adopted) |
@@ -87,7 +87,7 @@ parquets. The article uses the per-seed rows of
 |---|---|
 | `transfer_lomo_matrix_garcia.yaml` | 4×5 LOMO matrix: macro lift 1.57, positive on every market (Italy P@10 1.00); pooled lift in `transfer_pooled_lift.yaml` |
 | `alert_queue_garcia_italy.yaml` | dashboard queue over the Italy LOMO fold (market-based `test_group`, precalibrated): 3 alerts, all confirmed cartels |
-| `explanations_garcia_italy.yaml` | 3/3 matcher bundles over that queue — 0 motifs (its communities are 2-firm, too small to contain a shape; honest, not a failure). Added 2026-07-25 by the dashboard audit |
+| `explanations_garcia_italy.yaml` | 3/3 matcher bundles over that queue, none with a proven motif. Each group is one tender with its 4 to 14 firms and their bids, and most procurement patterns need several tenders |
 | `cross_domain_probe_proc2fin.yaml` | frozen-probe proc→fin: 0.1502 vs 0.065 prevalence (reproduces exactly with the stored encoder) |
 | `cross_domain_probe_fin2proc.yaml` | frozen-probe fin→proc: 0.2841 on master, 0.2843 on laptop-B and the revision laptop, < 0.358 prevalence (negative) |
 | `label_efficiency_proc2fin.yaml` / `label_efficiency_fin2proc.yaml` | label-efficiency curves: transfer never pays at ≤500 target labels, either direction |
@@ -133,8 +133,8 @@ the article's claims rest on.
 | `cross_domain_full_label_comparison.yaml` | full-label comparison of the frozen probe (stored encoders), a structural probe, a probe on B2's inputs, and five-seed B2 |
 | `gnn_elliptic_pp_gatv2_focal_pergraphnorm_multiseed.yaml` | per-graph normalisation trained end to end, seed 0 only: the cross-check of the re-scoring runner (identical test scores, 0.6919) |
 | `normalisation_rescore_elliptic_pp.yaml` | re-scores the five stored GATv2 checkpoints with frozen and with test-graph statistics: 0.4729 ± 0.0525 → 0.6853 ± 0.0052, p ≤ 0.001 on every seed; the gain lies in steps 35–42 |
-| `gnn_elliptic_actor_rgcn_multiseed.yaml` | actor-graph R-GCN over seeds 0–4: AUC-PR 0.3400 ± 0.0632 (0.2473 to 0.4033); node P@100 0.98 for seed 0 and 1.00 for seeds 1–4 |
-| `alert_queue_elliptic_actor_multiseed.yaml` | the actor queue rebuilt from each seed's scores over the same communities: tie-aware P@50 0.14 ± 0.03; seed 0 reproduces the stored queue alert for alert |
+| `gnn_elliptic_actor_rgcn_multiseed.yaml` | R-GCN on the wallet graph over seeds 0–4: **0.1614 ± 0.0190** (0.1361 to 0.1811) against a base rate of 0.053; precision at 50 and at 100 wallets 0.05 ± 0.12, because its highest scores tie |
+| `alert_queue_elliptic_actor_multiseed.yaml` | the queue of 2,544 wallet groups for each seed: no hit among the first 50 on any seed, 0.004 ± 0.009 at 100 and 0.021 ± 0.008 at 200; 54 to 89 groups share the highest score. The groups hold 141 of the 4,889 confirmed illicit wallets (2.9%). Seed 0 equals the single queue group for group |
 
 ### Added in December 2026
 
@@ -159,14 +159,21 @@ the cost of each detector.
 | `alert_queue_mendeley_eu_multiseed.yaml` | the procurement queue rebuilt from the scores of each seed: 223 alerts, tie-aware precision 0.40 ± 0.00 at 4, 18 and 36; 129 or 130 alerts share the highest score on every seed. The 223 groups hold 316 of the 1,255 confirmed cartel firms and contracts (25%), and 125 of them are one firm with one contract |
 | `cross_domain_multiseed.yaml` | the transfer between the two crimes over five encoder seeds, with an untrained encoder of the same shape as a control. Financial to procurement: 0.2844 ± 0.0120 for the trained encoder and 0.2936 ± 0.0115 for the untrained one (base rate 0.358). Procurement to financial: 0.1223 ± 0.0224 and 0.1480 ± 0.0190, against 0.1084 for a probe on the target's own structural template (base rate 0.065). Training on the other crime therefore adds nothing. With up to 250 target labels the trained encoder ranks below the own template in both directions |
 | `derived_unit_under_review.yaml` | precision at 50, 100 and 200 for single transactions and for the groups built from the same scores, once among labeled items only and once with unlabeled items as misses. At 50, labeled items only: 0.77 ± 0.17 for transactions and 0.42 ± 0.01 for groups; unlabeled items as misses: 0.24 ± 0.07 and 0.34 ± 0.03. The second item repeats this for B3: 1.00 ± 0.00 and 0.48 ± 0.01, and 0.58 ± 0.05 and 0.41 ± 0.02 |
-| `baselines_elliptic_actor_multiseed.yaml` | B2 and B3 on the wallet graph over seeds 0–4 (added on 2026-12-03, not run yet) |
+| `baselines_elliptic_actor_multiseed.yaml` | trees on the wallet graph over seeds 0–4: B2 0.5004 ± 0.0141 and B3 **0.6199 ± 0.0218** |
+| `gnn_elliptic_actor_rgcn_lifetime_multiseed.yaml` | the R-GCN with the published totals of all training wallets, 0.3458 ± 0.0366. It measures the leak described below and is not a result of the protocol |
+| `baselines_elliptic_actor_lifetime_multiseed.yaml` | the trees with the published totals, B2 0.5065 ± 0.0097 and B3 0.6876 ± 0.0043; also a measurement of the leak |
+| `gnn_elliptic_actor_rgcn_no_block_heights_multiseed.yaml` | the R-GCN under the protocol without the four columns that hold block heights, which grow with time: 0.1355 ± 0.0071 |
 
-**Wallet graph, corrected on 2026-12-03.** The published wallet features cover the whole
-life of a wallet. Training wallets that stay active after step 34 therefore carried later
-activity, and undated edges could be later transactions. The adapter now dates every edge,
-and the training view hides such features. Rebuild the store with `uv run collusiongraph
-ingest --dataset elliptic_pp_actor`. The values quoted above for the `*_elliptic_actor*`
-configs precede this correction and are being measured again.
+**Wallet graph, corrected on 2026-12-03.** The published features of a wallet are totals
+over its whole life. Of the 530,840 training wallets, 10,471 (2.0%) stay active after step
+34, so their features described the test period. The release also lists the pairs of wallets
+without dates, and 10,048 of the 1,820,121 training edges were later transactions. The
+adapter now dates every edge by the transaction that links the two wallets, and the training
+view hides the features of such wallets. Rebuild the store with `uv run collusiongraph
+ingest --dataset elliptic_pp_actor`. Before the correction, this guide quoted 0.3400 ± 0.0632
+for the R-GCN and a precision of 0.14 ± 0.03 at 50 groups for its queue. With the dated
+edges, the published totals alone lift the R-GCN from 0.1614 to 0.3458 and B3 from 0.6199 to
+0.6876.
 
 `derived_numbers.yaml` also gained the item `mendeley_queue_ties`: the precision of the
 procurement queue when ties are broken by the stored order (0.50 at 4, 0.33 at 18) against
@@ -197,11 +204,13 @@ adjusted p value 0.024).
   (identical test scores, maximum difference 0.0), while two other trainings
   ran in parallel. Re-scoring the five stored master checkpoints here
   (`normalisation_rescore_elliptic_pp.yaml`) reproduces every seed's
-  validation and test AUC-PR exactly. The actor R-GCN reproduces too: seed 0
-  of `gnn_elliptic_actor_rgcn_multiseed.yaml` matches the stored master run of
-  `gnn_elliptic_actor_rgcn.yaml` in every test score (292,102 wallets; AUC-PR
-  0.2472721036304367, best epoch 13). The main machine reported by the user is an Intel Core
-  i7-1195G7 (4 cores / 8 threads, 16 GB). Both are 11th-generation Intel
+  validation and test AUC-PR exactly. The R-GCN on the wallets reproduced
+  the stored master run as well, before the wallet graph was corrected (seed 0,
+  292,102 wallets, AUC-PR 0.2472721036304367, best epoch 13). After the
+  correction both configs ran on the revision laptop. Seed 0 of
+  `gnn_elliptic_actor_rgcn_multiseed.yaml` equals `gnn_elliptic_actor_rgcn.yaml`
+  in every test score (AUC-PR 0.14747001881714036, best epoch 14). The main machine
+  is an Intel Core i7-1195G7 (4 cores / 8 threads, 16 GB). Both are 11th-generation Intel
   Core (Tiger Lake) parts, which is consistent with the bit-identical
   results. Its NVIDIA MX450 is not used: every published number is a CPU
   run, and GPU arithmetic would not match.

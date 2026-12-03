@@ -1,0 +1,39 @@
+# Control for gnn_elliptic_actor_rgcn_multiseed.yaml. The published features of a wallet
+# are totals over its whole life. 10,471 of the 530,840 training wallets stay active after
+# step 34, so their features describe the test period as well. The protocol hides them
+# (raw_features_as_of). This run keeps them and changes nothing else, in order to measure
+# how much the leak is worth. It is not a result of the protocol.
+dataset: elliptic_pp_actor
+store_root: data/interim
+output_dir: eval_outputs/elliptic_pp_actor/gnn_rgcn_lifetime_multiseed
+multiseed: true
+seeds: [0, 1, 2, 3, 4]
+features: raw
+lifetime_features: true
+
+split:
+  loss_end: 29
+  train_end: 34
+  test_start: 35
+
+model:
+  name: rgcn
+  hidden_dim: 64
+  num_layers: 2
+  dropout: 0.3
+
+loss:
+  name: focal
+  gamma: 2.0
+
+lr: 0.005
+weight_decay: 0.0005
+epochs: 120
+patience: 15
+budgets: [50, 100, 200]
+
+per_time_step: true
+
+# wallets span time steps, so their stored roll-up label leaks future
+# activity (the Mendeley-F1 pattern); train on as-of observations instead
+train_label_policy: history_as_of

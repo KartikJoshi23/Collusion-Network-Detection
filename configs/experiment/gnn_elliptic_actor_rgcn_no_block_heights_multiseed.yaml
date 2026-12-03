@@ -1,0 +1,39 @@
+# gnn_elliptic_actor_rgcn_multiseed.yaml without the four wallet columns that hold a block
+# height: first_block_appeared_in (raw_2), last_block_appeared_in (raw_3), first_sent_block
+# (raw_6) and first_received_block (raw_7). A block height is a position in time. Every test
+# wallet lies beyond the training range of the first two, so the network has to extrapolate.
+# Nothing else changes.
+dataset: elliptic_pp_actor
+store_root: data/interim
+output_dir: eval_outputs/elliptic_pp_actor/gnn_rgcn_no_block_heights_multiseed
+multiseed: true
+seeds: [0, 1, 2, 3, 4]
+features: raw
+exclude_features: [raw_2, raw_3, raw_6, raw_7]
+
+split:
+  loss_end: 29
+  train_end: 34
+  test_start: 35
+
+model:
+  name: rgcn
+  hidden_dim: 64
+  num_layers: 2
+  dropout: 0.3
+
+loss:
+  name: focal
+  gamma: 2.0
+
+lr: 0.005
+weight_decay: 0.0005
+epochs: 120
+patience: 15
+budgets: [50, 100, 200]
+
+per_time_step: true
+
+# wallets span time steps, so their stored roll-up label leaks future
+# activity (the Mendeley-F1 pattern); train on as-of observations instead
+train_label_policy: history_as_of

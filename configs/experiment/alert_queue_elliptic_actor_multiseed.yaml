@@ -1,11 +1,9 @@
-# The five-seed actor run puts seed 0, the model behind the published actor
-# queue, last of the five on AUC-PR (0.2473 against a mean of 0.3400). This
-# config rebuilds the actor queue from every seed's scores, so the article's
-# statement about the actor queue rests on five seeds. Everything else matches
+# The wallet queue rebuilt from the scores of every seed, so that the article's
+# statement about it rests on five seeds. Everything else matches
 # alert_queue_elliptic_actor.yaml. `seed` stays the Leiden seed: every model
 # seed is ranked over the same communities. Seed 0's scores equal the stored
 # run's scores, so its queue doubles as a reproduction check of the stored
-# actor queue.
+# queue.
 dataset: elliptic_pp_actor
 domain: financial
 store_root: data/interim

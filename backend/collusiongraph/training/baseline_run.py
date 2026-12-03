@@ -205,9 +205,15 @@ def run_baselines(config: dict[str, Any] | str | Path) -> dict[str, Any]:
     n_raw = meta.get("n_features", 0)
     feature_set = cfg.get("feature_set", "full")
     feature_names = meta.get("feature_names")
+    # see trainer.py: a control that measures the leak of lifetime features
+    lifetime_features = bool(cfg.get("lifetime_features", False))
     train_view, groups = assemble_features(
         domain,
-        raw_features_as_of(nodes, store, dataset, split_cfg["train_end"]),
+        (
+            nodes
+            if lifetime_features
+            else raw_features_as_of(nodes, store, dataset, split_cfg["train_end"])
+        ),
         edges,
         as_of=split_cfg["train_end"],
         n_raw_features=n_raw,
@@ -273,6 +279,7 @@ def run_baselines(config: dict[str, Any] | str | Path) -> dict[str, Any]:
         "n_train_labeled": train_labeled.height,
         "n_test_scored": test_features.height,
         "feature_set": feature_set,
+        **({"lifetime_features": True} if lifetime_features else {}),
         "baselines": {},
     }
 
