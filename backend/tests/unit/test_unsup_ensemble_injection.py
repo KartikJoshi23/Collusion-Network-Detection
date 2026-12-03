@@ -3,6 +3,7 @@ planted anomalies, rank-fusion invariants, and structural assertions on every
 motif generator — the injector and (future) matcher cross-validate each other,
 so the generators' geometry must be exactly right."""
 
+import random
 from itertools import pairwise
 
 import numpy as np
@@ -50,11 +51,20 @@ class TestUnsupervisedArm:
         )
         assert scores.sort("score", descending=True)["node_id"][0] == "a7"
 
-    def test_deterministic_under_seed(self) -> None:
+    @pytest.mark.parametrize("method", ["dominant", "gae"])
+    def test_deterministic_under_seed(self, method: str) -> None:
+        """The seed fixes every draw, also the non-edges that DOMINANT samples with
+        Python's own generator."""
         nodes, edges, features = anomaly_fixture()
-        a = unsupervised_scores(nodes, edges, features, method="gae", epochs=10, seed=5)
-        b = unsupervised_scores(nodes, edges, features, method="gae", epochs=10, seed=5)
-        assert a.equals(b)
+        runs = []
+        for state in (1, 2):
+            random.seed(state)
+            runs.append(
+                unsupervised_scores(nodes, edges, features, method=method, epochs=10, seed=5)
+            )
+        assert runs[0].equals(runs[1])
+        other = unsupervised_scores(nodes, edges, features, method=method, epochs=10, seed=6)
+        assert not runs[0].equals(other)
 
     def test_unknown_method_rejected(self) -> None:
         nodes, edges, features = anomaly_fixture()
@@ -565,6 +575,18 @@ class TestInjector:
         rec = recovery_at_budget(scores, gt, budgets=[2, 6])
         assert rec["recall@2"][0] == pytest.approx(1 / 4)
         assert rec["recall@6"][0] == pytest.approx(1.0)
+
+        # three members and one other node share the second score: any order of
+        # the rows gives the expectation, 1 + 2 * 3/4 of the four members at k = 3
+        tied = pl.DataFrame(
+            {
+                "node_id": ["m1", "m2", "bg1", "m3", "m4", "bg2"],
+                "score": [0.9, 0.5, 0.5, 0.5, 0.5, 0.1],
+            }
+        )
+        for frame in (tied, tied.reverse()):
+            rec = recovery_at_budget(frame, gt, budgets=[3])
+            assert rec["recall@3"][0] == pytest.approx(2.5 / 4)
 
     def test_floor_recovers_planted_fan_in_on_quiet_background(self) -> None:
         """§9.1 injection-recovery: on a quiet chain background the structural

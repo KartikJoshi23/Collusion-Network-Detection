@@ -16,6 +16,8 @@ from dataclasses import dataclass
 import numpy as np
 import polars as pl
 
+from collusiongraph.eval.metrics import precision_at_k
+
 from .generators.financial import GENERATORS as FINANCIAL_GENERATORS
 from .generators.procurement import GENERATORS as PROCUREMENT_GENERATORS
 
@@ -160,8 +162,12 @@ def recovery_at_budget(
     budgets: list[int],
 ) -> pl.DataFrame:
     """Recall of injected members inside the top-k of a score frame, per motif
-    type — the §7 step-16 recovery metric (RQ2's controlled measurement)."""
-    ranked = scores.sort("score", descending=True)["node_id"].to_list()
+    type — the §7 step-16 recovery metric (RQ2's controlled measurement).
+
+    Planted members often tie, because instances of one motif look alike. Like the
+    other budget metrics, the recall is therefore the expectation over a uniformly
+    random order of the nodes that share the k-th score."""
+    values = scores["score"].to_numpy()
     out = []
     for motif in ground_truth["motif_type"].unique().sort().to_list():
         members = set(
@@ -170,8 +176,9 @@ def recovery_at_budget(
             .to_list()
         )
         row: dict[str, object] = {"motif_type": motif, "n_members": len(members)}
+        is_member = scores["node_id"].is_in(list(members)).cast(pl.Int8).to_numpy()
         for k in budgets:
-            top = set(ranked[:k])
-            row[f"recall@{k}"] = len(top & members) / len(members)
+            found = precision_at_k(is_member, values, k) * min(k, len(values))
+            row[f"recall@{k}"] = found / len(members)
         out.append(row)
     return pl.DataFrame(out)

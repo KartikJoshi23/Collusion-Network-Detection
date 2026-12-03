@@ -39,7 +39,7 @@ auto-dispatches on config shape). Outputs land in the gitignored
 |---|---|
 | `baselines_elliptic_pp.yaml` | B1 0.0576 / B2 0.8076 / B3 0.8104 AUC-PR, deterministic trees (byte-reproduce cross-machine); the article quotes B1 from here and B2/B3 from `baselines_elliptic_pp_multiseed.yaml` |
 | `baselines_amlworld.yaml` | AMLworld HI-Small tree baselines at 5M-edge scale (added 2026-07-25 to settle whether this machine can train on it at all — it can, in 52 s on CPU). **Honest negative: B2 0.0063 / B3 0.0062 against prevalence 0.0103 — below chance** (with the post-window fence that was set in 2026-11; before it, 0.0064 / 0.0062 against 0.0104). Diagnosed in `diagnose_below_chance.yaml`: the node-first-seen cut falls one hour into the data, and in that hour the money-flow features carry almost no label signal (ROC-AUC 0.49–0.54, against up to 0.74 over the full window). B1 omitted (no agreed rule thresholds) |
-| `injection_recovery_amlworld.yaml` | AMLworld in its DESIGNED role (§4.3 D2, "validating that the detector recovers known injected patterns") — five financial motif families planted into the real 5M-edge graph, no labels needed, giving the RQ2 finding a financial counterpart to the OCDS procurement study |
+| `injection_recovery_amlworld.yaml` | AMLworld in its DESIGNED role (§4.3 D2, "validating that the detector recovers known injected patterns") — five financial motif families planted into the real 5M-edge graph, no labels needed, giving the RQ2 finding a financial counterpart to the OCDS procurement study. At seed 0, the 2,000 highest scores among 262,921 accounts hold 0.563 of the members of common control for the floor, 0.138 for the rank fusion, 0.075 for DOMINANT and 0.038 for the GAE. No detector finds a member of a cycle, a fan-in, a fan-out or a pass-through chain |
 | `gnn_elliptic_pp_gatv2_focal.yaml` | headline GATv2-focal single-seed run (seed-0 0.5492 on the master class) |
 | `gnn_elliptic_pp_gatv2_focal_multiseed.yaml` | the headline GATv2: **0.4729 ± 0.0525** (5 seeds) |
 | `gnn_elliptic_pp_gatv2_wce.yaml` / `gnn_elliptic_pp_gatv2_wce_multiseed.yaml` | −focal ablation: 0.4869 seed-0; **0.4388 ± 0.0505** (master; laptop-B measured 0.4435 ± 0.0615) — second-order |
@@ -49,18 +49,18 @@ auto-dispatches on config shape). Outputs land in the gitignored
 | `gnn_elliptic_pp_gatv2_focal_line.yaml` | raw+line channel: 0.4986 (B-LG, not adopted) |
 | `gnn_elliptic_pp_gatv2_focal_cf.yaml` | context-fusion arm (B-CF, not adopted) |
 | `ensemble_elliptic_pp.yaml` | calibrated fusion seed-0 + members (unsup members ≤ prevalence) |
-| `ensemble_elliptic_pp_multiseed.yaml` | **calibrated 0.4434 ± 0.0501 vs rank 0.0511 ± 0.0019** |
+| `ensemble_elliptic_pp_multiseed.yaml` | **calibrated 0.4439 ± 0.0497 vs rank 0.0513 ± 0.0019**; DOMINANT 0.0413 ± 0.0004, GAE 0.0386 ± 0.0001, floor 0.0547 |
 | `alert_queue_elliptic_pp.yaml` | M2-era SAGE queue (historical first queue) |
 | `alert_queue_elliptic_pp_ensemble.yaml` | the published queue: 254 alerts, P@50 0.32 |
 | `gnn_elliptic_actor_rgcn.yaml` / `alert_queue_elliptic_actor.yaml` | seed-0 actor view: AUC-PR 0.2473, node P@100 0.98; its queue: 2,514 alerts, tie-aware P@50 0.08 |
 | `explanations_elliptic_actor.yaml` | 20/20 matcher bundles over the actor queue — **15 with motif + FATF flags** (added 2026-07-25: the dashboard audit found the actor dataset served 50 alerts with zero bundles) |
-| `injection_recovery_elliptic_pp.yaml` | M3 injection-recovery report (floor catches common_control 1.0) |
+| `injection_recovery_elliptic_pp.yaml` | planted financial motifs in the transaction window, seed 0: the floor finds common control (1.00 at a budget of 1,000, 0.50 at 500); no other detector finds a member of any of the five families |
 | `explanations_elliptic_pp.yaml` | 50/50 PGExplainer bundles |
 | `explainer_ablation_elliptic_pp.yaml` | the §7-27 three-arm fidelity ablation (PGExplainer adopted) |
 | `sensitivity_elliptic_pp.yaml` | NMS/hit-rule grid (queue protocol-robust) |
 | `label_noise_elliptic_pp.yaml` | the three-seed noise curve: test 0.4827 ± 0.0616 on clean labels → 0.5978 ± 0.0248 at 20% (seeds 0–2; the article uses the five-seed curve below) |
 
-The seed-0 paired-bootstrap rows (calibrated-vs-rank Δ +0.471 CI [0.440, 0.499];
+The seed-0 paired-bootstrap rows (calibrated-vs-rank Δ +0.471 CI [0.441, 0.500];
 GATv2-vs-B3 Δ −0.261 CI [−0.285, −0.235]) regenerate with `uv run collusiongraph
 eval -c configs/experiment/significance_elliptic_pp.yaml`, which runs
 `collusiongraph.eval.significance.compare_score_files` over the stored score
@@ -91,8 +91,8 @@ parquets. The article uses the per-seed rows of
 | `cross_domain_probe_proc2fin.yaml` | frozen-probe proc→fin: 0.1502 vs 0.065 prevalence (reproduces exactly with the stored encoder) |
 | `cross_domain_probe_fin2proc.yaml` | frozen-probe fin→proc: 0.2841 on master, 0.2843 on laptop-B and the revision laptop, < 0.358 prevalence (negative) |
 | `label_efficiency_proc2fin.yaml` / `label_efficiency_fin2proc.yaml` | label-efficiency curves: transfer never pays at ≤500 target labels, either direction |
-| `injection_recovery_ocds_georgia.yaml` | at-scale injection, seed 0 (a test window of 162,387 nodes, 163,327 with the planted members) |
-| `injection_recovery_ocds_georgia_multiseed.yaml` | the result of the article: coordinated_cluster **0.9225 ± 0.1733 @2000** (printed 0.92 ± 0.17; laptop-B measured 0.9275 ± 0.162); award-pattern motifs evade |
+| `injection_recovery_ocds_georgia.yaml` | at-scale injection, seed 0 (a test window of 162,387 nodes, 163,327 with the planted members); coordinated clusters 1.00 and common control 0.49 at 2,000 for the rank fusion |
+| `injection_recovery_ocds_georgia_multiseed.yaml` | the result of the article, recall at 2,000: coordinated clusters **0.9163 ± 0.1873** (rank fusion, printed 0.92 ± 0.19), common control 0.5871 ± 0.0155 (DOMINANT); award-pattern motifs evade, with at most 0.1957 ± 0.0240 (market partition, DOMINANT). Before the repair of 3 December 2026 (Section 4), the first value was 0.9225 ± 0.1733 |
 
 ### Studies & serving
 
@@ -202,6 +202,15 @@ adjusted p value 0.024).
   Core (Tiger Lake) parts, which is consistent with the bit-identical
   results. Its NVIDIA MX450 is not used: every published number is a CPU
   run, and GPU arithmetic would not match.
+- **Repaired on 2026-12-03: the seed of DOMINANT.** The detector samples pairs
+  without an edge from Python's own random generator, which the seed of a config
+  did not reach, so two runs of one config differed slightly. It is seeded now. The
+  fusions, the bootstrap against rank fusion, and the planted-motif studies were
+  repeated. The largest change in a mean AUC-PR was 0.0005. The calibrated scores of
+  seed 0, and with them the published queue and its explanations, did not change.
+- **Repaired on 2026-12-03: ties in the recall of planted motifs.** It ordered tied
+  nodes by their index. It now counts them as a random order, like every other
+  measure at a budget.
 - **Seed variance (±0.05) dominates machine variance (±0.02)** — the paper
   quotes multi-seed means with stds, never a best seed. Where a comparison
   crosses machines (the wce campaign), the ledger records the confound.

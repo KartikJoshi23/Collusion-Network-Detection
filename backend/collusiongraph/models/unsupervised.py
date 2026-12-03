@@ -19,6 +19,8 @@ never see labels — they are validated on labeled subsets they never trained on
 
 from __future__ import annotations
 
+import random
+
 import numpy as np
 import polars as pl
 import torch
@@ -75,6 +77,9 @@ def _fit_scores(
     seed: int,
 ) -> np.ndarray:
     torch.manual_seed(seed)
+    # negative_sampling draws the non-edges with Python's own generator, which the
+    # line above does not reach
+    random.seed(seed)
     model = _GCNAutoencoder(x.shape[1], hid_dim)
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
     n = x.shape[0]
