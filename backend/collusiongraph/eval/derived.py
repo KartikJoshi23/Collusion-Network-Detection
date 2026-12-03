@@ -7,9 +7,9 @@ differences and ratios of stored values (for example, a difference of
 multi-seed means or a lift over prevalence), AUC-PR over a window of time
 steps pooled from stored score files (the pre/post-step-43 table, item B1),
 the effect of breaking risk-score ties by stored rank on a queue's
-precision (the protocol table of the OJ-CS version), common classification
-metrics over the stored seeds of a model, and a Holm correction over stored
-p values (both for the OJ-CS supplement).
+precision (the protocol table of the article), common classification metrics
+over the stored seeds of a model, the degrees of the two classes, and a Holm
+correction over stored p values.
 
 An input is either a literal number or a reference ``{file, key}``. ``key``
 is a dotted path into the JSON file; integer segments index lists.
@@ -30,7 +30,7 @@ from sklearn.metrics import precision_recall_fscore_support, roc_auc_score
 from collusiongraph.schema import GraphStore
 
 from .alert_unit import apply_hit_rule
-from .metrics import alert_queue_metrics, auc_pr, confirmed_node_vectors
+from .metrics import alert_queue_metrics, auc_pr, confirmed_node_vectors, precision_at_k
 from .report import load_config
 
 
@@ -72,9 +72,11 @@ def classification_metrics(spec: dict[str, Any]) -> dict[str, Any]:
     """ROC-AUC, AUC-PR, and the precision, recall and F1 of the illicit class at a
     fixed threshold, over the confirmed nodes of each seed's score file, with
     mean ± std (ddof=1) over seeds. ``scores`` is a template with ``{seed}`` or a
-    list of files, one per seed."""
+    list of files, one per seed. ``budgets`` adds the tie-aware precision among
+    the k highest scores."""
     labels = GraphStore(spec.get("store_root", "data/interim")).read(spec["dataset"], "labels")
     threshold = float(spec.get("threshold", 0.5))
+    budgets = [int(k) for k in spec.get("budgets", [])]
     scores = spec["scores"]
     paths = (
         [str(p) for p in scores]
@@ -94,6 +96,7 @@ def classification_metrics(spec: dict[str, Any]) -> dict[str, Any]:
                 "precision": float(precision),
                 "recall": float(recall),
                 "f1": float(f1),
+                **{f"precision@{k}": precision_at_k(y, s, k) for k in budgets},
             }
         )
     out: dict[str, Any] = {
@@ -106,6 +109,44 @@ def classification_metrics(spec: dict[str, Any]) -> dict[str, Any]:
         values = [r[key] for r in rows]
         out[f"{key}_mean"] = float(np.mean(values))
         out[f"{key}_std"] = float(np.std(values, ddof=1)) if len(values) > 1 else 0.0
+    return out
+
+
+def degree_by_label(spec: dict[str, Any]) -> dict[str, Any]:
+    """Mean in-degree and out-degree of the confirmed illicit and licit nodes
+    whose time step lies in ``[lo, hi]``, and the ROC-AUC of each degree as a
+    score for the illicit class. A node's degree counts its edges in the whole
+    graph."""
+    store = GraphStore(spec.get("store_root", "data/interim"))
+    lo, hi = int(spec["steps"][0]), int(spec["steps"][1])
+    labels = store.read(spec["dataset"], "labels").select("node_id", "label")
+    edges = store.read(spec["dataset"], "edges")
+    window = (
+        store.read(spec["dataset"], "nodes")
+        .filter(pl.col("time_first_seen").is_between(lo, hi))
+        .select("node_id")
+        .join(labels, on="node_id")
+        .filter(pl.col("label").is_in(["illicit", "licit"]))
+    )
+    illicit = pl.col("label") == "illicit"
+    out: dict[str, Any] = {
+        "op": "degree_by_label",
+        "steps": [lo, hi],
+        "n_illicit": window.filter(illicit).height,
+        "n_licit": window.filter(~illicit).height,
+    }
+    for name, side in (("in", "dst"), ("out", "src")):
+        counts = edges.group_by(side).agg(pl.len().alias("degree"))
+        frame = window.join(counts, left_on="node_id", right_on=side, how="left").with_columns(
+            pl.col("degree").fill_null(0)
+        )
+        out[f"{name}_degree"] = {
+            "illicit_mean": float(frame.filter(illicit)["degree"].to_numpy().mean()),
+            "licit_mean": float(frame.filter(~illicit)["degree"].to_numpy().mean()),
+            "roc_auc": float(
+                roc_auc_score(frame.select(illicit).to_series().to_numpy(), frame["degree"])
+            ),
+        }
     return out
 
 
@@ -210,11 +251,13 @@ def compute_item(spec: dict[str, Any]) -> dict[str, Any]:
         return queue_tie_effect(spec)
     if op == "classification_metrics":
         return classification_metrics(spec)
+    if op == "degree_by_label":
+        return degree_by_label(spec)
     if op == "holm":
         return holm(spec)
     raise ValueError(
         f"unknown op {op!r} (expected wilson, difference, ratio, window_auc_pr, "
-        "queue_tie_effect, classification_metrics or holm)"
+        "queue_tie_effect, classification_metrics, degree_by_label or holm)"
     )
 
 

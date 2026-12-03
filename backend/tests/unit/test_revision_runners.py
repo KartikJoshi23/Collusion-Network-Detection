@@ -1,11 +1,10 @@
-"""Tests for the journal-revision runners (revision-plan.md, Part B).
+"""Tests for the runners behind the article's revised results.
 
-Covered: the local feature set (B3), per-step baseline metrics (B1), the
-baseline multi-seed wrapper (B2), the config-driven paired bootstrap (B2,
-Table III), the supervised calibrated fusion (B2), the below-chance
-diagnostics (B4), the pooled transfer summary (B5), derived numbers, and
-the CLI dispatch. Tiny hand-built stores; wiring and arithmetic, not model
-quality.
+Covered: the local feature set, per-step baseline metrics, the baseline
+multi-seed wrapper, the config-driven paired bootstrap, the supervised
+calibrated fusion, the diagnostics of scores below the base rate, the pooled
+transfer summary, derived numbers, and the CLI dispatch. Tiny hand-built
+stores; wiring and arithmetic, not model quality.
 """
 
 import json
@@ -484,6 +483,32 @@ class TestDerivedNumbers:
         assert both["n_seeds"] == 2 and both["recall_mean"] == 1.0
         assert both["precision_mean"] == pytest.approx((1 + precision) / 2)
         assert both["roc_auc_mean"] == pytest.approx((1 + (len(good) - 1) / len(good)) / 2)
+        assert "precision@1_mean" not in both  # only on request
+        top = compute_item(
+            {**base, "scores": str(tmp_path / "s{seed}.parquet"), "seeds": [0, 1], "budgets": [1]}
+        )
+        assert top["precision@1_mean"] == pytest.approx(0.5)  # the licit node leads in one seed
+
+    def test_degree_by_label_by_hand(self, tmp_path) -> None:
+        """Each step is a chain 0 -> 1 -> ... -> 9: nodes 0 to 2 are illicit, 3 to 8
+        licit, 9 unknown. Only node 0 has no incoming edge and only node 9 none
+        outgoing, so the unknown node must not enter the means."""
+        store = toy_financial_store(tmp_path)
+        out = compute_item(
+            {
+                "op": "degree_by_label",
+                "dataset": "toyfin",
+                "store_root": str(store.root),
+                "steps": [5, 6],
+            }
+        )
+        assert (out["n_illicit"], out["n_licit"]) == (6, 12)
+        assert out["in_degree"]["illicit_mean"] == pytest.approx(2 / 3)
+        assert out["in_degree"]["licit_mean"] == 1.0
+        # one illicit node in three ranks below every licit one, the others tie
+        assert out["in_degree"]["roc_auc"] == pytest.approx(0.5 * 2 / 3)
+        assert out["out_degree"]["illicit_mean"] == out["out_degree"]["licit_mean"] == 1.0
+        assert out["out_degree"]["roc_auc"] == 0.5
 
     def test_holm_by_hand(self, tmp_path) -> None:
         from collusiongraph.eval.derived import holm_adjusted

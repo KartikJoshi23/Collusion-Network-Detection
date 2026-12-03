@@ -1,7 +1,10 @@
-# OJ-CS version: the metrics that fraud-detection papers usually report (ROC-AUC, and the
-# precision, recall and F1 of the illicit class at a threshold of 0.5), over the confirmed
-# test nodes and the five stored seeds of each model. The selected trials of
-# gnn_search_elliptic_pp.yaml are listed file by file, because seed 0 is the trial itself.
+# The metrics that fraud-detection papers usually report (ROC-AUC, and the precision, recall
+# and F1 of the illicit class at a threshold of 0.5), over the confirmed test nodes and the
+# five stored seeds of each model. The selected trials of gnn_search_elliptic_pp.yaml are
+# listed file by file, because seed 0 is the trial itself. The unsupervised members and the
+# two fusions of ensemble_elliptic_pp_multiseed.yaml add the precision among the 100 highest
+# scores. elliptic_degrees compares the degrees of the two classes in the test steps, because
+# the rules and the unsupervised detectors search for structural outliers.
 derived_numbers: true
 output_dir: eval_outputs/derived_classification
 items:
@@ -43,6 +46,59 @@ items:
       - eval_outputs/elliptic_pp/gnn_search/graphsage/selected/trial_10_seed_2/scores_test.parquet
       - eval_outputs/elliptic_pp/gnn_search/graphsage/selected/trial_10_seed_3/scores_test.parquet
       - eval_outputs/elliptic_pp/gnn_search/graphsage/selected/trial_10_seed_4/scores_test.parquet
+  elliptic_b1:
+    op: classification_metrics
+    dataset: elliptic_pp
+    store_root: data/interim
+    scores:
+      - eval_outputs/elliptic_pp/baselines/scores/b1_rules.parquet
+    budgets: [100]
+  elliptic_dominant:
+    op: classification_metrics
+    dataset: elliptic_pp
+    store_root: data/interim
+    scores: eval_outputs/elliptic_pp/ensemble_multiseed/seed_{seed}/scores_dominant.parquet
+    seeds: [0, 1, 2, 3, 4]
+    budgets: [100]
+  elliptic_gae:
+    op: classification_metrics
+    dataset: elliptic_pp
+    store_root: data/interim
+    scores: eval_outputs/elliptic_pp/ensemble_multiseed/seed_{seed}/scores_gae.parquet
+    seeds: [0, 1, 2, 3, 4]
+    budgets: [100]
+  elliptic_floor:
+    op: classification_metrics
+    dataset: elliptic_pp
+    store_root: data/interim
+    scores: eval_outputs/elliptic_pp/ensemble_multiseed/seed_{seed}/scores_floor.parquet
+    seeds: [0, 1, 2, 3, 4]
+    budgets: [100]
+  elliptic_fusion_calibrated:
+    op: classification_metrics
+    dataset: elliptic_pp
+    store_root: data/interim
+    scores: eval_outputs/elliptic_pp/ensemble_multiseed/seed_{seed}/scores_ensemble_calibrated.parquet
+    seeds: [0, 1, 2, 3, 4]
+    budgets: [100]
+  elliptic_fusion_rank:
+    op: classification_metrics
+    dataset: elliptic_pp
+    store_root: data/interim
+    scores: eval_outputs/elliptic_pp/ensemble_multiseed/seed_{seed}/scores_ensemble_rank.parquet
+    seeds: [0, 1, 2, 3, 4]
+    budgets: [100]
+  elliptic_degrees:
+    op: degree_by_label
+    dataset: elliptic_pp
+    store_root: data/interim
+    steps: [35, 49]
+  mendeley_b1:
+    op: classification_metrics
+    dataset: mendeley_eu
+    store_root: data/interim
+    scores:
+      - eval_outputs/mendeley_eu/baselines/scores/b1_rules.parquet
   mendeley_b2:
     op: classification_metrics
     dataset: mendeley_eu
@@ -60,6 +116,12 @@ items:
     dataset: mendeley_eu
     store_root: data/interim
     scores: eval_outputs/mendeley_eu/baselines_screens_ablation_multiseed/seed_{seed}/scores/b2_xgb.parquet
+    seeds: [0, 1, 2, 3, 4]
+  mendeley_b3_screens:
+    op: classification_metrics
+    dataset: mendeley_eu
+    store_root: data/interim
+    scores: eval_outputs/mendeley_eu/baselines_screens_ablation_multiseed/seed_{seed}/scores/b3_xgb_graph.parquet
     seeds: [0, 1, 2, 3, 4]
   mendeley_rgcn:
     op: classification_metrics
