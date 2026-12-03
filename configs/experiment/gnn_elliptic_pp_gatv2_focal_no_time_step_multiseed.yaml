@@ -1,0 +1,37 @@
+# gnn_elliptic_pp_gatv2_focal_multiseed.yaml without the column "Time step" (raw_0). The
+# 94 local columns of the Elliptic release include the time step itself, and every test
+# transaction lies beyond the training range of this column (2.0 to 3.4 training standard
+# deviations above the mean, against at most 1.9 in training). Trees ignore such values,
+# whereas a network extrapolates. This run measures what the column does to the headline
+# GNN. Nothing else changes.
+dataset: elliptic_pp
+store_root: data/interim
+output_dir: eval_outputs/elliptic_pp/gnn_gatv2_focal_no_time_step_multiseed
+multiseed: true
+seeds: [0, 1, 2, 3, 4]
+features: raw
+exclude_features: [raw_0]
+
+split:
+  loss_end: 29
+  train_end: 34
+  test_start: 35
+
+model:
+  name: gatv2
+  hidden_dim: 64
+  num_layers: 2
+  heads: 4
+  dropout: 0.3
+
+loss:
+  name: focal
+  gamma: 2.0
+
+lr: 0.005
+weight_decay: 0.0005
+epochs: 200
+patience: 20
+budgets: [50, 100, 200]
+
+per_time_step: true

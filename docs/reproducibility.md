@@ -1,12 +1,12 @@
 # Reproducibility Package (§7 step 33, M8)
 
 *The article's reproducibility statement, in executable form. Every published
-number comes from a committed config. A hygiene test keeps this map and
+result comes from a committed config. A hygiene test keeps this map and
 `configs/experiment/` consistent in both directions. Values below are
 mean ± standard deviation over five seeds unless stated. Section S1 of the
 supplement (`paper/ojcs/`) names the table or figure of the article that each
-config feeds, and `paper/ojcs/numbers_manifest.yaml` names the stored file
-behind each printed number. `PROGRESS.md` is the running record.*
+config feeds, and `paper/ojcs/numbers_manifest.yaml` names the stored file behind
+each result that is printed with decimals. `PROGRESS.md` is the running record.*
 
 ## 1. Environment (frozen)
 
@@ -163,6 +163,7 @@ the cost of each detector.
 | `gnn_elliptic_actor_rgcn_lifetime_multiseed.yaml` | the R-GCN with the published totals of all training wallets, 0.3458 ± 0.0366. It measures the leak described below and is not a result of the protocol |
 | `baselines_elliptic_actor_lifetime_multiseed.yaml` | the trees with the published totals, B2 0.5065 ± 0.0097 and B3 0.6876 ± 0.0043; also a measurement of the leak |
 | `gnn_elliptic_actor_rgcn_no_block_heights_multiseed.yaml` | the R-GCN under the protocol without the four columns that hold block heights, which grow with time: 0.1355 ± 0.0071 |
+| `gnn_elliptic_pp_gatv2_focal_no_time_step_multiseed.yaml` | the headline GATv2 without the column "Time step", which in the test period always lies beyond its training range: 0.4633 ± 0.0612 against 0.4729 ± 0.0525, so the column does not explain the distance to the trees |
 
 **Wallet graph, corrected on 2026-12-03.** The published features of a wallet are totals
 over its whole life. Of the 530,840 training wallets, 10,471 (2.0%) stay active after step
