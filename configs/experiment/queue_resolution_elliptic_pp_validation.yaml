@@ -1,0 +1,28 @@
+# The study of queue_resolution_elliptic_pp.yaml on the validation window, steps 30-34.
+# It asks whether the resolution could be chosen without the test data. The scores
+# are the raw probabilities of B3 trained on steps 1-29, so they are out of sample
+# here. They are not calibrated, because the calibration would be fitted on the same
+# steps. The window has a third of the length of the test window, so the budgets are
+# a third of 50, 100 and 200.
+# Needs baselines_elliptic_pp_calib_multiseed.yaml.
+dataset: elliptic_pp
+domain: financial
+store_root: data/interim
+output_dir: eval_outputs/elliptic_pp/queue_resolution_validation
+resolutions: [0.5, 1, 2, 5, 10, 20, 50]
+seeds: [0, 1, 2, 3, 4]
+seed: 0
+
+split:
+  test_start: 30
+  test_end: 34
+
+sources:
+  b3:
+    scores_root: eval_outputs/elliptic_pp/baselines_calib_multiseed
+    scores_file: scores/b3_xgb_graph.parquet
+    precalibrated: true
+
+min_community_size: 2
+top_p: 0.25
+budgets: [17, 33, 67]

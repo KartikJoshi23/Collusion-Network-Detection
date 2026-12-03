@@ -182,6 +182,69 @@ class TestBaselinesMultiseed:
             run_baselines_multiseed({**cfg, "feature_set": "local"})
 
 
+class TestQueueReach:
+    def test_counts_hits_and_the_illicit_nodes_inside_the_queue(self) -> None:
+        from collusiongraph.training.alert_queue import queue_reach
+
+        alerts = pl.DataFrame(
+            {
+                "alert_id": ["a", "b", "c"],
+                "member_node_ids": [["i1", "i2", "x"], ["x", "u"], ["i3", "l", "m", "n", "o"]],
+            }
+        )
+        labels = pl.DataFrame(
+            {
+                "node_id": ["i1", "i2", "i3", "i4", "l", "m", "n", "o", "u", "x"],
+                "label": ["illicit"] * 4 + ["licit"] * 4 + ["unknown"] * 2,
+            }
+        )
+        # i4 belongs to no alert, so no ranking can reach it
+        assert queue_reach(alerts, labels, {}) == {
+            "n_hits": 2,
+            "n_illicit": 4,
+            "n_illicit_in_queue": 3,
+            "share": 0.75,
+        }
+        # a stricter hit rule changes the hits and leaves the reach as it is
+        strict = queue_reach(alerts, labels, {"min_fraction": 0.25})
+        assert (strict["n_hits"], strict["share"]) == (1, 0.75)
+
+
+def test_queue_window_can_end_before_the_last_period(tmp_path) -> None:
+    """A queue over the validation window must not see a later node."""
+    from collusiongraph.training.alert_queue import build_alert_queue
+
+    store = toy_financial_store(tmp_path)
+    nodes = store.read("toyfin", "nodes")
+    rng = np.random.default_rng(5)
+    scores = nodes.select("node_id").with_columns(pl.Series("score", rng.random(nodes.height)))
+    scores.write_parquet(tmp_path / "s.parquet")
+    for split, steps in (
+        ({"test_start": 4}, [4, 5, 6]),
+        ({"test_start": 4, "test_end": 5}, [4, 5]),
+    ):
+        out = tmp_path / f"until_{steps[-1]}"
+        summary = build_alert_queue(
+            {
+                "dataset": "toyfin",
+                "domain": "financial",
+                "store_root": str(store.root),
+                "scores_dir": str(tmp_path),
+                "scores_file": "s.parquet",
+                "precalibrated": True,
+                "split": split,
+                "budgets": [2],
+                "output_dir": str(out),
+            }
+        )
+        window = nodes.filter(pl.col("time_first_seen").is_in(steps))["node_id"].to_list()
+        assert summary["n_test_nodes"] == len(window) == 10 * len(steps)
+        labeled = pl.read_parquet(out / "labels_test_window.parquet")["node_id"].to_list()
+        assert sorted(labeled) == sorted(window)
+        members = pl.read_parquet(out / "alerts.parquet")["member_node_ids"].to_list()
+        assert {m for group in members for m in group} == set(window)
+
+
 def _write_scores(path: Path, ids: list[str], scores) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     pl.DataFrame({"node_id": ids, "score": np.asarray(scores, dtype=float)}).write_parquet(path)
@@ -504,6 +567,7 @@ class TestDerivedNumbers:
         # unlabeled items are misses: they fill the head of both rankings
         assert [out[f"nodes_all@{k}_mean"] for k in (1, 2, 4)] == [0.0, 0.0, 0.25]
         assert [out[f"groups_all@{k}_mean"] for k in (1, 2, 4)] == [0.0, 0.5, 0.5]
+        assert [out[f"nodes_labeled_share@{k}_mean"] for k in (1, 2, 4)] == [0.0, 0.0, 0.25]
         assert [out[f"groups_labeled_share@{k}_mean"] for k in (1, 2, 4)] == [0.0, 0.5, 0.75]
 
     def test_classification_metrics_by_hand(self, tmp_path) -> None:

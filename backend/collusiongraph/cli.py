@@ -144,11 +144,15 @@ def _cmd_score(args: argparse.Namespace) -> int:
     from collusiongraph.training.alert_queue import (
         build_alert_queue,
         build_alert_queue_multiseed,
+        run_queue_resolution,
     )
 
     cfg = load_config(args.config)
-    # a ``seeds`` list rebuilds the queue once per model seed
+    # a ``seeds`` list rebuilds the queue once per model seed, and a ``resolutions``
+    # list does so at every Leiden resolution
     runner = build_alert_queue_multiseed if cfg.get("seeds") else build_alert_queue
+    if cfg.get("resolutions"):
+        runner = run_queue_resolution
     summary = runner(cfg)
     print(json.dumps(summary, indent=2))
     return 0

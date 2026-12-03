@@ -1,0 +1,26 @@
+# The queue of transaction groups built from the scores of B3, for a comparison
+# with the queue of the calibrated fusion (alert_queue_elliptic_pp_ensemble_multiseed.yaml).
+# B3 is trained on steps 1-29 (baselines_elliptic_pp_calib_multiseed.yaml), so that
+# steps 30-34 can calibrate its scores out of sample, as they do for the other scores.
+# One file per seed holds the scores of steps 30-49. The calibration uses the steps
+# after `loss_end` up to `train_end`, and the queue uses those from `test_start`.
+# The groups and all other settings are those of the published queue.
+dataset: elliptic_pp
+domain: financial
+store_root: data/interim
+seeds: [0, 1, 2, 3, 4]
+scores_root: eval_outputs/elliptic_pp/baselines_calib_multiseed
+scores_file: scores/b3_xgb_graph.parquet
+output_dir: eval_outputs/elliptic_pp/alert_queue_b3_multiseed
+model_run_id: b3_cal
+seed: 0
+
+split:
+  loss_end: 29
+  train_end: 34
+  test_start: 35
+
+resolution: 1.0
+min_community_size: 2
+top_p: 0.25
+budgets: [50, 100, 200]

@@ -1,0 +1,32 @@
+# How the resolution of the Leiden step changes the queue of transaction groups.
+# The published queue uses a resolution of 1. Groups of more than 100 members leave
+# the queue, and at this setting they hold most of the confirmed illicit
+# transactions. The study repeats the queue at other resolutions for two sources of
+# scores, the calibrated fusion and B3, and keeps every other setting. It is a
+# sensitivity analysis on the test window. No setting is chosen from it.
+# Needs ensemble_elliptic_pp_multiseed.yaml and baselines_elliptic_pp_calib_multiseed.yaml.
+dataset: elliptic_pp
+domain: financial
+store_root: data/interim
+output_dir: eval_outputs/elliptic_pp/queue_resolution
+resolutions: [0.5, 1, 2, 5, 10, 20, 50]
+seeds: [0, 1, 2, 3, 4]
+seed: 0
+
+split:
+  loss_end: 29
+  train_end: 34
+  test_start: 35
+
+sources:
+  fusion:
+    scores_root: eval_outputs/elliptic_pp/ensemble_multiseed
+    scores_file: scores_ensemble_calibrated.parquet
+    precalibrated: true
+  b3:
+    scores_root: eval_outputs/elliptic_pp/baselines_calib_multiseed
+    scores_file: scores/b3_xgb_graph.parquet
+
+min_community_size: 2
+top_p: 0.25
+budgets: [50, 100, 200]

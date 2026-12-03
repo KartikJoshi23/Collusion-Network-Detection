@@ -219,8 +219,9 @@ def unit_precision(spec: dict[str, Any]) -> dict[str, Any]:
     the unit and in the treatment of unlabeled items. This function reports both
     units under both treatments: ``nodes_labeled`` and ``groups_labeled`` leave
     unlabeled items out, ``nodes_all`` and ``groups_all`` count them as misses.
-    ``groups_all`` is the precision of the queue. ``groups_labeled_share`` is the
-    expected share of groups with a labeled member among the first k.
+    ``groups_all`` is the precision of the queue. ``nodes_labeled_share`` and
+    ``groups_labeled_share`` are the expected shares of labeled nodes, and of groups
+    with a labeled member, among the first k.
 
     ``scores``, ``alerts`` and ``labels`` are path templates with ``{seed}``;
     ``labels`` holds every node of the scored window, also the unlabeled ones."""
@@ -245,6 +246,9 @@ def unit_precision(spec: dict[str, Any]) -> dict[str, Any]:
                 node_hit[node_known], node_score[node_known], k
             )
             row[f"nodes_all@{k}"] = precision_at_k(node_hit, node_score, k)
+            row[f"nodes_labeled_share@{k}"] = precision_at_k(
+                node_known.astype(np.int8), node_score, k
+            )
             row[f"groups_labeled@{k}"] = precision_at_k(
                 group_hit[group_known], group_score[group_known], k
             )

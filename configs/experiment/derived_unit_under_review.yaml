@@ -13,3 +13,10 @@ items:
     labels: eval_outputs/elliptic_pp/alert_queue_ensemble_multiseed/seed_{seed}/labels_test_window.parquet
     seeds: [0, 1, 2, 3, 4]
     budgets: [50, 100, 200]
+  elliptic_transactions_b3:
+    op: unit_precision
+    scores: eval_outputs/elliptic_pp/alert_queue_b3_multiseed/seed_{seed}/scores_calibrated.parquet
+    alerts: eval_outputs/elliptic_pp/alert_queue_b3_multiseed/seed_{seed}/alerts.parquet
+    labels: eval_outputs/elliptic_pp/alert_queue_b3_multiseed/seed_{seed}/labels_test_window.parquet
+    seeds: [0, 1, 2, 3, 4]
+    budgets: [50, 100, 200]

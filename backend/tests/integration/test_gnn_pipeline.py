@@ -9,7 +9,10 @@ import polars as pl
 import pytest
 from collusiongraph.schema import GraphStore
 from collusiongraph.training import build_alert_queue, train_gnn
-from collusiongraph.training.alert_queue import build_alert_queue_multiseed
+from collusiongraph.training.alert_queue import (
+    build_alert_queue_multiseed,
+    run_queue_resolution,
+)
 
 pytestmark = pytest.mark.integration
 
@@ -196,6 +199,106 @@ def test_multiseed_queue_matches_single_queues(tmp_path) -> None:
     risk = direct["risk_score"].to_list()
     assert row["n_tied_at_top"] == risk.count(max(risk))
     assert (tmp_path / "queues" / "queue_multiseed.json").is_file()
+
+
+def _random_scores(store: GraphStore, seed: int, t_from: int) -> pl.DataFrame:
+    """Random scores for every node first seen at ``t_from`` or later."""
+    nodes = store.read("toyfin", "nodes").filter(pl.col("time_first_seen") >= t_from)
+    rng = np.random.default_rng(seed)
+    return nodes.select("node_id").with_columns(pl.Series("score", rng.random(nodes.height)))
+
+
+def test_queue_from_one_scores_file(tmp_path) -> None:
+    """The baselines write one file that covers the validation and the test window.
+    Splitting it by time must give the queue of the two files a GNN writes."""
+    store = synthetic_financial_store(tmp_path)
+    scores = _random_scores(store, 3, t_from=3)
+    times = store.read("toyfin", "nodes").select("node_id", "time_first_seen")
+    two, one = tmp_path / "two", tmp_path / "one"
+    for folder in (two, one):
+        folder.mkdir()
+    timed = scores.join(times, on="node_id")
+    for name, window in (
+        ("scores_val", pl.col("time_first_seen") == 3),
+        ("scores_test", pl.col("time_first_seen") >= 5),
+    ):
+        timed.filter(window).select("node_id", "score").write_parquet(two / f"{name}.parquet")
+    scores.write_parquet(one / "b3.parquet")
+    common = {
+        "dataset": "toyfin",
+        "domain": "financial",
+        "store_root": str(store.root),
+        "split": {"loss_end": 2, "train_end": 3, "test_start": 5},
+        "budgets": [2],
+        "model_run_id": "q",
+    }
+    results = {}
+    for folder, extra in ((two, {}), (one, {"scores_file": "b3.parquet"})):
+        out = folder / "alerts"
+        build_alert_queue({**common, **extra, "scores_dir": str(folder), "output_dir": str(out)})
+        results[folder.name] = {
+            "alerts": pl.read_parquet(out / "alerts.parquet").drop("created_at"),
+            "scores": pl.read_parquet(out / "scores_calibrated.parquet").sort("node_id"),
+        }
+    assert results["one"]["alerts"].equals(results["two"]["alerts"])
+    assert results["one"]["scores"].equals(results["two"]["scores"])
+    # calibrated scores of the test window only
+    test_ids = timed.filter(pl.col("time_first_seen") >= 5)["node_id"].sort()
+    assert results["one"]["scores"]["node_id"].equals(test_ids)
+
+
+def test_queue_resolution_rows_match_single_queues(tmp_path) -> None:
+    """One row per resolution, and every source ranks the same groups in a row."""
+    store = synthetic_financial_store(tmp_path)
+    for name, offset in (("first", 0), ("second", 10)):
+        for s in (0, 1):
+            folder = tmp_path / name / f"seed_{s}"
+            folder.mkdir(parents=True)
+            _random_scores(store, offset + s, t_from=5).write_parquet(folder / "s.parquet")
+    common = {
+        "dataset": "toyfin",
+        "domain": "financial",
+        "store_root": str(store.root),
+        "split": {"test_start": 5},
+        "seeds": [0, 1],
+        "budgets": [2],
+        "precalibrated": True,
+        "scores_file": "s.parquet",
+        "alert_unit": {"max_members": 8},
+    }
+    report = run_queue_resolution(
+        {
+            **common,
+            "resolutions": [0.01, 4.0],
+            "sources": {
+                name: {"scores_root": str(tmp_path / name)} for name in ("first", "second")
+            },
+            "output_dir": str(tmp_path / "study"),
+        }
+    )
+    assert [row["resolution"] for row in report["rows"]] == [0.01, 4.0]
+    coarse, fine = report["rows"]
+    # at a very low resolution every chain of eight accounts is one group
+    assert (coarse["n_communities"], coarse["median_members"]) == (2, 8.0)
+    assert fine["n_communities"] > 2
+    assert fine["median_members"] < 8
+    assert coarse["reach"] == {
+        "n_hits": 1,
+        "n_illicit": 4,
+        "n_illicit_in_queue": 4,
+        "share": 1.0,
+    }
+    direct = build_alert_queue_multiseed(
+        {
+            **common,
+            "resolution": 4.0,
+            "scores_root": str(tmp_path / "second"),
+            "output_dir": str(tmp_path / "direct"),
+        }
+    )
+    assert fine["sources"]["second"] == direct["aggregate"]
+    assert fine["n_alerts"] == direct["per_seed"][0]["n_alerts"]
+    assert (tmp_path / "study" / "queue_resolution.json").is_file()
 
 
 def test_market_test_group_queue(tmp_path) -> None:
