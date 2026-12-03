@@ -191,7 +191,8 @@ def fig_selection(search: dict[str, Any] | None = None) -> None:
     variants = [
         _arm(f"{root}{s}_multiseed/multiseed.json") for s in ("", "_do", "_ls", "_wd", "_es")
     ]
-    variants += [(float(c["val_auc_pr_mean"]), float(c["auc_pr_mean"])) for c in curve[1:]]
+    key = "val_auc_pr_flipped_labels_mean"
+    variants += [(float(c[key]), float(c["auc_pr_mean"])) for c in curve[1:]]
 
     fig, axes = plt.subplots(
         1,

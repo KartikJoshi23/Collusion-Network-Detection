@@ -602,7 +602,7 @@ def fig_label_noise() -> None:
     rates = [c["rate"] * 100 for c in curve]
     test = [c["auc_pr_mean"] for c in curve]
     sd = [c["auc_pr_std"] for c in curve]
-    val = [c["val_auc_pr_mean"] for c in curve]
+    val = [c["val_auc_pr_flipped_labels_mean"] for c in curve]
 
     fig, ax = plt.subplots(figsize=(SINGLE, 2.6))
     ax.errorbar(

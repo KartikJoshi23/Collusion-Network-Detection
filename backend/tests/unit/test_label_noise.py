@@ -1,6 +1,7 @@
 """Label-noise robustness machinery tests (§7 step 29 iv): flip semantics,
 leakage safety (evaluation labels untouched — pinned via prevalence
-invariance), curve-runner mechanics on a scripted trainer."""
+invariance), curve-runner mechanics on a scripted trainer, and validation
+measured on the original labels rather than on the flipped ones."""
 
 import json
 from pathlib import Path
@@ -9,6 +10,7 @@ import numpy as np
 import polars as pl
 import pytest
 from collusiongraph.training import apply_label_noise, run_label_noise, train_gnn
+from sklearn.metrics import average_precision_score
 
 from .test_multiseed import tiny_store
 
@@ -148,6 +150,10 @@ class TestCurveRunner:
             }
             out = Path(cfg["output_dir"])
             out.mkdir(parents=True, exist_ok=True)
+            # validation nodes of tiny_store: acct:tr2 and acct:tr5 are illicit
+            pl.DataFrame(
+                {"node_id": ["acct:tr2", "acct:tr5", "acct:tr8"], "score": [0.9, 0.8, 0.1]}
+            ).write_parquet(out / "scores_val.parquet")
             (out / "run.json").write_text(json.dumps(record), encoding="utf-8")
             return record
 
@@ -160,6 +166,7 @@ class TestCurveRunner:
         self._script_trainer(monkeypatch, calls)
         cfg = {
             "dataset": "toyfin",
+            "store_root": str(tiny_store(tmp_path).root),
             "label_noise_curve": True,
             "rates": [0.0, 0.1],
             "seeds": [0, 1],
@@ -170,8 +177,14 @@ class TestCurveRunner:
         report = run_label_noise(cfg)
         assert calls == [(0.0, 0), (0.0, 1), (0.1, 0), (0.1, 1)]
         assert [c["rate"] for c in report["curve"]] == [0.0, 0.1]
-        clean = report["curve"][0]
+        clean, noisy = report["curve"]
         assert clean["auc_pr_mean"] == pytest.approx(np.mean([0.8, 0.81]))
+        # the stored validation scores rank both illicit nodes first, so
+        # validation on the original labels is perfect at every rate, whatever
+        # the run recorded on its flipped labels
+        assert noisy["val_auc_pr_flipped_labels_mean"] == pytest.approx(0.8)
+        assert noisy["val_auc_pr_original_labels_per_seed"] == [1.0, 1.0]
+        assert noisy["val_auc_pr_original_labels_mean"] == 1.0
         assert (tmp_path / "noise_curve.json").is_file()
         # resume: a second invocation retrains NOTHING
         report2 = run_label_noise(cfg)
@@ -190,10 +203,51 @@ class TestCurveRunner:
             run_label_noise(
                 {
                     "dataset": "toyfin",
+                    "store_root": str(tiny_store(tmp_path).root),
                     "label_noise_curve": True,
                     "rates": [0.1],
                     "seeds": [0],
                     "budgets": [4],
+                    "output_dir": str(tmp_path),
+                }
+            )
+
+    def test_validation_is_reported_on_the_original_labels(self, tmp_path) -> None:
+        """Regression pin for the article: early stopping sees flipped labels, so
+        the reported validation score must be recomputed on the stored ones."""
+        store = tiny_store(tmp_path)
+        report = run_label_noise(
+            {
+                **TRAIN_CFG,
+                "store_root": str(store.root),
+                "label_noise_curve": True,
+                "rates": [0.0, 0.4],
+                "seeds": [0],
+                "output_dir": str(tmp_path / "curve"),
+            }
+        )
+        clean, noisy = report["curve"]
+        assert clean["val_auc_pr_original_labels_mean"] == pytest.approx(
+            clean["val_auc_pr_flipped_labels_mean"]
+        )
+        run_dir = tmp_path / "curve" / "rate_0.4_seed_0"
+        run = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+        assert noisy["val_auc_pr_flipped_labels_mean"] == pytest.approx(run["best_val_auc_pr"])
+        stored = store.read("toyfin", "labels").select("node_id", "label")
+        frame = pl.read_parquet(run_dir / "scores_val.parquet").join(stored, on="node_id")
+        expected = average_precision_score(
+            (frame["label"] == "illicit").to_numpy(), frame["score"].to_numpy()
+        )
+        assert noisy["val_auc_pr_original_labels_mean"] == pytest.approx(expected)
+
+    def test_as_of_label_policies_are_refused(self, tmp_path) -> None:
+        with pytest.raises(ValueError, match="static train-label policy"):
+            run_label_noise(
+                {
+                    "dataset": "toyfin",
+                    "label_noise_curve": True,
+                    "rates": [0.1],
+                    "train_label_policy": "mendeley_as_of",
                     "output_dir": str(tmp_path),
                 }
             )

@@ -365,14 +365,16 @@ def label_noise(root: Path) -> Table:
         [
             f"{c['rate']:.0%}",
             _ms(c["auc_pr_mean"], c["auc_pr_std"]),
-            f"{c['val_auc_pr_mean']:.4f}",
+            f"{c['val_auc_pr_original_labels_mean']:.4f}",
         ]
         for c in sorted(payload["curve"], key=lambda c: c["rate"])
     ]
     return (
         ["Train-label flip rate", "Test AUC-PR", "Validation AUC-PR"],
         rows,
-        f"Label-noise robustness (GATv2-focal, {len(payload['seeds'])} seeds per rate).",
+        f"Label-noise robustness (GATv2-focal, {len(payload['seeds'])} seeds per rate). The "
+        "labels of the training and validation steps are flipped; test and validation AUC-PR "
+        "are measured on the original labels.",
     )
 
 
@@ -390,27 +392,14 @@ def regularisers(root: Path) -> Table:
 
     The clean row is the headline campaign. Every other row changes one
     setting; the last column counts seeds whose test AUC-PR beats the clean
-    run of the same seed. Validation is a mean, as in the label-noise figure
-    and table."""
+    run of the same seed. Validation is a mean on the original labels, as in
+    the label-noise figure and table."""
     from statistics import mean, stdev
 
     base = "eval_outputs/elliptic_pp"
     # load every artifact first, so a missing one skips the table before any row
     clean = _load(root, f"{base}/gnn_gatv2_focal_multiseed/multiseed.json")
     curve = _load(root, f"{base}/label_noise_curve_5seed/noise_curve.json")
-    noisy = {
-        point["rate"]: [
-            (
-                s,
-                _load(
-                    root, f"{base}/label_noise_curve_5seed/rate_{point['rate']}_seed_{s}/run.json"
-                ),
-            )
-            for s in curve["seeds"]
-        ]
-        for point in curve["curve"]
-        if point["rate"] != 0.0
-    }
     arms = [(label, _load(root, f"{base}/{d}/multiseed.json")) for label, d in _REGULARISER_ARMS]
     clean_test = {r["seed"]: r["auc_pr"] for r in clean["per_seed"]}
 
@@ -429,9 +418,12 @@ def regularisers(root: Path) -> Table:
         return [(r["seed"], r["auc_pr"], r["best_val_auc_pr"]) for r in payload["per_seed"]]
 
     rows = [row("Clean labels (headline)", per_seed(clean), compare=False)]
-    for rate in sorted(noisy):
-        runs = [(s, r["node_level"]["auc_pr"], r["best_val_auc_pr"]) for s, r in noisy[rate]]
-        rows.append(row(f"Label noise {rate:.0%}", runs))
+    for point in sorted(curve["curve"], key=lambda c: c["rate"]):
+        if point["rate"] == 0.0:
+            continue  # the same runs as the headline row
+        tests, vals = point["auc_pr_per_seed"], point["val_auc_pr_original_labels_per_seed"]
+        runs = list(zip(curve["seeds"], tests, vals, strict=True))
+        rows.append(row(f"Label noise {point['rate']:.0%}", runs))
     rows += [row(label, per_seed(payload)) for label, payload in arms]
     return (
         ["Arm", "Test AUC-PR", "Validation AUC-PR", "Seeds above clean"],
@@ -440,7 +432,8 @@ def regularisers(root: Path) -> Table:
         "test mean ± SD, validation mean). Each arm changes one setting of the headline run. "
         "The last column counts "
         "seeds whose test AUC-PR beats the clean run of the same seed. The window arm "
-        "validates on steps 32–34, so its validation column is not comparable.",
+        "validates on steps 32–34, so its validation column is not comparable. Validation "
+        "of the noise rows is measured on the original labels.",
     )
 
 

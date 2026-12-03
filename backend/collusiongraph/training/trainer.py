@@ -154,7 +154,9 @@ def train_gnn(config: dict[str, Any] | str | Path) -> dict[str, Any]:
     history = load_label_history(store, dataset, label_policy)
     train_labels = resolve_train_labels(label_policy, labels, t_edges, train_end, history)
     # §7 step 29 (iv): optional supervision-noise injection — TRAIN labels only
-    # (loss AND val pools live with the noise; evaluation reads stored labels)
+    # (loss AND val pools live with the noise; evaluation reads stored labels).
+    # best_val_auc_pr of such a run is measured on the flipped labels;
+    # run_label_noise reports validation on the original ones
     noise_cfg = cfg.get("label_noise")
     n_flipped = 0
     if noise_cfg is not None:

@@ -274,7 +274,12 @@ def revision_tree(tmp_path: Path) -> Path:
     curve = {
         "seeds": [0, 1, 2],
         "curve": [
-            {"rate": 0.0, "auc_pr_mean": 0.4827, "auc_pr_std": 0.0616, "val_auc_pr_mean": 0.9418}
+            {
+                "rate": 0.0,
+                "auc_pr_mean": 0.4827,
+                "auc_pr_std": 0.0616,
+                "val_auc_pr_original_labels_mean": 0.9418,
+            }
         ],
     }
     _write(tmp_path, "eval_outputs/elliptic_pp/label_noise_curve/noise_curve.json", curve)
@@ -410,7 +415,13 @@ def test_label_noise_prefers_the_five_seed_curve(tmp_path) -> None:
         {
             "seeds": [0, 1, 2, 3, 4],
             "curve": [
-                {"rate": 0.0, "auc_pr_mean": 0.4729, "auc_pr_std": 0.0525, "val_auc_pr_mean": 0.94}
+                {
+                    "rate": 0.0,
+                    "auc_pr_mean": 0.4729,
+                    "auc_pr_std": 0.0525,
+                    "val_auc_pr_original_labels_mean": 0.94,
+                    "val_auc_pr_flipped_labels_mean": 0.94,
+                }
             ],
         },
     )
@@ -421,6 +432,8 @@ def test_label_noise_prefers_the_five_seed_curve(tmp_path) -> None:
 
 
 def test_regularisers_table_counts_seed_wins(tmp_path) -> None:
+    """The noise rows must show validation on the original labels. The flipped
+    value is in the fixture as well and must not appear in the table."""
     base = "eval_outputs/elliptic_pp"
     clean = [0.50, 0.40, 0.45, 0.42, 0.48]
 
@@ -441,18 +454,21 @@ def test_regularisers_table_counts_seed_wins(tmp_path) -> None:
         {
             "seeds": [0, 1, 2, 3, 4],
             "curve": [
-                {"rate": r, "auc_pr_mean": 0.5, "auc_pr_std": 0.05, "val_auc_pr_mean": 0.9}
-                for r in (0.0, 0.2)
+                {
+                    "rate": 0.2,
+                    "auc_pr_per_seed": [0.60, 0.62, 0.58, 0.40, 0.61],
+                    "val_auc_pr_original_labels_per_seed": [0.86] * 5,
+                    "val_auc_pr_flipped_labels_mean": 0.57,
+                },
+                {
+                    "rate": 0.0,
+                    "auc_pr_per_seed": clean,
+                    "val_auc_pr_original_labels_per_seed": [0.94] * 5,
+                    "val_auc_pr_flipped_labels_mean": 0.94,
+                },
             ],
         },
     )
-    noisy = [0.60, 0.62, 0.58, 0.40, 0.61]
-    for s, a in enumerate(noisy):
-        _write(
-            tmp_path,
-            f"{base}/label_noise_curve_5seed/rate_0.2_seed_{s}/run.json",
-            {"node_level": {"auc_pr": a}, "best_val_auc_pr": 0.57},
-        )
     for folder in ("ls", "wd", "do", "es", "valwin"):
         _write(
             tmp_path,
@@ -462,7 +478,9 @@ def test_regularisers_table_counts_seed_wins(tmp_path) -> None:
     # the builder alone: the minimal fixture does not feed the other tables
     md = to_markdown(*regularisers(tmp_path))
     assert "| Clean labels (headline) | 0.4500 ± 0.0412 | 0.9400 | — |" in md
-    assert "| Label noise 20% | 0.5620 ± 0.0918 | 0.5700 | 4/5 |" in md
+    assert "| Label noise 20% | 0.5620 ± 0.0918 | 0.8600 | 4/5 |" in md
+    assert "0.5700" not in md
+    assert "Label noise 0%" not in md
     assert "| Dropout 0.5 | 0.4400 ± 0.0412 | 0.9300 | 0/5 |" in md
 
 

@@ -21,8 +21,11 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import polars as pl
 
 from collusiongraph.eval import load_config
+from collusiongraph.eval.metrics import auc_pr, confirmed_node_vectors
+from collusiongraph.schema import GraphStore
 
 from .baseline_run import run_baselines
 from .trainer import train_gnn
@@ -296,12 +299,26 @@ def run_ensemble_multiseed(config: dict[str, Any] | str | Path) -> dict[str, Any
     return summary
 
 
+def _val_auc_pr_on_original_labels(run_dir: Path, labels: pl.DataFrame) -> float:
+    """AUC-PR of a run's stored validation scores on the labels without flips."""
+    scores = pl.read_parquet(run_dir / "scores_val.parquet")
+    return auc_pr(*confirmed_node_vectors(scores, labels))["auc_pr"]
+
+
 def run_label_noise(config: dict[str, Any] | str | Path) -> dict[str, Any]:
     """§7 step 29 (iv): label-noise robustness curve — ``rates:`` × ``seeds:``,
     each point an ordinary ``train_gnn`` run with ``label_noise`` injected
     (TRAIN labels only; evaluation reads stored labels — pinned by test).
     Resumable exactly like ``run_multiseed``; aggregates mean ± std AUC-PR per
-    rate into ``noise_curve.json``. Include rate 0.0 as the clean anchor."""
+    rate into ``noise_curve.json``. Include rate 0.0 as the clean anchor.
+
+    The trainer flips the labels of the validation nodes too, because a
+    supervisor with noisy labels has no clean ones to stop on. A run's
+    ``best_val_auc_pr`` is therefore measured on altered labels and says little
+    about the model. The curve keeps it as ``val_auc_pr_flipped_labels_mean``
+    and reports validation on the original labels beside it, computed from the
+    stored validation scores. Re-running a finished config retrains nothing and
+    rewrites the summary."""
     cfg = load_config(config)
     if not cfg.get("label_noise_curve"):
         raise ValueError("run_label_noise expects a config with label_noise_curve: true")
@@ -317,6 +334,10 @@ def run_label_noise(config: dict[str, Any] | str | Path) -> dict[str, Any]:
         for k, v in cfg.items()
         if k not in ("label_noise_curve", "rates", "seeds", "seed", "output_dir", "label_noise")
     }
+
+    if cfg.get("train_label_policy", "static") != "static":
+        raise ValueError("the label-noise curve needs the static train-label policy")
+    labels = GraphStore(cfg.get("store_root", "data/interim")).read(cfg["dataset"], "labels")
 
     curve: list[dict[str, Any]] = []
     for rate in rates:
@@ -345,6 +366,10 @@ def run_label_noise(config: dict[str, Any] | str | Path) -> dict[str, Any]:
                 )
             )
         aucs = [r["node_level"]["auc_pr"] for r in records]
+        vals = [
+            _val_auc_pr_on_original_labels(out_root / f"rate_{rate}_seed_{s}", labels)
+            for s in seeds
+        ]
         curve.append(
             {
                 "rate": rate,
@@ -352,7 +377,11 @@ def run_label_noise(config: dict[str, Any] | str | Path) -> dict[str, Any]:
                 "auc_pr_per_seed": aucs,
                 "auc_pr_mean": float(np.mean(aucs)),
                 "auc_pr_std": float(np.std(aucs, ddof=1)) if len(aucs) > 1 else 0.0,
-                "val_auc_pr_mean": float(np.mean([r["best_val_auc_pr"] for r in records])),
+                "val_auc_pr_original_labels_per_seed": vals,
+                "val_auc_pr_original_labels_mean": float(np.mean(vals)),
+                "val_auc_pr_flipped_labels_mean": float(
+                    np.mean([r["best_val_auc_pr"] for r in records])
+                ),
             }
         )
 

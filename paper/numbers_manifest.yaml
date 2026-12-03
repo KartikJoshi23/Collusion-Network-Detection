@@ -186,8 +186,8 @@ numbers:
       - {id: r10_sd, v: "0.0456", key: curve.2.auc_pr_std}
       - {id: r20, v: "0.5507", key: curve.3.auc_pr_mean}
       - {id: r20_sd, v: "0.0690", key: curve.3.auc_pr_std}
-      - {id: val_clean, v: "0.9380", key: curve.0.val_auc_pr_mean}
-      - {id: val_r20, v: "0.5642", key: curve.3.val_auc_pr_mean}
+      - {id: val_clean, v: "0.9380", key: curve.0.val_auc_pr_flipped_labels_mean}
+      - {id: val_r20, v: "0.5642", key: curve.3.val_auc_pr_flipped_labels_mean}
   - id: label_noise_windows
     file: eval_outputs/derived/derived_numbers.json
     fmt: "{:.3f}"
@@ -233,8 +233,8 @@ numbers:
     items:
       - {id: r5, v: "0.5493", key: curve.1.auc_pr_mean}
       - {id: r5_sd, v: "0.0870", key: curve.1.auc_pr_std}
-      - {id: r5_val, v: "0.7735", key: curve.1.val_auc_pr_mean}
-      - {id: r10_val, v: "0.6832", key: curve.2.val_auc_pr_mean}
+      - {id: r5_val, v: "0.7735", key: curve.1.val_auc_pr_flipped_labels_mean}
+      - {id: r10_val, v: "0.6832", key: curve.2.val_auc_pr_flipped_labels_mean}
   - id: reg_wd_window
     v: "0.659"
     fmt: "{:.3f}"
