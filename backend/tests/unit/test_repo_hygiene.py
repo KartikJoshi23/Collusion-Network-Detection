@@ -6,8 +6,6 @@ Raw data and secrets must never be committable. These tests read the actual
 
 from pathlib import Path
 
-import pytest
-
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
@@ -67,23 +65,15 @@ def test_repro_map_matches_configs() -> None:
     ), f"repro map references configs that do not exist: {sorted(phantom_in_doc)}"
 
 
-MANUSCRIPTS = (
-    "collusiongraph_paper.tex",
-    "collusiongraph_paper_springer.tex",
-    "ojcs/collusiongraph_ojcs_supplement.tex",
-)
-
-
-@pytest.mark.parametrize("manuscript", MANUSCRIPTS)
-def test_paper_appendix_configs_exist(manuscript: str) -> None:
-    """Journal revision: the paper's number-to-config map (Appendix A, or Section S1
-    of the OJ-CS supplement) may only name configs that exist, so the printed map
-    cannot rot either. Config names may be split across \\texttt{} pieces to fit the
-    column; a trailing ``*`` matches a family (e.g. ``label_efficiency_*``). Every
-    table of the section is read."""
+def test_supplement_names_only_existing_configs() -> None:
+    """The article's number-to-config map (Section S1 of the supplement) may only
+    name configs that exist, so the printed map cannot rot. Config names may be
+    split across \texttt{} pieces to fit the column; a trailing ``*`` matches a
+    family (e.g. ``label_efficiency_*``). Every table of the section is read."""
     import re
 
-    tex = (REPO_ROOT / "paper" / manuscript).read_text(encoding="utf-8")
+    path = REPO_ROOT / "paper" / "ojcs" / "collusiongraph_ojcs_supplement.tex"
+    tex = path.read_text(encoding="utf-8")
     start = tex.index("section{Number-to-Config Map}")
     end = tex.index(r"\section", start)
     assert re.search(r"\\end\{table\*?\}", tex[start:end]), "configuration table not closed"
@@ -103,29 +93,34 @@ def test_paper_appendix_configs_exist(manuscript: str) -> None:
         for n in named
         if not (n in on_disk or (n.endswith("*") and any(c.startswith(n[:-1]) for c in on_disk)))
     ]
-    assert not phantom, f"{manuscript} names configs that do not exist: {phantom}"
+    assert not phantom, f"the supplement names configs that do not exist: {phantom}"
 
 
-def test_springer_version_is_generated_from_the_ieee_source() -> None:
-    """Journal revision: the Springer Nature version is generated from the IEEE
-    source by scripts/paper_to_springer.py. A hand edit to either file, without
-    regenerating, would let the two versions drift; this test catches it."""
+def test_reference_lists_are_generated_from_the_source() -> None:
+    """The two reference lists are written by scripts/ojcs_references.py. A new
+    citation without a rerun, a hand edit to a list, or a citation without an
+    entry fails here, and so does an entry that nothing cites."""
     import importlib.util
 
     spec = importlib.util.spec_from_file_location(
-        "paper_to_springer", REPO_ROOT / "scripts" / "paper_to_springer.py"
+        "ojcs_references", REPO_ROOT / "scripts" / "ojcs_references.py"
     )
-    assert spec and spec.loader
-    converter = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(converter)
-    source = (REPO_ROOT / "paper" / "collusiongraph_paper.tex").read_text(encoding="utf-8")
-    committed = (REPO_ROOT / "paper" / "collusiongraph_paper_springer.tex").read_text(
-        encoding="utf-8"
-    )
-    assert converter.convert(source) == committed.replace("\r\n", "\n"), (
-        "paper/collusiongraph_paper_springer.tex is out of date: run "
-        "`uv run python scripts/paper_to_springer.py`"
-    )
+    assert spec is not None and spec.loader is not None
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    entries = tool.source_entries(tool.SOURCE.read_text(encoding="utf-8"))
+    cited: set[str] = set()
+    for manuscript, output in tool.TARGETS.items():
+        order = tool.citation_order((tool.OJCS / manuscript).read_text(encoding="utf-8"))
+        cited.update(order)
+        committed = (tool.OJCS / output).read_text(encoding="utf-8")
+        assert tool.build(order, entries) == committed, (
+            f"paper/ojcs/{output} is out of date: run " "`uv run python scripts/ojcs_references.py`"
+        )
+    assert set(entries) == cited, f"never cited: {sorted(set(entries) - cited)}"
+    checked = (tool.OJCS / "references_check.md").read_text(encoding="utf-8")
+    unchecked = [key for key in sorted(entries) if f"| `{key}` |" not in checked]
+    assert not unchecked, f"no row in references_check.md: {unchecked}"
 
 
 def test_demo_queues_come_from_committed_configs() -> None:

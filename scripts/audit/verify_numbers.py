@@ -1,21 +1,17 @@
 """Check every result number in the paper against the artifact that holds it.
 
-Reads ``paper/numbers_manifest.yaml``. Each entry names the printed value, the
-artifact file (JSON, under the repository root), a key path into it and the
-format used to print it. The checker recomputes the printed string from the
-artifact and confirms that the string appears in the manuscript. It then lists
-every decimal number in the manuscript body that no entry and no allowlist
-item explains.
+Reads ``paper/ojcs/numbers_manifest.yaml``. The manifest names the files it
+covers (``tex``: the article and its supplement, read as one text). Each entry
+names the printed value, the artifact file (JSON, under the repository root), a
+key path into it and the format used to print it. The checker recomputes the
+printed string from the artifact and confirms that the string appears in the
+text. It then lists every decimal number in the text that no entry and no
+allowlist item explains.
 
 Key paths are dot-separated. ``*`` matches every key of a mapping or every
 item of a list, and ``reduce`` (min, max, mean, sum, count) folds the matches
 to one value. ``op`` combines the value with a second source ``b`` (sub, div,
 add). ``scale`` multiplies the result (for example 100 for a percentage).
-
-A manifest may name the files it covers (``tex``, read as one text) and another
-manifest that it builds on (``extends``). An inherited entry is checked only when
-its value is printed, because a later version may leave results out. The
-allowlist is never inherited.
 
 Usage::
 
@@ -125,28 +121,19 @@ def expand(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
-def load_entries(manifest_path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """The manifest and its entries; inherited entries carry ``inherited``."""
+def check(manifest_path: Path) -> tuple[list[str], list[str]]:
+    """Failures and unlisted numbers of the files that the manifest names."""
     manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
-    entries = expand(manifest["numbers"])
-    if "extends" in manifest:
-        _, base = load_entries(manifest_path.parent / manifest["extends"])
-        entries += [{**entry, "inherited": True} for entry in base]
-    return manifest, entries
-
-
-def check(manifest_path: Path, tex_paths: Path | list[Path]) -> tuple[list[str], list[str]]:
-    manifest, entries = load_entries(manifest_path)
-    paths = [tex_paths] if isinstance(tex_paths, Path) else tex_paths
-    body = "\n".join(manuscript_body(p.read_text(encoding="utf-8")) for p in paths)
+    body = "\n".join(
+        manuscript_body((manifest_path.parent / name).read_text(encoding="utf-8"))
+        for name in manifest["tex"]
+    )
     present = NUMBER.findall(body)
     cache: dict[str, Any] = {}
     failures: list[str] = []
     explained: set[str] = set()
-    for entry in entries:
+    for entry in expand(manifest["numbers"]):
         printed = str(entry["v"])
-        if entry.get("inherited") and printed not in present:
-            continue
         try:
             got = str(entry.get("fmt", "{:.4f}")).format(compute(entry, cache))
             if got.startswith("-") and float(got) == 0:
@@ -165,39 +152,20 @@ def check(manifest_path: Path, tex_paths: Path | list[Path]) -> tuple[list[str],
     return failures, unlisted
 
 
-MANUSCRIPTS = ("collusiongraph_paper.tex", "collusiongraph_paper_springer.tex")
-OJCS_MANIFEST = REPO / "paper" / "ojcs" / "numbers_manifest.yaml"
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--manifest", default=str(REPO / "paper" / "numbers_manifest.yaml"))
     parser.add_argument(
-        "--tex",
-        action="append",
-        help="manuscript to check (repeatable); default: the IEEE, Springer and OJ-CS versions",
+        "--manifest", default=str(REPO / "paper" / "ojcs" / "numbers_manifest.yaml")
     )
     parser.add_argument("--strict", action="store_true", help="fail on unlisted numbers too")
     args = parser.parse_args()
-    jobs: list[tuple[Path, list[Path]]] = [
-        (Path(args.manifest), [Path(tex)])
-        for tex in args.tex
-        or [REPO / "paper" / n for n in MANUSCRIPTS if (REPO / "paper" / n).is_file()]
-    ]
-    if not args.tex and OJCS_MANIFEST.is_file():  # the article and its supplement
-        names = yaml.safe_load(OJCS_MANIFEST.read_text(encoding="utf-8"))["tex"]
-        jobs.append((OJCS_MANIFEST, [OJCS_MANIFEST.parent / n for n in names]))
-    bad = False
-    for manifest, texs in jobs:
-        failures, unlisted = check(manifest, texs)
-        print(f"== {' + '.join(p.name for p in texs)}")
-        for line in failures:
-            print(f"FAIL  {line}")
-        if unlisted:
-            print(f"UNLISTED ({len(unlisted)}): {' '.join(unlisted)}")
-        print(f"{len(failures)} failure(s), {len(unlisted)} unlisted number(s)")
-        bad = bad or bool(failures) or (args.strict and bool(unlisted))
-    return 1 if bad else 0
+    failures, unlisted = check(Path(args.manifest))
+    for line in failures:
+        print(f"FAIL  {line}")
+    if unlisted:
+        print(f"UNLISTED ({len(unlisted)}): {' '.join(unlisted)}")
+    print(f"{len(failures)} failure(s), {len(unlisted)} unlisted number(s)")
+    return 1 if failures or (args.strict and unlisted) else 0
 
 
 if __name__ == "__main__":
