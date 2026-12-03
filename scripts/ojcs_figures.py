@@ -353,7 +353,7 @@ def fig_timestep() -> None:
     g_mean_a, g_sd_a = np.array(g_mean), np.array(g_sd)
     b_mean_a, b_sd_a = np.array(b_mean), np.array(b_sd)
 
-    fig, ax = plt.subplots(figsize=(SINGLE, 2.75))
+    fig, ax = plt.subplots(figsize=(SINGLE, 2.4))
     ax.axvspan(42.5, max(steps) + 0.5, color=BRICK, alpha=0.06, linewidth=0)
     ax.fill_between(
         steps, b_mean_a - b_sd_a, b_mean_a + b_sd_a, color=TEAL, alpha=0.18, linewidth=0
@@ -409,7 +409,7 @@ def fig_transfer() -> None:
     garc = pooled["garcia_lomo"]["folds"]
     largest = max(mend, key=lambda f: f["n_confirmed_test"])
 
-    fig, ax = plt.subplots(figsize=(SINGLE, 2.6))
+    fig, ax = plt.subplots(figsize=(SINGLE, 2.25))
     xs: list[float] = []
     labels: list[str] = []
     for i, f in enumerate(mend):
@@ -508,7 +508,7 @@ def fig_selection() -> None:
         (float(c["val_auc_pr_original_labels_mean"]), float(c["auc_pr_mean"])) for c in curve[1:]
     ]
 
-    fig, ax = plt.subplots(figsize=(SINGLE, 2.5))
+    fig, ax = plt.subplots(figsize=(SINGLE, 2.3))
     ax.axhline(b3, color=MUTED, lw=1.1, ls=(0, (5, 2)), zorder=2)
     marks = {
         "gatv2": {"marker": "o", "color": NAVY, "label": "GATv2, random search"},
@@ -582,64 +582,74 @@ def fig_selection() -> None:
 # Figure S1 -- transfer between crimes with few labels, both directions
 # --------------------------------------------------------------------------
 def fig_label_efficiency() -> None:
-    full = _load("cross_domain/full_label_comparison/full_label_comparison.json")["directions"]
-    specs = [
-        (
-            "cross_domain/label_efficiency_proc2fin/label_efficiency.json",
-            "proc2fin",
-            "procurement $\\rightarrow$ financial",
-            NAVY,
-        ),
-        (
-            "cross_domain/label_efficiency_fin2proc/label_efficiency.json",
-            "fin2proc",
-            "financial $\\rightarrow$ procurement",
-            TEAL,
-        ),
-    ]
-    fig, axes = plt.subplots(2, 1, figsize=(SINGLE, 3.7))
-    for ax, (rel, key, title, colour) in zip(axes, specs, strict=True):
-        doc = _load(rel)
-        rows = [r for r in doc["curve"] if r.get("status") == "completed"]
-        ks = [int(r["k"]) for r in rows]
-        gain = [float(r["transfer_gain_mean"]) for r in rows]
-        xs = list(range(len(ks)))
-        ax.bar(xs, gain, width=0.62, color=colour, linewidth=0, zorder=3)
-        paired = full[key]["paired"]["frozen_probe_vs_structural_probe"]
-        x_full = len(ks) + 0.4
-        ax.bar(
-            x_full,
-            paired["delta"],
-            width=0.62,
-            color=colour,
-            hatch="////",
-            edgecolor="white",
-            linewidth=0,
-            zorder=3,
-        )
-        ax.errorbar(
-            [x_full],
-            [paired["delta"]],
-            yerr=[
-                [paired["delta"] - paired["delta_ci_low"]],
-                [paired["delta_ci_high"] - paired["delta"]],
-            ],
-            fmt="none",
-            ecolor=INK,
-            elinewidth=0.6,
-            capsize=1.8,
-            capthick=0.6,
-            zorder=4,
-        )
+    doc = _load("cross_domain/multiseed/cross_domain_multiseed.json")["directions"]
+    specs = (
+        ("proc2fin", "procurement $\\rightarrow$ financial"),
+        ("fin2proc", "financial $\\rightarrow$ procurement"),
+    )
+    trained: dict[str, Any] = {"color": NAVY, "linewidth": 0}
+    untrained: dict[str, Any] = {
+        "color": MUTED,
+        "hatch": "////",
+        "edgecolor": "white",
+        "linewidth": 0,
+    }
+    fig, axes = plt.subplots(2, 1, figsize=(SINGLE, 3.9))
+    for ax, (key, title) in zip(axes, specs, strict=True):
+        block = doc[key]
+        rows = block["few_labels"]
+        template = block["auc_pr"]["structural_probe"]["per_seed"]
+        xs = list(range(len(rows)))
+        x_full = (len(rows) + 0.25, len(rows) + 0.95)
+        bars = [
+            (x, r["transfer_gain"]["mean"], r["transfer_gain"]["std"], trained)
+            for x, r in zip(xs, rows, strict=True)
+        ]
+        for x, name, style in zip(
+            x_full, ("frozen_probe", "untrained_probe"), (trained, untrained), strict=True
+        ):
+            per_seed = block["auc_pr"][name]["per_seed"]
+            gain = [a - b for a, b in zip(per_seed, template, strict=True)]
+            bars.append((x, statistics.mean(gain), statistics.stdev(gain), style))
+        for x, mean, std, style in bars:
+            ax.bar(x, mean, width=0.62, zorder=3, **style)
+            ax.errorbar(
+                [x],
+                [mean],
+                yerr=[std],
+                fmt="none",
+                ecolor=INK,
+                elinewidth=0.6,
+                capsize=1.8,
+                capthick=0.6,
+                zorder=4,
+            )
         ax.axhline(0, color=MUTED, linewidth=0.7, zorder=4)
-        ax.set_xticks([*xs, x_full])
-        n_full = int(full[key]["n_probe_train"])
-        ax.set_xticklabels([f"{k:,}" for k in ks] + [f"all\n({n_full:,})"])
+        ax.set_xticks([*xs, sum(x_full) / 2])
+        n_full = int(block["n_probe_train"])
+        ax.set_xticklabels([f"{r['k']:,}" for r in rows] + [f"all\n({n_full:,})"])
         ax.set_title(title, pad=3)
-        ax.set_ylabel("transfer gain")
+        ax.set_ylabel("gain in AUC-PR")
         _tidy(ax)
-    axes[1].set_xlabel("target-domain labels $k$")
-    fig.tight_layout(h_pad=0.8)
+    axes[1].set_xlabel("target labels")
+    fig.tight_layout(h_pad=0.8, rect=(0, 0, 1, 0.945))
+    fig.legend(
+        handles=[
+            mpatches.Patch(**trained, label="encoder trained on the source"),
+            mpatches.Patch(
+                facecolor=MUTED,
+                hatch="////",
+                edgecolor="white",
+                linewidth=0,
+                label="untrained encoder",
+            ),
+        ],
+        loc="upper center",
+        bbox_to_anchor=(0.54, 1.01),
+        ncol=2,
+        handlelength=1.6,
+        columnspacing=1.2,
+    )
     _save(fig, "garg-figS1.pdf")
 
 

@@ -24,7 +24,6 @@ DataCite, or OpenAlex. This comparison added a missing issue number (`yuan2023`)
 | `cui2025` | Crossref and IEEE Xplore |  |
 | `deprez2026` | Crossref |  |
 | `dominant` | Crossref |  |
-| `eccguidance` | page of the European Commission | para. 309 of the draft; the page still called it a draft on 3 December 2026 |
 | `efron1993` | Crossref |  |
 | `egressy2024` | Crossref | the abstract, for reverse message passing |
 | `elmougy2023` | Crossref | the F1 scores that the authors report on their split |
@@ -45,6 +44,7 @@ DataCite, or OpenAlex. This comparison added a missing issue number (`yuan2023`)
 | `imhof2025` | arXiv | the abstract; no published version found |
 | `jain2019` | Crossref |  |
 | `ji2023` | Crossref |  |
+| `joshi2026report` | title page of `Report.pdf` in this repository | the results that the article repeats or corrects |
 | `kapoor2023` | Crossref |  |
 | `kaufman2012` | Crossref |  |
 | `kipf2016` | arXiv |  |

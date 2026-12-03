@@ -50,6 +50,7 @@ SUPPLEMENT_LABELS = {
     "supDiagnoses": "app:diagnoses",
     "supMetrics": "app:metrics",
     "supCost": "app:cost",
+    "supWallets": "app:wallets",
     "supAssistant": "app:assistant",
     "supLabels": "fig:labeleff",
 }
