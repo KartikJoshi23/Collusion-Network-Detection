@@ -278,8 +278,8 @@ export function RigorSection({ dataset }: { dataset: string }) {
                 <br />
                 <b>Our honest result:</b> below about five hundred labelled examples,
                 transferring never helped in either direction. That is a clean
-                negative answer to a question nobody had tested, and we publish it
-                rather than bury it.
+                negative answer to a question that, as far as we know, nobody had
+                tested. We publish it rather than bury it.
               </>
             }
           >

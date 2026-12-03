@@ -94,8 +94,8 @@ export function About() {
         <p data-reveal className="mb-5 max-w-2xl text-xs text-text-1">
           Nine coordination patterns, curated from FATF money-laundering
           indicators and the OECD bid-rigging checklist. The matcher recovers
-          all nine injected families at 100% recall on fixtures — and every
-          match cites its indicator source in the dossier.
+          all nine at 100% recall on planted test fixtures — and every match
+          cites its indicator source in the dossier.
         </p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[...FINANCIAL, "common_control", ...PROCUREMENT].map((m) => (
