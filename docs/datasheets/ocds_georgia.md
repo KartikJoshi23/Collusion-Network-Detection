@@ -26,10 +26,14 @@ collusion labels exist** — every firm/tender is `unknown` by construction;
 this dataset is the unsupervised/injection substrate and must never be
 presented as a labeled benchmark.
 
-**Uses & measured results.** At-scale injection study (163,327-node test
-window): clique-type coordination recoverable at 1.2% budget
-(coordinated_cluster 0.9275 ± 0.162 @2000), award-pattern motifs evade
-structure-only arms seed-invariantly.
+**Uses & measured results.** At-scale injection study on the window from 2020
+onward, with 162,387 nodes and 163,327 after planting: a detector that reads
+only the structure finds coordinated clusters among the 2,000 highest-scoring
+nodes, a budget of 1.2% (recall 0.92 ± 0.19 for the rank fusion and 0.91 ± 0.12
+for the graph autoencoder). It finds at most a fifth of the members of motifs
+that change only who wins (bid rotation, cover bidding, market partition).
+Values are means ± standard deviations over five seeds, after the corrections of
+3 December 2026 (ties in the ranking, seeded non-edges in DOMINANT).
 
 **Distribution & license.** CC BY-NC-SA 4.0 (registry publication page,
 verified 2026-07-20); research use with attribution; never redistributed

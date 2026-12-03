@@ -64,9 +64,9 @@ Open **http://localhost:5173**.
 6. Flip the **domain toggle** to *Procurement* — the WebGL aurora re-hues live,
    the dominant accent shifts (the inventory stays multi-hue), and the dataset
    switches to the Mendeley EU cartel anchor. Repeat beats 3–5 on a cartel community. Back in *Financial*, the
-   dataset selector also offers **elliptic_pp_actor** — the wallet-level queue
-   (§4.5 reports both granularities; the actor head is the precise one at tight
-   budgets, its community roll-up honestly weak).
+   dataset selector also offers **elliptic_pp_actor** — the wallet-level queue.
+   Show it as a limit and not as a strength: since its features stop at the split
+   (corrected on 3 December 2026), none of its first 50 groups is a hit.
 7. **Model Lab** — the figure factory: per-time-step AUC-PR bars (the Elliptic
    step-43 shift is visible, not averaged away), measured precision@k with the
    live budget marker, queue precision — every chart exports SVG/PNG. Below it,

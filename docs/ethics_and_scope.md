@@ -36,13 +36,25 @@ Validated research prototype: no authentication/multi-user hardening, no
 real-time scoring, no case-management workflow, alert export only. Model
 limitations that bear on responsible use — validation blindness under
 temporal shift, seed variance, case-control prevalence artifacts, absent
-explanations for the R-GCN — are quantified in `docs/model_card.md` and the
-paper's limitations section.
+explanations for the R-GCN — are quantified in `docs/model_card.md` and in
+Section VI-D of the article.
 
 ## Regulatory alignment
 
-Fraud/AML screening is an EU AI Act high-risk category (obligations
-enforceable 2 Aug 2026). The paper carries a regulatory-alignment section;
-the design choices above (human-in-the-loop framing, explanation bundles,
-logged caveats, no automated adverse action) are the project's alignment
-posture, documented — not a compliance claim.
+*Corrected on 3 December 2026. An earlier version called fraud and AML
+screening a high-risk category of the EU AI Act with duties from 2 August
+2026. Both statements were wrong.*
+
+- The duties for stand-alone high-risk systems apply from 2 December 2027
+  (Regulation (EU) 2026/1744), and we do not claim that this screener is such
+  a system. The Commission's draft guidelines, which are not binding, leave
+  AML systems that do not assess creditworthiness outside the credit-scoring
+  category ("Draft Commission guidelines on the classification of high-risk AI
+  systems," draft for consultation, 19 May 2026, para. 309,
+  <https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems>).
+- We use three of these duties as a design standard: logging, transparency
+  toward deployers, and human oversight (Articles 12 to 14 of the Act). The
+  choices above implement them. A person decides on every case, every alert
+  carries its evidence and the caveat, and no action is automatic.
+- This is a description of the design and not a claim of compliance. Section
+  VI-C of the article cites the Act and the regulation that moved its dates.

@@ -11,6 +11,10 @@ evaluator asks** box.
 | [`architecture.tex`](architecture.tex) | `docs/architecture.html` — the pipeline, the trust boundary, the cloud, the costs | 19 slides, ~16 min |
 | [`scriptstyle.sty`](scriptstyle.sty) | the shared house style — **must sit beside the `.tex` files** | — |
 
+**The scripts describe the state of August 2026.** One result has changed since then. After
+the correction of 3 December 2026, none of the first 50 groups in the wallet queue is a hit,
+so do not present that queue as a strong result.
+
 ## Building the PDFs
 
 From inside this directory:

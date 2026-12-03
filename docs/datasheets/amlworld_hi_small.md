@@ -18,9 +18,13 @@ institutions. **Known trap (measured):** 1,108 transactions dated after
 Sep 10 are 59.1% laundering (~580× base rate) — the temporal splitter fences
 the post-window tail explicitly.
 
-**Uses.** Injector calibration; PNA/GIN+EU Multi-GNN parity runs; amount-level
-evidence narratives. GPU-gated work (NeighborLoader minibatching) is pending —
-this dataset is not part of any published headline number yet.
+**Uses.** Tree baselines at the scale of five million edges. They stay below the
+base rate (B2 0.0063 and B3 0.0062 against 0.0103 among accounts), because a split
+by first appearance leaves one hour of training data. The article reports this
+result and draws no conclusion about model families from it. Other uses are the
+calibration of the motif injector and evidence with amounts. GNNs for directed
+multigraphs (PNA, GIN with edge updates) need mini-batches and a GPU and have not
+been run.
 
 **Distribution & license.** CDLA-Sharing-1.0 (verified via Kaggle metadata).
 Requires per-machine Kaggle credentials; never redistributed here; checksums

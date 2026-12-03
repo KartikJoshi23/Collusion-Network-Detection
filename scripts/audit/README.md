@@ -18,7 +18,7 @@ uv run python scripts/audit/ui_jargon.py
 | `why_audit.py` | Bare parameter values (`2 layers`, `0.5 threshold`) with no justification nearby — the "why that number?" an evaluator asks. | all now answered |
 | `texcheck.py` | Report LaTeX: brace balance, environment matching/nesting, undefined custom envs, dangling `\ref`. | clean |
 | `texcols.py` | Every `tabular`/`longtable` row width against its declared column count. | 0 mismatches |
-| `verify_numbers.py` | **Every number quoted in the report against the stored result files.** | **46/46** |
+| `verify_numbers.py` | **Every decimal number in the article and its supplement against the stored result files** (`paper/ojcs/numbers_manifest.yaml`). Run it with `--strict` after any change to a result or to the text. It does not cover the course report (`Report.pdf`). | clean on 2026-12-03 |
 | `api_audit.py` | Every API surface for every dataset: alerts, metrics, rigor, subgraph, explanations. | 0 failures |
 | `normal_case_sweep.py` | Every alert on every dataset resolves to a bundle or a clean 404. | 980 alerts, 0 surprises |
 | `copilot_battery.py` | Simple / medium / adversarial questions at the live assistant, graded for grounding and guilt language. | 11/11 answered, 0 violations |

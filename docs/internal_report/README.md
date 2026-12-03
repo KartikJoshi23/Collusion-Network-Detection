@@ -43,5 +43,8 @@ programmatically against the stored artifact JSON files, and the structure
 (braces, environments, table column counts, cross-references) was checked
 mechanically.
 
-When results change, update the report alongside the ledger — the same
-discipline `poe paper-tables` enforces for the manuscript tables.
+The report describes the state of August 2026 and is not updated. Where it differs
+from the article in [`paper/ojcs/`](../../paper/ojcs/README.md), the article replaces
+it. The wallet view, the transfer from procurement to financial data, and validation
+under label noise changed most. `PROGRESS.md` lists the corrections of 3 December
+2026.

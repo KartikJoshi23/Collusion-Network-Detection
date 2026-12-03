@@ -22,10 +22,12 @@ ingests per-market files (the combined file drops the identity column);
 undated data participates only in entity-disjoint (LOMO) evaluation, never in
 temporal splits (§9.1b).
 
-**Uses & measured results.** LOMO transfer (macro lift 1.57 — positive on
-every identified market; Italy P@10 = 1.00), co-bid screens, bid-tier
-features. Within-file prevalences are research-sample artifacts — lift is the
-only cross-fold comparator.
+**Uses & measured results.** Leave-one-market-out transfer of the R-GCN: the
+pooled lift over the four markets with bidder identities is 1.36 ± 0.15 over five
+seeds, and the 95% interval of every market lies above 1 (unweighted mean of the
+market lifts: 1.57). Co-bid screens and bid-tier features are further uses.
+Prevalences within a file are artifacts of the research sample, so only the lift
+compares folds.
 
 **Distribution & license.** Open-access supplement (article CC BY-NC-ND 4.0
 per Crossref); fetched from ars.els-cdn.com; never redistributed here;

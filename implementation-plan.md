@@ -784,6 +784,11 @@ Strategy: target ICAIF or a KDD workshop first (conference-cycle feedback), with
 
 Four currents in the mid-2026 research and regulatory landscape, and how this project rides each:
 
+> **Correction, 3 December 2026.** Item 1 and reference 43 state the plan of July 2026 and are wrong in two
+> points. The duties for stand-alone high-risk systems apply from 2 December 2027 (Regulation (EU) 2026/1744),
+> and fraud detection and AML monitoring are not explicitly in scope. `docs/ethics_and_scope.md` and Section VI-C
+> of the article give the current position.
+
 1. **The EU AI Act's high-risk obligations become enforceable on 2 August 2026** — weeks after this project's start — and AI used for fraud detection and AML monitoring is explicitly in scope. Explainability, traceability, human oversight, and auditability shift from good practice to legal requirement (penalties up to €35M / 7% of turnover). This system's explanation bundles, fixed-budget human-in-the-loop triage, audit-ready alert export, and "screening not accusation" design are precisely the required properties — so the paper gains a **regulatory-alignment subsection** (EU AI Act Art. 6/Annex III + CBUAE Art. 149) that, to our knowledge, no prior AML-GNN or cartel-GNN paper has offered. This is the single strongest freshness hook available and costs almost nothing to add.
 2. **Graph foundation models are the field's hottest open conversation** (KDD 2025 keynote-track surveys; transferability is their named central question). RQ4 — does collusion structure learned in one real-world domain transfer to another — is a direct, falsifiable case study of GFM-style substructure transferability on a socially consequential task. Framing RQ4 in GFM vocabulary (arXiv:2505.15116; arXiv:2503.09363) positions the paper inside that conversation regardless of whether the transfer result is positive or negative.
 3. **GADBench discipline.** The benchmark community's sharpest critique of GAD papers is weak simple baselines. Building GADBench's strongest simple baseline (XGB-Graph) into RQ1 (§4.5 B3) inoculates the paper against its most predictable review objection.

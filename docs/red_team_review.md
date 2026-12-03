@@ -11,6 +11,9 @@ committed alongside it.*
 
 ## Verdict
 
+*This is the verdict of July 2026. An audit on 3 December 2026 found errors that this
+review missed. Section 4 lists them.*
+
 **No finding invalidates a published number or a protocol guarantee.** Two
 presentation defects were found and fixed (RT-1, RT-2), two reporting gaps
 are recorded for the writing phase (RT-3, RT-4), and every checklist
@@ -178,3 +181,42 @@ AMLworld (Kaggle-gated), Copilot goldens (key-gated).
 The GPU-gated AMLworld set (M6 remainder), the practitioner study's human
 phase (step 31, [user]), and the paper's prose (§10.4, [user]) — each
 tracked in PROGRESS.md Next actions.
+
+## 4. Addendum of 3 December 2026
+
+Before the submission of the article, a second audit read the code, the stored results, and
+the text again. It closes two findings of this review and corrects five errors that the
+review missed. The values come from the configs that
+[`docs/reproducibility.md`](reproducibility.md) lists.
+
+### 4.1 Findings that are now closed
+
+- **RT-3 (tuning budget).** Two random searches tune the GNNs: 24 configurations of the
+  R-GCN on Mendeley (`gnn_search_mendeley.yaml`) and 12 each of GATv2 and GraphSAGE on
+  Elliptic++ (`gnn_search_elliptic_pp.yaml`). No configuration on Mendeley reaches the base
+  rate. On Elliptic++ the best one reaches 0.589 on test data, against 0.8123 for B3. The
+  trees keep fixed settings, so the search can only favor the GNNs. The article states this.
+- **RT-4 (a queue from the scores of a baseline).** `alert_queue_elliptic_pp_b3_multiseed.yaml`
+  ranks the same 254 groups by the scores of B3. Its precision at 50 is 0.41 ± 0.02, against
+  0.34 ± 0.03 for the fusion. The article therefore does not claim that a queue needs the
+  fusion. `queue_resolution_elliptic_pp.yaml` shows that the formation of the groups limits
+  both queues. With finer groups, B3 reaches 0.83 ± 0.03 and the fusion 0.51 ± 0.04.
+
+### 4.2 Errors that this review missed
+
+| Error | Section above | What changed |
+|---|---|---|
+| The published features of a wallet are totals over its whole life, and wallet pairs carry no dates. Training wallets that stay active after the split therefore described the test period. The leakage test for wallets removed later rows of the file, but the first row of a wallet already holds its totals. | 1.1 | The R-GCN on wallets falls from 0.3400 ± 0.0632 to 0.1614 ± 0.0190, and the precision of its queue at 50 from 0.14 ± 0.03 to 0. Two end-to-end tests now fail if a later total reaches a training run. |
+| Under label noise, validation was measured on the flipped labels, so it fell with the share of flipped labels whatever the model did. | 1.5 | Validation at 10% noise is 0.9060 on the original labels and not 0.6832. The test values do not change. |
+| The transfer between the two crimes rested on one seed and had no untrained control. | 1.4 | Over five seeds, an untrained encoder of the same shape does as well as the trained one or better in both directions. The weak transfer reported before is withdrawn. |
+| DOMINANT sampled its non-edges from a generator that the seed of a config did not reach, so two runs of one config differed. | 2 | The sampling is seeded. The largest change of a mean AUC-PR is 0.0005. The shifts that Section 2 attributes to the machine may come from this in part. |
+| The recall of planted motifs ordered tied nodes by their index, while every other measure at a budget treats ties as a random order. | 1.2 | The recall now counts ties in the same way. No conclusion on the planted motifs changes. |
+
+The same audit found that the comparison of single nodes with groups mixed two effects: the
+unit under review and the treatment of unlabeled items. `derived_unit_under_review.yaml`
+reports both units under both treatments.
+
+### 4.3 Counts
+
+The suite has 470 tests, 28 of them marked as leakage tests. Section 1.1 and the table in
+Section 2 give the counts of July 2026.

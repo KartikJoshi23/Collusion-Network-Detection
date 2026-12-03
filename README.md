@@ -18,6 +18,21 @@ structure" transfers across both domains.
 > *"screening signal only — no determination of guilt."* This constraint governs the ethics,
 > the legal positioning, and the language of every output of the system, its UI, and the paper.
 
+## The article
+
+The work is described in *One Stack, Two Ledgers: Budget-Evaluated, Explainable Collusion
+Screening Across Illicit-Finance and Procurement Networks*, by Rachit Garg, Kartik Joshi,
+Prem Kukreja, Gagandeep Singh, and Samuel Alex. [`paper/ojcs/`](paper/ojcs/README.md) holds
+the article and its supplement, and the README there explains how to build them.
+
+Every number in the article comes from a committed configuration.
+[`docs/reproducibility.md`](docs/reproducibility.md) maps each configuration to its result,
+and `uv run python scripts/audit/verify_numbers.py --strict` compares every printed number
+with the stored result files.
+
+[`Report.pdf`](Report.pdf) is the course project report of August 2026 on an earlier state of
+this work. Where the two differ, the article replaces the report.
+
 ## Project documents
 
 | Document | Role |
@@ -31,22 +46,23 @@ structure" transfers across both domains.
 
 ## Quickstart (any machine)
 
-Prerequisites: Python 3.11+, [uv](https://docs.astral.sh/uv/), Node 20+ (frontend, from Week 8), git.
+Prerequisites: Python 3.11+, [uv](https://docs.astral.sh/uv/), git, and Node 20+ for the console.
 
 ```powershell
-git clone <repo-url>
-cd collusiongraph
+git clone https://github.com/KartikJoshi23/Collusion-Network-Detection.git
+cd Collusion-Network-Detection
 uv sync                      # creates .venv from the committed lockfile
 uv run pre-commit install    # ruff + black + mypy + gitleaks on every commit
 copy .env.example .env       # then fill in YOUR OWN keys (never committed)
 uv run poe data              # downloads datasets, verifies checksums against data/manifests/
 uv run poe test              # unit + leakage tests
+uv run poe check             # lint, formatting, types, and tests: what CI runs on the Python side
 ```
 
 All tasks are [poethepoet](https://poethepoet.natn.io/) tasks declared in `pyproject.toml` and
 work identically in PowerShell and bash: `poe data`, `poe test`, `poe lint`, `poe ingest`,
 `poe train`, `poe score`, `poe explain`, `poe eval`, `poe serve`, `poe demo-artifacts`,
-`poe demo`.
+`poe demo`, `poe check`.
 
 ## Demo (M5)
 
@@ -72,11 +88,12 @@ uv run poe score  -- -c configs/experiment/alert_queue_elliptic_pp_ensemble.yaml
 uv run poe explain -- -c configs/experiment/explanations_elliptic_pp.yaml
 ```
 
-Headline numbers and protocol decisions live in [`PROGRESS.md`](PROGRESS.md). Determinism is
-measured, not assumed (`docs/reproducibility.md` §4): XGBoost baselines, the LOCO country_5
-fold, and the frozen-encoder probes byte-reproduce **cross-machine**; torch GNN training is
-same-machine deterministic only (±0.02 machine-class variance, dominated by ±0.05 seed
-variance — paper numbers are multi-seed means).
+[`docs/reproducibility.md`](docs/reproducibility.md) lists the result of every configuration, and
+[`PROGRESS.md`](PROGRESS.md) records the decisions behind the protocol. Determinism is measured, not
+assumed (`docs/reproducibility.md`, Section 4). The XGBoost baselines, one held-out country, and the
+held-out markets reproduce byte for byte on a second machine. The training of a GNN is deterministic on
+one machine and differs by about 0.02 in AUC-PR between classes of machines. The spread over seeds is
+larger, about 0.05, so the article reports means over five seeds.
 
 ### What git does NOT carry (per-machine bootstrap)
 
@@ -108,8 +125,9 @@ backend/tests/      unit / integration / leakage tests (leakage tests protect th
 frontend/           React + WebGL investigator console (six views + Copilot dock)
 reference/          archived Gen-AI Chatbot source (ported into backend/copilot in Week 11)
 notebooks/          numbered EDA notebooks, read-only after merge
-scripts/            download_data.py and other repo utilities
-paper/              manuscript (Phase 2)
+scripts/            download_data.py, the figures of the article, and the audit checks
+paper/ojcs/         the article and its supplement (LaTeX), figures, and number manifest
+Report.pdf          course project report of August 2026, on an earlier state of the work
 ```
 
 ## Development workflow
