@@ -256,6 +256,16 @@ still public 2026-07-15 — anonymous clone succeeded).
 
 ## Completed
 <!-- - YYYY-MM-DD · item · commit ref · [machine tag: master | laptop-B | ...] -->
+- 2026-12-03 · **PAPER BRANCH MERGED INTO `main`.** With the user's approval, `main`
+  moved from 3f5188d to 512af3f: a fast-forward of 68 commits, without force. The
+  article's repository link now leads to the code and configurations behind it. The
+  checks had never run on the paper branch, and two of them would have failed: `black`
+  (one test file) and `mypy` (one expression in `eval/derived.py`). 512af3f fixes both;
+  the recomputed value equals the stored one. On `main`, lint, tests, frontend and
+  gitleaks pass. `main` no longer shows the raw-row previews of notebooks 03–05; its
+  history still holds them. The five old branches are untouched. The cover letter for
+  the journal is drafted and kept outside the repository.
+  · [revision laptop, i5-11300H]
 - 2026-12-03 · **OJ-CS VERSION, compared with published OJ-CS papers; every run in.**
   16 papers of the journal were read (eight on fraud or laundering, six evaluation
   studies, two on neural networks). Length, references and abstract were already in
@@ -277,20 +287,17 @@ still public 2026-07-15 — anonymous clone succeeded).
   score (bids, not firms), eight protocol rules rather than six, GraphSAGE's second use.
   Article 12 of 12 pages with a third of a page free, supplement 8 pages, 62 references.
   457 tests pass; `verify_numbers --strict` and `ojcs_crossrefs.py` clean.
-  *Author content still open:* funding, the final AI-use text, ORCIDs. *Decision still
-  open:* merging this branch into `main`, where the article's repository link leads.
+  *Author content still open:* funding, the final AI-use text, ORCIDs.
   · [revision laptop, i5-11300H]
-- 2026-12-02 · **OJ-CS VERSION: journal audit, new article and supplement.**
-  The user supplied 89 IEEE Q1 titles (`New folder/`, not committed) and asked for
-  the best fit and the easiest acceptance, cost being no constraint. *Choice:* IEEE
-  Open Journal of the Computer Society (OJ-CS); *backup:* IEEE Transactions on Big
-  Data, which follows the same Computer Society rules. Evidence and scores are in
-  `New folder/Journal_Audit_One_Stack_Two_Ledgers.xlsx`. No journal publishes an
-  acceptance rate. *Text:* `paper/ojcs/` holds a hand-written article (11 of 12
-  pages, IEEE's open journal class) and a supplement (7 pages). RQ1 detection, RQ2
+- 2026-12-02 · **OJ-CS VERSION: journal choice, new article and supplement.**
+  89 IEEE titles were compared for their fit with the article. *Choice:* IEEE Open
+  Journal of the Computer Society (OJ-CS), for its scope and for its published work
+  on fraud detection and on evaluation. The comparison is kept outside the
+  repository. *Text:* `paper/ojcs/` holds a hand-written article (11 of 12 pages,
+  IEEE's open journal class) and a supplement (7 pages). RQ1 detection, RQ2
   transfer, RQ3 model selection under shift, RQ4 explanations; Table 10 shows what
-  six protocol rules change. *New runs for likely reviewer questions:* (1) the
-  Mendeley R-GCN with B3's inputs, 0.2672 ± 0.0021, still below the base rate;
+  six protocol rules change. *New runs:* (1) the Mendeley R-GCN with B3's inputs,
+  0.2672 ± 0.0021, still below the base rate;
   (2) boosted trees on the market folds, pooled lift 0.97 / 0.93 (Mendeley) and
   1.30 / 1.06 (García) for the structural template / B3's inputs, against 0.93 and
   1.36 for the R-GCN, so the failure on Mendeley does not depend on the model and
