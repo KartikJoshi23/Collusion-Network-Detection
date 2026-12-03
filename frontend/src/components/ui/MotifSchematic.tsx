@@ -1,5 +1,5 @@
-// Animated motif schematic for the Case Detail dossier (§5.3 view 4, V2
-// brief §3.4): the detected motif draws itself stroke-by-stroke (GSAP
+// Animated motif schematic for the Case Detail dossier (§5.3 view 4,
+// V2): the detected motif draws itself stroke-by-stroke (GSAP
 // DrawSVG — free since the 2024/2025 licensing change), nodes pop in after
 // their connecting strokes. Collapses to the finished static frame under
 // prefers-reduced-motion. Geometry is schematic (pattern shape, not data).

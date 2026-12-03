@@ -1,4 +1,4 @@
-/* CollusionGraph design tokens — V4 (docs/frontend_overhaul.md §3, V4 section).
+/* CollusionGraph design tokens — V4, the fourth version of the design (July 2026).
    Dark investigator console on a NEUTRAL BLACK canvas.
 
    V4 rule (review #5: "still blue dominated… not industry grade"): the CHROME
@@ -248,7 +248,7 @@ body::after {
     0 10px 34px -14px rgb(0 0 0 / 0.6);
 }
 
-/* ── hover language (V2 §3.3) — transform/box-shadow/background only */
+/* ── hover language (V2) — transform/box-shadow/background only */
 .hover-lift {
   transition:
     transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
@@ -414,7 +414,7 @@ input[type="range"].budget::-moz-range-thumb {
   background: transparent;
 }
 
-/* ── V3: cursor-reactive glass (docs/frontend_overhaul.md V3 §4) — a radial
+/* ── V3: cursor-reactive glass — a radial
    spotlight tracks the pointer via --mx/--my set from one mousemove handler */
 .glass-spot::after {
   content: "";
@@ -459,7 +459,7 @@ input[type="range"].budget::-moz-range-thumb {
   animation: beam-sweep 9s linear infinite;
 }
 
-/* ── V3: the tab system (V3 §2) — segmented glass bar, per-view hue identity */
+/* ── V3: the tab system — segmented glass bar, per-view hue identity */
 /* Sized up 2026-07-27: against the header's true height the old 12px tabs in a
    3px trough looked undersized and floated in empty space. */
 .tabbar {
@@ -527,7 +527,7 @@ input[type="range"].budget::-moz-range-thumb {
     0 0 16px -4px color-mix(in srgb, var(--tab-hue) 60%, transparent);
 }
 
-/* ── V3: header underline — a slow multi-hue sweep (V3 §5) */
+/* ── V3: header underline — a slow multi-hue sweep */
 @keyframes hue-pan {
   to {
     background-position: 200% 0;
@@ -549,7 +549,7 @@ input[type="range"].budget::-moz-range-thumb {
   animation: hue-pan 14s linear infinite;
 }
 
-/* ── V3: the Copilot mark (V3 §3) — breathing glow + orbiting electron */
+/* ── V3: the Copilot mark — breathing glow + orbiting electron */
 @keyframes copilot-breathe {
   0%,
   100% {

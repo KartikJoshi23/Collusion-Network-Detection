@@ -11,7 +11,7 @@ import { DatasetSelector } from "./DatasetSelector";
 import { DomainToggle } from "./DomainToggle";
 import { ViewRouter } from "./ViewRouter";
 
-// V3 (docs/frontend_overhaul.md V3 §2): every view carries a FIXED hue
+// V3 design rule: every view carries a FIXED hue
 // identity — tab ink, active pill, underglow, and the view's H1 gradient all
 // take it, so the console is multi-hue at rest in both domains. Coral is
 // flagged-exclusive (§5.2) and never a tab hue.

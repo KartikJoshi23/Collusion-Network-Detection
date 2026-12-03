@@ -1,4 +1,4 @@
-// Live animated backdrop (overhaul brief §3): a drifting network of nodes and
+// Live animated backdrop: a drifting network of nodes and
 // proximity edges with occasional coral "flagged" pulses travelling along
 // edges — the project's subject matter as ambience. Constraints honored:
 //   - prefers-reduced-motion → a single static frame, no rAF loop
@@ -13,7 +13,7 @@ interface Node {
   vx: number;
   vy: number;
   r: number;
-  hue: number; // index into the multi-hue inventory (V2 §3.1)
+  hue: number; // index into the multi-hue inventory (V2)
 }
 
 interface Pulse {
@@ -23,7 +23,7 @@ interface Pulse {
   speed: number;
 }
 
-// V3 quality bump (docs/frontend_overhaul.md V3 §1): the mesh now rides on the
+// V3 quality bump: the mesh now rides on the
 // WebGL aurora, so it can afford more presence.
 const LINK_DIST = 150;
 const MAX_NODES = 110;

@@ -1,4 +1,4 @@
-// Glass panel primitive — V3 recipe (docs/frontend_overhaul.md V3 §4):
+// Glass panel primitive — V3 recipe:
 // visible alpha-gradient fill over the WebGL aurora, gradient border, optional
 // neon edge, hover lift, a cursor-tracking spotlight on every panel, and a
 // `beam` variant (animated conic border sweep) for hero surfaces. Styles live

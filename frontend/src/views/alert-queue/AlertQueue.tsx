@@ -256,7 +256,7 @@ function Row({
         <span className="transition-opacity group-hover:opacity-0">
           {shortId(a.alert_id, 22)}
         </span>
-        {/* hover-revealed actions (V2 §3.3) */}
+        {/* hover-revealed actions (V2) */}
         <span className="absolute inset-y-0 right-2 flex translate-x-2 items-center gap-1.5 opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100">
           <button
             onClick={(e) => {

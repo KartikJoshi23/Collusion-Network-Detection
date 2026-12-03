@@ -1,4 +1,4 @@
-// V3 tab iconography (docs/frontend_overhaul.md V3 §2): one inline-SVG glyph
+// V3 tab iconography: one inline-SVG glyph
 // per view, drawn on a shared 20×20 grid, stroke-only so the tab hue inks them.
 import type { ViewId } from "../../state/console";
 

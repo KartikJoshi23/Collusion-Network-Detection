@@ -3,8 +3,8 @@
 React + TypeScript + Vite investigator console (§5). Dark-only "intelligence
 console" design language; consumes the read-only artifact API (`backend/api`).
 
-**Visual overhaul delivered (2026-07-18)** per
-[`../docs/frontend_overhaul.md`](../docs/frontend_overhaul.md): animated
+**Visual design** (four versions, V1 to V4, in July 2026; comments in the code name the
+version that introduced a rule): animated
 network-canvas backdrop with coral flagged pulses, Motion transitions
 (view switches, nav/domain pills, KPI count-up, queue stagger, risk pulse),
 glass/gradient-border panels over aurora washes + film grain, per-domain

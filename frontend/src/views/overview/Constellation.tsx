@@ -1,9 +1,9 @@
-// Alert constellation — the Overview hero mini-map (§5.3 view 1, V2 §3.5.1).
+// Alert constellation — the Overview hero mini-map (§5.3 view 1, V2).
 // Each node IS a real ranked alert (size = community members, color = risk
 // band, coral glow on the flagged band); layout is a deterministic
 // golden-angle spiral by rank (presentation only — the DATA is real, and the
 // caption says the layout isn't). Cursor spotlight follows the pointer
-// (V2 §3.3); clicking a node opens its subgraph.
+// (V2); clicking a node opens its subgraph.
 import { useRef } from "react";
 import type { AlertRow } from "../../api/types";
 import { riskBand } from "../../lib/format";

@@ -1,4 +1,4 @@
-// V3 depth layer (docs/frontend_overhaul.md V3 §1): a real fragment-shader
+// V3 depth layer: a real fragment-shader
 // aurora — three fbm-driven hue blobs, domain-reactive, bright enough to feed
 // every glass blur above it. Raw WebGL2, zero dependencies.
 //   - WebGL unavailable → render nothing (the CSS aurora in tokens.css remains
@@ -112,7 +112,7 @@ function hexToRgb(hex: string): [number, number, number] {
 function readHues(): [number, number, number][] {
   const css = getComputedStyle(document.documentElement);
   const v = (name: string, fb: string) => css.getPropertyValue(name).trim() || fb;
-  // dominant accent leads; the other two families are ALWAYS present (V3 §5)
+  // dominant accent leads; the other two families are ALWAYS present (V3)
   return [
     hexToRgb(v("--accent", "#22d3ee")),
     hexToRgb(v("--accent-2", "#a78bfa")),

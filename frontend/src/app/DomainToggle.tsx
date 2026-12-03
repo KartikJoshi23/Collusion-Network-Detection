@@ -2,7 +2,7 @@ import { motion } from "motion/react";
 import type { Domain } from "../api/types";
 import { useConsole } from "../state/console";
 
-// V3 §5: each domain pill carries its own two-hue ramp (§5.2 accent ramps) —
+// V3: each domain pill carries its own two-hue ramp (§5.2 accent ramps) —
 // the toggle itself is multi-hue at rest instead of accent-dim.
 // `sub` names the actual crime. "Financial" and "Procurement" alone never told
 // anyone that this side is anti-money-laundering screening — an audit found the

@@ -6,8 +6,8 @@
 // formally prove. A reviewer then sees a big number next to two blanks.
 //
 // THIRD ATTEMPT (2026-07-25). The second attempt passed a 14-word jargon test
-// and was STILL judged too hard. The diagnosis in
-// docs/presentation_scripts_brief.md §5 was not vocabulary — it was SUBJECT:
+// and was STILL judged too hard. The diagnosis was not vocabulary — it was
+// SUBJECT:
 //
 //   Attempt 2 described THE SYSTEM.    "We asked the computer which parts
 //                                       actually made it suspicious."

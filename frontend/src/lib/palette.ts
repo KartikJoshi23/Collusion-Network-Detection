@@ -1,4 +1,4 @@
-// V2 functional multi-hue system (docs/frontend_overhaul.md §3.1), retuned for
+// V2 functional multi-hue system, retuned for
 // the V4 neutral-black canvas. Two tiers: UI hues (bright — glow, chips, ink
 // accents) and the CHART categorical tier, validated with the dataviz
 // six-checks against the V4 ground #08090a (L band 0.48–0.67 dark, chroma

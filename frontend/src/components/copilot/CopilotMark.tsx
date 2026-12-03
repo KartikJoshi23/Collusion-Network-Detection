@@ -1,4 +1,4 @@
-// V3 Copilot identity (docs/frontend_overhaul.md V3 §3): an orbital-spark
+// V3 Copilot identity: an orbital-spark
 // logo — gradient ring, spark core, one orbiting electron. The mark breathes
 // when idle and the orbit spins; both collapse under prefers-reduced-motion
 // (CSS-driven, see tokens.css `.copilot-mark`).
