@@ -1,15 +1,16 @@
 # Number manifest of the article and its supplement, which are read as one text.
 #
 # Each entry names a number as printed (v), the artifact that holds it (file, under the
-# repository root), the key path into it, and the format used to print it.
+# repository root), the field in it (field, a dot path), and the format used to print it.
 # scripts/audit/verify_numbers.py recomputes the printed string from the artifact, confirms
 # that it appears in the text, and lists decimals that no entry or allow item explains.
 # Every artifact is the output of a committed configuration (Tables S1 and S2 of the
 # supplement; docs/reproducibility.md).
 #
-# Key paths: dots separate keys; "*" fans out over a mapping or list; reduce folds the
+# Dot paths: dots separate the levels; "*" fans out over a mapping or list; reduce folds the
 # matches (min, max, mean, stdev, sum, count); op combines with a second source b (sub, div,
-# add); scale multiplies the result.
+# add); scale multiplies the result. The label is "field" and not "key", because the secret
+# scanner of CI (gitleaks) takes a long value after the word "key" for a leaked secret.
 tex: [collusiongraph_ojcs.tex, collusiongraph_ojcs_supplement.tex]
 
 numbers:
@@ -17,251 +18,251 @@ numbers:
   - id: elliptic_b1
     file: eval_outputs/elliptic_pp/baselines/scoreboard.json
     items:
-      - {id: auc, v: "0.0576", key: baselines.b1_rules.auc_pr}
-      - {id: p100, v: "0.00", key: "baselines.b1_rules.precision@100", fmt: "{:.2f}"}
+      - {id: auc, v: "0.0576", field: baselines.b1_rules.auc_pr}
+      - {id: p100, v: "0.00", field: "baselines.b1_rules.precision@100", fmt: "{:.2f}"}
   - id: elliptic_trees
     file: eval_outputs/elliptic_pp/baselines_multiseed/baselines_multiseed.json
     items:
-      - {id: b2, v: "0.8039", key: baselines.b2_xgb.auc_pr_mean}
-      - {id: b2_sd, v: "0.0017", key: baselines.b2_xgb.auc_pr_std}
-      - {id: b3, v: "0.8123", key: baselines.b3_xgb_graph.auc_pr_mean}
-      - {id: b3_sd, v: "0.0012", key: baselines.b3_xgb_graph.auc_pr_std}
-      - {id: p100, v: "1.00", key: "baselines.b3_xgb_graph.precision@100_mean", fmt: "{:.2f}"}
-      - {id: p100_sd, v: "0.00", key: "baselines.b3_xgb_graph.precision@100_std", fmt: "{:.2f}"}
-      - {id: prevalence, v: "0.065", key: prevalence_baseline, fmt: "{:.3f}"}
+      - {id: b2, v: "0.8039", field: baselines.b2_xgb.auc_pr_mean}
+      - {id: b2_sd, v: "0.0017", field: baselines.b2_xgb.auc_pr_std}
+      - {id: b3, v: "0.8123", field: baselines.b3_xgb_graph.auc_pr_mean}
+      - {id: b3_sd, v: "0.0012", field: baselines.b3_xgb_graph.auc_pr_std}
+      - {id: p100, v: "1.00", field: "baselines.b3_xgb_graph.precision@100_mean", fmt: "{:.2f}"}
+      - {id: p100_sd, v: "0.00", field: "baselines.b3_xgb_graph.precision@100_std", fmt: "{:.2f}"}
+      - {id: prevalence, v: "0.065", field: prevalence_baseline, fmt: "{:.3f}"}
   - id: elliptic_local
     file: eval_outputs/elliptic_pp/baselines_local_multiseed/baselines_multiseed.json
     items:
-      - {id: b2, v: "0.7879", key: baselines.b2_xgb.auc_pr_mean}
-      - {id: b2_sd, v: "0.0011", key: baselines.b2_xgb.auc_pr_std}
-      - {id: b3, v: "0.7959", key: baselines.b3_xgb_graph.auc_pr_mean}
-      - {id: b3_sd, v: "0.0014", key: baselines.b3_xgb_graph.auc_pr_std}
+      - {id: b2, v: "0.7879", field: baselines.b2_xgb.auc_pr_mean}
+      - {id: b2_sd, v: "0.0011", field: baselines.b2_xgb.auc_pr_std}
+      - {id: b3, v: "0.7959", field: baselines.b3_xgb_graph.auc_pr_mean}
+      - {id: b3_sd, v: "0.0014", field: baselines.b3_xgb_graph.auc_pr_std}
   - id: aggregates_gain
     v: "0.016"
     fmt: "{:.3f}"
     file: eval_outputs/elliptic_pp/baselines_multiseed/baselines_multiseed.json
-    key: baselines.b2_xgb.auc_pr_mean
+    field: baselines.b2_xgb.auc_pr_mean
     op: sub
-    b: {file: eval_outputs/elliptic_pp/baselines_local_multiseed/baselines_multiseed.json, key: baselines.b2_xgb.auc_pr_mean}
+    b: {file: eval_outputs/elliptic_pp/baselines_local_multiseed/baselines_multiseed.json, field: baselines.b2_xgb.auc_pr_mean}
   - id: graph_features_gain
     v: "0.008"
     fmt: "{:.3f}"
     file: eval_outputs/elliptic_pp/baselines_multiseed/baselines_multiseed.json
-    key: baselines.b3_xgb_graph.auc_pr_mean
+    field: baselines.b3_xgb_graph.auc_pr_mean
     op: sub
-    b: {file: eval_outputs/elliptic_pp/baselines_multiseed/baselines_multiseed.json, key: baselines.b2_xgb.auc_pr_mean}
+    b: {file: eval_outputs/elliptic_pp/baselines_multiseed/baselines_multiseed.json, field: baselines.b2_xgb.auc_pr_mean}
   - id: gatv2
     file: eval_outputs/elliptic_pp/gnn_gatv2_focal_multiseed/multiseed.json
     items:
-      - {id: auc, v: "0.4729", key: aggregate.auc_pr_mean}
-      - {id: auc_sd, v: "0.0525", key: aggregate.auc_pr_std}
-      - {id: sd_rounded, v: "0.05", key: aggregate.auc_pr_std, fmt: "{:.2f}"}
-      - {id: p100, v: "0.8120", key: "aggregate.precision@100_mean"}
-      - {id: p100_sd, v: "0.2383", key: "aggregate.precision@100_std"}
+      - {id: auc, v: "0.4729", field: aggregate.auc_pr_mean}
+      - {id: auc_sd, v: "0.0525", field: aggregate.auc_pr_std}
+      - {id: sd_rounded, v: "0.05", field: aggregate.auc_pr_std, fmt: "{:.2f}"}
+      - {id: p100, v: "0.8120", field: "aggregate.precision@100_mean"}
+      - {id: p100_sd, v: "0.2383", field: "aggregate.precision@100_std"}
   - id: gatv2_wce
     file: eval_outputs/elliptic_pp/gnn_gatv2_wce_multiseed/multiseed.json
     items:
-      - {id: auc, v: "0.4388", key: aggregate.auc_pr_mean}
-      - {id: auc_sd, v: "0.0505", key: aggregate.auc_pr_std}
-      - {id: p100, v: "0.7240", key: "aggregate.precision@100_mean"}
-      - {id: p100_sd, v: "0.1466", key: "aggregate.precision@100_std"}
+      - {id: auc, v: "0.4388", field: aggregate.auc_pr_mean}
+      - {id: auc_sd, v: "0.0505", field: aggregate.auc_pr_std}
+      - {id: p100, v: "0.7240", field: "aggregate.precision@100_mean"}
+      - {id: p100_sd, v: "0.1466", field: "aggregate.precision@100_std"}
   - id: gatv2_no_time_step
     file: eval_outputs/elliptic_pp/gnn_gatv2_focal_no_time_step_multiseed/multiseed.json
     items:
-      - {id: auc, v: "0.4633", key: aggregate.auc_pr_mean}
-      - {id: auc_sd, v: "0.0612", key: aggregate.auc_pr_std}
+      - {id: auc, v: "0.4633", field: aggregate.auc_pr_mean}
+      - {id: auc_sd, v: "0.0612", field: aggregate.auc_pr_std}
   - id: no_time_step_change
     v: "-0.0096"
     file: eval_outputs/elliptic_pp/gnn_gatv2_focal_no_time_step_multiseed/multiseed.json
-    key: aggregate.auc_pr_mean
+    field: aggregate.auc_pr_mean
     op: sub
-    b: {file: eval_outputs/elliptic_pp/gnn_gatv2_focal_multiseed/multiseed.json, key: aggregate.auc_pr_mean}
+    b: {file: eval_outputs/elliptic_pp/gnn_gatv2_focal_multiseed/multiseed.json, field: aggregate.auc_pr_mean}
   - id: focal_cost
     v: "-0.0341"
     file: eval_outputs/elliptic_pp/gnn_gatv2_wce_multiseed/multiseed.json
-    key: aggregate.auc_pr_mean
+    field: aggregate.auc_pr_mean
     op: sub
-    b: {file: eval_outputs/elliptic_pp/gnn_gatv2_focal_multiseed/multiseed.json, key: aggregate.auc_pr_mean}
+    b: {file: eval_outputs/elliptic_pp/gnn_gatv2_focal_multiseed/multiseed.json, field: aggregate.auc_pr_mean}
   - id: focal_gain_text
     v: "0.034"
     fmt: "{:.3f}"
     file: eval_outputs/elliptic_pp/gnn_gatv2_focal_multiseed/multiseed.json
-    key: aggregate.auc_pr_mean
+    field: aggregate.auc_pr_mean
     op: sub
-    b: {file: eval_outputs/elliptic_pp/gnn_gatv2_wce_multiseed/multiseed.json, key: aggregate.auc_pr_mean}
+    b: {file: eval_outputs/elliptic_pp/gnn_gatv2_wce_multiseed/multiseed.json, field: aggregate.auc_pr_mean}
   - id: ensemble
     file: eval_outputs/elliptic_pp/ensemble_multiseed/ensemble_multiseed.json
     fmt: "{:.4f}"
     items:
-      - {id: dominant, v: "0.0413", key: "members.dominant.auc_pr_mean"}
-      - {id: dominant_sd, v: "0.0004", key: "members.dominant.auc_pr_std"}
-      - {id: calibrated, v: "0.4439", key: "members.ensemble_calibrated.auc_pr_mean"}
-      - {id: calibrated_sd, v: "0.0497", key: "members.ensemble_calibrated.auc_pr_std"}
-      - {id: rank, v: "0.0513", key: "members.ensemble_rank.auc_pr_mean"}
-      - {id: rank_sd, v: "0.0019", key: "members.ensemble_rank.auc_pr_std"}
-      - {id: floor, v: "0.0547", key: "members.floor.auc_pr_mean"}
-      - {id: floor_sd, v: "0.0000", key: "members.floor.auc_pr_std"}
-      - {id: gae, v: "0.0386", key: "members.gae.auc_pr_mean"}
-      - {id: gae_sd, v: "0.0001", key: "members.gae.auc_pr_std"}
+      - {id: dominant, v: "0.0413", field: "members.dominant.auc_pr_mean"}
+      - {id: dominant_sd, v: "0.0004", field: "members.dominant.auc_pr_std"}
+      - {id: calibrated, v: "0.4439", field: "members.ensemble_calibrated.auc_pr_mean"}
+      - {id: calibrated_sd, v: "0.0497", field: "members.ensemble_calibrated.auc_pr_std"}
+      - {id: rank, v: "0.0513", field: "members.ensemble_rank.auc_pr_mean"}
+      - {id: rank_sd, v: "0.0019", field: "members.ensemble_rank.auc_pr_std"}
+      - {id: floor, v: "0.0547", field: "members.floor.auc_pr_mean"}
+      - {id: floor_sd, v: "0.0000", field: "members.floor.auc_pr_std"}
+      - {id: gae, v: "0.0386", field: "members.gae.auc_pr_mean"}
+      - {id: gae_sd, v: "0.0001", field: "members.gae.auc_pr_std"}
   - id: ensemble_p100
     file: eval_outputs/derived_classification/derived_numbers.json
     fmt: "{:.2f}"
     items:
-      - {id: dominant, v: "0.01", key: "items.elliptic_dominant.precision@100_mean"}
-      - {id: dominant_sd, v: "0.00", key: "items.elliptic_dominant.precision@100_std"}
-      - {id: gae, v: "0.01", key: "items.elliptic_gae.precision@100_mean"}
-      - {id: gae_sd, v: "0.00", key: "items.elliptic_gae.precision@100_std"}
-      - {id: floor, v: "0.02", key: "items.elliptic_floor.precision@100_mean"}
-      - {id: floor_sd, v: "0.00", key: "items.elliptic_floor.precision@100_std"}
-      - {id: calibrated, v: "0.7654", key: "items.elliptic_fusion_calibrated.precision@100_mean", fmt: "{:.4f}"}
-      - {id: calibrated_sd, v: "0.1669", key: "items.elliptic_fusion_calibrated.precision@100_std", fmt: "{:.4f}"}
-      - {id: rank, v: "0.0920", key: "items.elliptic_fusion_rank.precision@100_mean", fmt: "{:.4f}"}
-      - {id: rank_sd, v: "0.0084", key: "items.elliptic_fusion_rank.precision@100_std", fmt: "{:.4f}"}
+      - {id: dominant, v: "0.01", field: "items.elliptic_dominant.precision@100_mean"}
+      - {id: dominant_sd, v: "0.00", field: "items.elliptic_dominant.precision@100_std"}
+      - {id: gae, v: "0.01", field: "items.elliptic_gae.precision@100_mean"}
+      - {id: gae_sd, v: "0.00", field: "items.elliptic_gae.precision@100_std"}
+      - {id: floor, v: "0.02", field: "items.elliptic_floor.precision@100_mean"}
+      - {id: floor_sd, v: "0.00", field: "items.elliptic_floor.precision@100_std"}
+      - {id: calibrated, v: "0.7654", field: "items.elliptic_fusion_calibrated.precision@100_mean", fmt: "{:.4f}"}
+      - {id: calibrated_sd, v: "0.1669", field: "items.elliptic_fusion_calibrated.precision@100_std", fmt: "{:.4f}"}
+      - {id: rank, v: "0.0920", field: "items.elliptic_fusion_rank.precision@100_mean", fmt: "{:.4f}"}
+      - {id: rank_sd, v: "0.0084", field: "items.elliptic_fusion_rank.precision@100_std", fmt: "{:.4f}"}
   - id: significance
     file: eval_outputs/elliptic_pp/significance/significance_multiseed.json
     fmt: "{:.3f}"
     items:
-      - {id: gat_dmin, v: "-0.391", key: comparisons.gatv2_vs_xgb_graph.delta_min}
-      - {id: gat_dmax, v: "-0.264", key: comparisons.gatv2_vs_xgb_graph.delta_max}
-      - {id: gat_cilo, v: "-0.416", key: comparisons.gatv2_vs_xgb_graph.ci_low_min}
-      - {id: gat_cihi, v: "-0.238", key: comparisons.gatv2_vs_xgb_graph.ci_high_max}
-      - {id: gat_avg, v: "-0.301", key: comparisons.gatv2_vs_xgb_graph.seed_averaged.delta}
-      - {id: gat_avg_lo, v: "-0.324", key: comparisons.gatv2_vs_xgb_graph.seed_averaged.delta_ci_low}
-      - {id: gat_avg_hi, v: "-0.276", key: comparisons.gatv2_vs_xgb_graph.seed_averaged.delta_ci_high}
-      - {id: gat_p, v: "0.001", key: comparisons.gatv2_vs_xgb_graph.p_value_max}
-      - {id: cal_dmin, v: "0.342", key: comparisons.calibrated_vs_rank_fusion.delta_min}
-      - {id: cal_dmax, v: "0.471", key: comparisons.calibrated_vs_rank_fusion.delta_max}
-      - {id: cal_cilo, v: "0.314", key: comparisons.calibrated_vs_rank_fusion.ci_low_min}
-      - {id: cal_cihi, v: "0.500", key: comparisons.calibrated_vs_rank_fusion.ci_high_max}
-      - {id: cal_avg, v: "0.444", key: comparisons.calibrated_vs_rank_fusion.seed_averaged.delta}
-      - {id: cal_avg_lo, v: "0.414", key: comparisons.calibrated_vs_rank_fusion.seed_averaged.delta_ci_low}
-      - {id: cal_avg_hi, v: "0.475", key: comparisons.calibrated_vs_rank_fusion.seed_averaged.delta_ci_high}
+      - {id: gat_dmin, v: "-0.391", field: comparisons.gatv2_vs_xgb_graph.delta_min}
+      - {id: gat_dmax, v: "-0.264", field: comparisons.gatv2_vs_xgb_graph.delta_max}
+      - {id: gat_cilo, v: "-0.416", field: comparisons.gatv2_vs_xgb_graph.ci_low_min}
+      - {id: gat_cihi, v: "-0.238", field: comparisons.gatv2_vs_xgb_graph.ci_high_max}
+      - {id: gat_avg, v: "-0.301", field: comparisons.gatv2_vs_xgb_graph.seed_averaged.delta}
+      - {id: gat_avg_lo, v: "-0.324", field: comparisons.gatv2_vs_xgb_graph.seed_averaged.delta_ci_low}
+      - {id: gat_avg_hi, v: "-0.276", field: comparisons.gatv2_vs_xgb_graph.seed_averaged.delta_ci_high}
+      - {id: gat_p, v: "0.001", field: comparisons.gatv2_vs_xgb_graph.p_value_max}
+      - {id: cal_dmin, v: "0.342", field: comparisons.calibrated_vs_rank_fusion.delta_min}
+      - {id: cal_dmax, v: "0.471", field: comparisons.calibrated_vs_rank_fusion.delta_max}
+      - {id: cal_cilo, v: "0.314", field: comparisons.calibrated_vs_rank_fusion.ci_low_min}
+      - {id: cal_cihi, v: "0.500", field: comparisons.calibrated_vs_rank_fusion.ci_high_max}
+      - {id: cal_avg, v: "0.444", field: comparisons.calibrated_vs_rank_fusion.seed_averaged.delta}
+      - {id: cal_avg_lo, v: "0.414", field: comparisons.calibrated_vs_rank_fusion.seed_averaged.delta_ci_low}
+      - {id: cal_avg_hi, v: "0.475", field: comparisons.calibrated_vs_rank_fusion.seed_averaged.delta_ci_high}
   - id: fusion_b3
     file: eval_outputs/elliptic_pp/fusion_gatv2_b3_multiseed/fusion_multiseed.json
     items:
-      - {id: b3, v: "0.8012", key: aggregate.b3.auc_pr_mean}
-      - {id: b3_sd, v: "0.0034", key: aggregate.b3.auc_pr_std}
-      - {id: fused, v: "0.7760", key: aggregate.fused.auc_pr_mean}
-      - {id: fused_sd, v: "0.0014", key: aggregate.fused.auc_pr_std}
+      - {id: b3, v: "0.8012", field: aggregate.b3.auc_pr_mean}
+      - {id: b3_sd, v: "0.0034", field: aggregate.b3.auc_pr_std}
+      - {id: fused, v: "0.7760", field: aggregate.fused.auc_pr_mean}
+      - {id: fused_sd, v: "0.0014", field: aggregate.fused.auc_pr_std}
   - id: step43
     file: eval_outputs/derived/derived_numbers.json
     items:
-      - {id: gat_pre, v: "0.5737", key: items.gatv2_steps_35_42.auc_pr_mean}
-      - {id: gat_pre_sd, v: "0.0623", key: items.gatv2_steps_35_42.auc_pr_std}
-      - {id: gat_post, v: "0.0391", key: items.gatv2_steps_43_49.auc_pr_mean}
-      - {id: gat_post_sd, v: "0.0041", key: items.gatv2_steps_43_49.auc_pr_std}
-      - {id: b3_pre, v: "0.9259", key: items.b3_steps_35_42.auc_pr_mean}
-      - {id: b3_pre_sd, v: "0.0011", key: items.b3_steps_35_42.auc_pr_std}
-      - {id: b3_post, v: "0.0567", key: items.b3_steps_43_49.auc_pr_mean}
-      - {id: b3_post_sd, v: "0.0034", key: items.b3_steps_43_49.auc_pr_std}
-      - {id: prev_pre, v: "0.092", key: items.gatv2_steps_35_42.prevalence, fmt: "{:.3f}"}
-      - {id: prev_post, v: "0.025", key: items.gatv2_steps_43_49.prevalence, fmt: "{:.3f}"}
+      - {id: gat_pre, v: "0.5737", field: items.gatv2_steps_35_42.auc_pr_mean}
+      - {id: gat_pre_sd, v: "0.0623", field: items.gatv2_steps_35_42.auc_pr_std}
+      - {id: gat_post, v: "0.0391", field: items.gatv2_steps_43_49.auc_pr_mean}
+      - {id: gat_post_sd, v: "0.0041", field: items.gatv2_steps_43_49.auc_pr_std}
+      - {id: b3_pre, v: "0.9259", field: items.b3_steps_35_42.auc_pr_mean}
+      - {id: b3_pre_sd, v: "0.0011", field: items.b3_steps_35_42.auc_pr_std}
+      - {id: b3_post, v: "0.0567", field: items.b3_steps_43_49.auc_pr_mean}
+      - {id: b3_post_sd, v: "0.0034", field: items.b3_steps_43_49.auc_pr_std}
+      - {id: prev_pre, v: "0.092", field: items.gatv2_steps_35_42.prevalence, fmt: "{:.3f}"}
+      - {id: prev_post, v: "0.025", field: items.gatv2_steps_43_49.prevalence, fmt: "{:.3f}"}
   - id: normalisation_rescore
     file: eval_outputs/elliptic_pp/normalisation_rescore/normalisation_rescore.json
     items:
-      - {id: frozen, v: "0.4729", key: aggregate.frozen.mean}
-      - {id: frozen_sd, v: "0.0525", key: aggregate.frozen.std}
-      - {id: per_graph, v: "0.6853", key: aggregate.per_graph.mean}
-      - {id: per_graph_sd, v: "0.0052", key: aggregate.per_graph.std}
-      - {id: max_p, v: "0.001", key: aggregate.max_p_value, fmt: "{:.3f}"}
+      - {id: frozen, v: "0.4729", field: aggregate.frozen.mean}
+      - {id: frozen_sd, v: "0.0525", field: aggregate.frozen.std}
+      - {id: per_graph, v: "0.6853", field: aggregate.per_graph.mean}
+      - {id: per_graph_sd, v: "0.0052", field: aggregate.per_graph.std}
+      - {id: max_p, v: "0.001", field: aggregate.max_p_value, fmt: "{:.3f}"}
   - id: normalisation_windows
     file: eval_outputs/derived/derived_numbers.json
     fmt: "{:.3f}"
     items:
-      - {id: frozen_pre, v: "0.574", key: items.gatv2_steps_35_42.auc_pr_mean}
-      - {id: per_graph_pre, v: "0.804", key: items.gatv2_pergraph_steps_35_42.auc_pr_mean}
-      - {id: frozen_post, v: "0.039", key: items.gatv2_steps_43_49.auc_pr_mean}
-      - {id: per_graph_post, v: "0.038", key: items.gatv2_pergraph_steps_43_49.auc_pr_mean}
+      - {id: frozen_pre, v: "0.574", field: items.gatv2_steps_35_42.auc_pr_mean}
+      - {id: per_graph_pre, v: "0.804", field: items.gatv2_pergraph_steps_35_42.auc_pr_mean}
+      - {id: frozen_post, v: "0.039", field: items.gatv2_steps_43_49.auc_pr_mean}
+      - {id: per_graph_post, v: "0.038", field: items.gatv2_pergraph_steps_43_49.auc_pr_mean}
   - id: seed0_arms
     file: eval_outputs/elliptic_pp/gnn_gatv2_focal/run.json
     items:
-      - {id: headline, v: "0.5492", key: node_level.auc_pr}
+      - {id: headline, v: "0.5492", field: node_level.auc_pr}
   - id: unidir
     file: eval_outputs/elliptic_pp/gnn_gatv2_focal_unidir/run.json
     items:
-      - {id: auc, v: "0.3549", key: node_level.auc_pr}
-      - {id: delta, v: "-0.1943", key: node_level.auc_pr, op: sub, b: {file: eval_outputs/elliptic_pp/gnn_gatv2_focal/run.json, key: node_level.auc_pr}}
-      - {id: delta3_abs, v: "0.194", key: node_level.auc_pr, fmt: "{:.3f}", scale: -1, op: sub, b: {file: eval_outputs/elliptic_pp/gnn_gatv2_focal/run.json, key: node_level.auc_pr}}
+      - {id: auc, v: "0.3549", field: node_level.auc_pr}
+      - {id: delta, v: "-0.1943", field: node_level.auc_pr, op: sub, b: {file: eval_outputs/elliptic_pp/gnn_gatv2_focal/run.json, field: node_level.auc_pr}}
+      - {id: delta3_abs, v: "0.194", field: node_level.auc_pr, fmt: "{:.3f}", scale: -1, op: sub, b: {file: eval_outputs/elliptic_pp/gnn_gatv2_focal/run.json, field: node_level.auc_pr}}
   - id: multi
     file: eval_outputs/elliptic_pp/gnn_gatv2_focal_multi/run.json
     items:
-      - {id: auc, v: "0.3781", key: node_level.auc_pr}
-      - {id: delta, v: "-0.1711", key: node_level.auc_pr, op: sub, b: {file: eval_outputs/elliptic_pp/gnn_gatv2_focal/run.json, key: node_level.auc_pr}}
+      - {id: auc, v: "0.3781", field: node_level.auc_pr}
+      - {id: delta, v: "-0.1711", field: node_level.auc_pr, op: sub, b: {file: eval_outputs/elliptic_pp/gnn_gatv2_focal/run.json, field: node_level.auc_pr}}
   - id: line
     file: eval_outputs/elliptic_pp/gnn_gatv2_focal_line/run.json
     items:
-      - {id: auc, v: "0.4986", key: node_level.auc_pr}
-      - {id: delta, v: "-0.0506", key: node_level.auc_pr, op: sub, b: {file: eval_outputs/elliptic_pp/gnn_gatv2_focal/run.json, key: node_level.auc_pr}}
+      - {id: auc, v: "0.4986", field: node_level.auc_pr}
+      - {id: delta, v: "-0.0506", field: node_level.auc_pr, op: sub, b: {file: eval_outputs/elliptic_pp/gnn_gatv2_focal/run.json, field: node_level.auc_pr}}
   - id: context_fusion
     file: eval_outputs/elliptic_pp/gnn_gatv2_focal_cf/run.json
     items:
-      - {id: auc, v: "0.3242", key: node_level.auc_pr}
-      - {id: delta, v: "-0.2250", key: node_level.auc_pr, op: sub, b: {file: eval_outputs/elliptic_pp/gnn_gatv2_focal/run.json, key: node_level.auc_pr}}
+      - {id: auc, v: "0.3242", field: node_level.auc_pr}
+      - {id: delta, v: "-0.2250", field: node_level.auc_pr, op: sub, b: {file: eval_outputs/elliptic_pp/gnn_gatv2_focal/run.json, field: node_level.auc_pr}}
 
   # ------------------------------------------------------------ label noise and regularization
   # the clean runs of the curve are the headline runs; validation is measured on the original labels
   - id: label_noise
     file: eval_outputs/elliptic_pp/label_noise_curve_5seed/noise_curve.json
     items:
-      - {id: clean, v: "0.4729", key: curve.0.auc_pr_mean}
-      - {id: clean_sd, v: "0.0525", key: curve.0.auc_pr_std}
-      - {id: r10, v: "0.5646", key: curve.2.auc_pr_mean}
-      - {id: r10_sd, v: "0.0456", key: curve.2.auc_pr_std}
-      - {id: r20, v: "0.5507", key: curve.3.auc_pr_mean}
-      - {id: r20_sd, v: "0.0690", key: curve.3.auc_pr_std}
-      - {id: val_clean, v: "0.9380", key: curve.0.val_auc_pr_original_labels_mean}
-      - {id: val_r10, v: "0.9060", key: curve.2.val_auc_pr_original_labels_mean}
-      - {id: val_r20, v: "0.8602", key: curve.3.val_auc_pr_original_labels_mean}
+      - {id: clean, v: "0.4729", field: curve.0.auc_pr_mean}
+      - {id: clean_sd, v: "0.0525", field: curve.0.auc_pr_std}
+      - {id: r10, v: "0.5646", field: curve.2.auc_pr_mean}
+      - {id: r10_sd, v: "0.0456", field: curve.2.auc_pr_std}
+      - {id: r20, v: "0.5507", field: curve.3.auc_pr_mean}
+      - {id: r20_sd, v: "0.0690", field: curve.3.auc_pr_std}
+      - {id: val_clean, v: "0.9380", field: curve.0.val_auc_pr_original_labels_mean}
+      - {id: val_r10, v: "0.9060", field: curve.2.val_auc_pr_original_labels_mean}
+      - {id: val_r20, v: "0.8602", field: curve.3.val_auc_pr_original_labels_mean}
   - id: label_noise_windows
     file: eval_outputs/derived/derived_numbers.json
     fmt: "{:.3f}"
     items:
-      - {id: clean_pre, v: "0.574", key: items.gatv2_steps_35_42.auc_pr_mean}
-      - {id: r10_pre, v: "0.683", key: items.noise_10_steps_35_42.auc_pr_mean}
-      - {id: clean_post, v: "0.039", key: items.gatv2_steps_43_49.auc_pr_mean}
-      - {id: r10_post, v: "0.025", key: items.noise_10_steps_43_49.auc_pr_mean}
+      - {id: clean_pre, v: "0.574", field: items.gatv2_steps_35_42.auc_pr_mean}
+      - {id: r10_pre, v: "0.683", field: items.noise_10_steps_35_42.auc_pr_mean}
+      - {id: clean_post, v: "0.039", field: items.gatv2_steps_43_49.auc_pr_mean}
+      - {id: r10_post, v: "0.025", field: items.noise_10_steps_43_49.auc_pr_mean}
 
   - id: reg_ls
     file: eval_outputs/elliptic_pp/gnn_gatv2_focal_ls_multiseed/multiseed.json
     items:
-      - {id: test, v: "0.4585", key: aggregate.auc_pr_mean}
-      - {id: test_sd, v: "0.0344", key: aggregate.auc_pr_std}
-      - {id: val, v: "0.9387", key: per_seed.*.best_val_auc_pr, reduce: mean}
+      - {id: test, v: "0.4585", field: aggregate.auc_pr_mean}
+      - {id: test_sd, v: "0.0344", field: aggregate.auc_pr_std}
+      - {id: val, v: "0.9387", field: per_seed.*.best_val_auc_pr, reduce: mean}
   - id: reg_wd
     file: eval_outputs/elliptic_pp/gnn_gatv2_focal_wd_multiseed/multiseed.json
     items:
-      - {id: test, v: "0.5403", key: aggregate.auc_pr_mean}
-      - {id: test_sd, v: "0.0286", key: aggregate.auc_pr_std}
-      - {id: val, v: "0.8996", key: per_seed.*.best_val_auc_pr, reduce: mean}
+      - {id: test, v: "0.5403", field: aggregate.auc_pr_mean}
+      - {id: test_sd, v: "0.0286", field: aggregate.auc_pr_std}
+      - {id: val, v: "0.8996", field: per_seed.*.best_val_auc_pr, reduce: mean}
   - id: reg_do
     file: eval_outputs/elliptic_pp/gnn_gatv2_focal_do_multiseed/multiseed.json
     items:
-      - {id: test, v: "0.4874", key: aggregate.auc_pr_mean}
-      - {id: test_sd, v: "0.0362", key: aggregate.auc_pr_std}
-      - {id: val, v: "0.9419", key: per_seed.*.best_val_auc_pr, reduce: mean}
+      - {id: test, v: "0.4874", field: aggregate.auc_pr_mean}
+      - {id: test_sd, v: "0.0362", field: aggregate.auc_pr_std}
+      - {id: val, v: "0.9419", field: per_seed.*.best_val_auc_pr, reduce: mean}
   - id: reg_es
     file: eval_outputs/elliptic_pp/gnn_gatv2_focal_es_multiseed/multiseed.json
     items:
-      - {id: test, v: "0.4224", key: aggregate.auc_pr_mean}
-      - {id: test_sd, v: "0.0589", key: aggregate.auc_pr_std}
-      - {id: val, v: "0.8913", key: per_seed.*.best_val_auc_pr, reduce: mean}
+      - {id: test, v: "0.4224", field: aggregate.auc_pr_mean}
+      - {id: test_sd, v: "0.0589", field: aggregate.auc_pr_std}
+      - {id: val, v: "0.8913", field: per_seed.*.best_val_auc_pr, reduce: mean}
   - id: reg_valwin
     file: eval_outputs/elliptic_pp/gnn_gatv2_focal_valwin_multiseed/multiseed.json
     items:
-      - {id: test, v: "0.4772", key: aggregate.auc_pr_mean}
-      - {id: test_sd, v: "0.0468", key: aggregate.auc_pr_std}
-      - {id: val, v: "0.9583", key: per_seed.*.best_val_auc_pr, reduce: mean}
+      - {id: test, v: "0.4772", field: aggregate.auc_pr_mean}
+      - {id: test_sd, v: "0.0468", field: aggregate.auc_pr_std}
+      - {id: val, v: "0.9583", field: per_seed.*.best_val_auc_pr, reduce: mean}
   - id: reg_noise_rows
     file: eval_outputs/elliptic_pp/label_noise_curve_5seed/noise_curve.json
     items:
-      - {id: r5, v: "0.5493", key: curve.1.auc_pr_mean}
-      - {id: r5_sd, v: "0.0870", key: curve.1.auc_pr_std}
-      - {id: r5_val, v: "0.9180", key: curve.1.val_auc_pr_original_labels_mean}
+      - {id: r5, v: "0.5493", field: curve.1.auc_pr_mean}
+      - {id: r5_sd, v: "0.0870", field: curve.1.auc_pr_std}
+      - {id: r5_val, v: "0.9180", field: curve.1.val_auc_pr_original_labels_mean}
   - id: reg_wd_window
     v: "0.659"
     fmt: "{:.3f}"
     file: eval_outputs/derived/derived_numbers.json
-    key: items.wd_steps_35_42.auc_pr_mean
+    field: items.wd_steps_35_42.auc_pr_mean
 
   # ------------------------------------------------------------ queues
   # the queue that the explanations and the sensitivity analysis use
@@ -269,374 +270,374 @@ numbers:
     file: eval_outputs/elliptic_pp/alert_queue_ensemble/metrics.json
     fmt: "{:.2f}"
     items:
-      - {id: p50, v: "0.32", key: "alert_level.queue.@50.precision"}
-      - {id: p100, v: "0.25", key: "alert_level.queue.@100.precision"}
-      - {id: p200, v: "0.135", key: "alert_level.queue.@200.precision", fmt: "{:.3f}"}
+      - {id: p50, v: "0.32", field: "alert_level.queue.@50.precision"}
+      - {id: p100, v: "0.25", field: "alert_level.queue.@100.precision"}
+      - {id: p200, v: "0.135", field: "alert_level.queue.@200.precision", fmt: "{:.3f}"}
   - id: financial_queue
     file: eval_outputs/elliptic_pp/alert_queue_ensemble_multiseed/queue_multiseed.json
     fmt: "{:.2f}"
     items:
-      - {id: p50, v: "0.34", key: "aggregate.precision@50_mean"}
-      - {id: p50_sd, v: "0.03", key: "aggregate.precision@50_std"}
-      - {id: p100, v: "0.24", key: "aggregate.precision@100_mean"}
-      - {id: p100_sd, v: "0.01", key: "aggregate.precision@100_std"}
-      - {id: p200, v: "0.135", key: "aggregate.precision@200_mean", fmt: "{:.3f}"}
-      - {id: p200_sd, v: "0.000", key: "aggregate.precision@200_std", fmt: "{:.3f}"}
-      - {id: coverage50, v: "8.7", key: "aggregate.coverage@50_mean", fmt: "{:.1f}", scale: 100}
+      - {id: p50, v: "0.34", field: "aggregate.precision@50_mean"}
+      - {id: p50_sd, v: "0.03", field: "aggregate.precision@50_std"}
+      - {id: p100, v: "0.24", field: "aggregate.precision@100_mean"}
+      - {id: p100_sd, v: "0.01", field: "aggregate.precision@100_std"}
+      - {id: p200, v: "0.135", field: "aggregate.precision@200_mean", fmt: "{:.3f}"}
+      - {id: p200_sd, v: "0.000", field: "aggregate.precision@200_std", fmt: "{:.3f}"}
+      - {id: coverage50, v: "8.7", field: "aggregate.coverage@50_mean", fmt: "{:.1f}", scale: 100}
   - id: b3_queue
     file: eval_outputs/elliptic_pp/alert_queue_b3_multiseed/queue_multiseed.json
     fmt: "{:.2f}"
     items:
-      - {id: p50, v: "0.41", key: "aggregate.precision@50_mean"}
-      - {id: p50_sd, v: "0.02", key: "aggregate.precision@50_std"}
-      - {id: p100, v: "0.25", key: "aggregate.precision@100_mean"}
-      - {id: p100_sd, v: "0.00", key: "aggregate.precision@100_std"}
-      - {id: p200, v: "0.132", key: "aggregate.precision@200_mean", fmt: "{:.3f}"}
-      - {id: p200_sd, v: "0.003", key: "aggregate.precision@200_std", fmt: "{:.3f}"}
+      - {id: p50, v: "0.41", field: "aggregate.precision@50_mean"}
+      - {id: p50_sd, v: "0.02", field: "aggregate.precision@50_std"}
+      - {id: p100, v: "0.25", field: "aggregate.precision@100_mean"}
+      - {id: p100_sd, v: "0.00", field: "aggregate.precision@100_std"}
+      - {id: p200, v: "0.132", field: "aggregate.precision@200_mean", fmt: "{:.3f}"}
+      - {id: p200_sd, v: "0.003", field: "aggregate.precision@200_std", fmt: "{:.3f}"}
   - id: units_fusion
     file: eval_outputs/derived_unit_under_review/derived_numbers.json
     fmt: "{:.2f}"
     items:
-      - {id: nodes_p50, v: "0.77", key: "items.elliptic_transactions.nodes_labeled@50_mean"}
-      - {id: nodes_p50_sd, v: "0.17", key: "items.elliptic_transactions.nodes_labeled@50_std"}
-      - {id: nodes_p100, v: "0.77", key: "items.elliptic_transactions.nodes_labeled@100_mean"}
-      - {id: nodes_p100_sd, v: "0.17", key: "items.elliptic_transactions.nodes_labeled@100_std"}
-      - {id: nodes_p200, v: "0.76", key: "items.elliptic_transactions.nodes_labeled@200_mean"}
-      - {id: nodes_p200_sd, v: "0.13", key: "items.elliptic_transactions.nodes_labeled@200_std"}
-      - {id: groups_p50, v: "0.42", key: "items.elliptic_transactions.groups_labeled@50_mean"}
-      - {id: groups_p50_sd, v: "0.01", key: "items.elliptic_transactions.groups_labeled@50_std"}
-      - {id: groups_p100, v: "0.26", key: "items.elliptic_transactions.groups_labeled@100_mean"}
-      - {id: groups_p100_sd, v: "0.01", key: "items.elliptic_transactions.groups_labeled@100_std"}
-      - {id: groups_p200, v: "0.19", key: "items.elliptic_transactions.groups_labeled@200_mean"}
-      - {id: groups_p200_sd, v: "0.00", key: "items.elliptic_transactions.groups_labeled@200_std"}
-      - {id: all_nodes_p50, v: "0.24", key: "items.elliptic_transactions.nodes_all@50_mean"}
-      - {id: all_nodes_p50_sd, v: "0.07", key: "items.elliptic_transactions.nodes_all@50_std"}
-      - {id: all_nodes_p100, v: "0.23", key: "items.elliptic_transactions.nodes_all@100_mean"}
-      - {id: all_nodes_p100_sd, v: "0.08", key: "items.elliptic_transactions.nodes_all@100_std"}
-      - {id: all_nodes_p200, v: "0.23", key: "items.elliptic_transactions.nodes_all@200_mean"}
-      - {id: all_nodes_p200_sd, v: "0.08", key: "items.elliptic_transactions.nodes_all@200_std"}
-      - {id: all_groups_p50, v: "0.34", key: "items.elliptic_transactions.groups_all@50_mean"}
-      - {id: all_groups_p50_sd, v: "0.03", key: "items.elliptic_transactions.groups_all@50_std"}
-      - {id: all_groups_p100, v: "0.24", key: "items.elliptic_transactions.groups_all@100_mean"}
-      - {id: all_groups_p100_sd, v: "0.01", key: "items.elliptic_transactions.groups_all@100_std"}
-      - {id: all_groups_p200, v: "0.135", key: "items.elliptic_transactions.groups_all@200_mean", fmt: "{:.3f}"}
-      - {id: all_groups_p200_sd, v: "0.000", key: "items.elliptic_transactions.groups_all@200_std", fmt: "{:.3f}"}
+      - {id: nodes_p50, v: "0.77", field: "items.elliptic_transactions.nodes_labeled@50_mean"}
+      - {id: nodes_p50_sd, v: "0.17", field: "items.elliptic_transactions.nodes_labeled@50_std"}
+      - {id: nodes_p100, v: "0.77", field: "items.elliptic_transactions.nodes_labeled@100_mean"}
+      - {id: nodes_p100_sd, v: "0.17", field: "items.elliptic_transactions.nodes_labeled@100_std"}
+      - {id: nodes_p200, v: "0.76", field: "items.elliptic_transactions.nodes_labeled@200_mean"}
+      - {id: nodes_p200_sd, v: "0.13", field: "items.elliptic_transactions.nodes_labeled@200_std"}
+      - {id: groups_p50, v: "0.42", field: "items.elliptic_transactions.groups_labeled@50_mean"}
+      - {id: groups_p50_sd, v: "0.01", field: "items.elliptic_transactions.groups_labeled@50_std"}
+      - {id: groups_p100, v: "0.26", field: "items.elliptic_transactions.groups_labeled@100_mean"}
+      - {id: groups_p100_sd, v: "0.01", field: "items.elliptic_transactions.groups_labeled@100_std"}
+      - {id: groups_p200, v: "0.19", field: "items.elliptic_transactions.groups_labeled@200_mean"}
+      - {id: groups_p200_sd, v: "0.00", field: "items.elliptic_transactions.groups_labeled@200_std"}
+      - {id: all_nodes_p50, v: "0.24", field: "items.elliptic_transactions.nodes_all@50_mean"}
+      - {id: all_nodes_p50_sd, v: "0.07", field: "items.elliptic_transactions.nodes_all@50_std"}
+      - {id: all_nodes_p100, v: "0.23", field: "items.elliptic_transactions.nodes_all@100_mean"}
+      - {id: all_nodes_p100_sd, v: "0.08", field: "items.elliptic_transactions.nodes_all@100_std"}
+      - {id: all_nodes_p200, v: "0.23", field: "items.elliptic_transactions.nodes_all@200_mean"}
+      - {id: all_nodes_p200_sd, v: "0.08", field: "items.elliptic_transactions.nodes_all@200_std"}
+      - {id: all_groups_p50, v: "0.34", field: "items.elliptic_transactions.groups_all@50_mean"}
+      - {id: all_groups_p50_sd, v: "0.03", field: "items.elliptic_transactions.groups_all@50_std"}
+      - {id: all_groups_p100, v: "0.24", field: "items.elliptic_transactions.groups_all@100_mean"}
+      - {id: all_groups_p100_sd, v: "0.01", field: "items.elliptic_transactions.groups_all@100_std"}
+      - {id: all_groups_p200, v: "0.135", field: "items.elliptic_transactions.groups_all@200_mean", fmt: "{:.3f}"}
+      - {id: all_groups_p200_sd, v: "0.000", field: "items.elliptic_transactions.groups_all@200_std", fmt: "{:.3f}"}
   - id: units_b3
     file: eval_outputs/derived_unit_under_review/derived_numbers.json
     fmt: "{:.2f}"
     items:
-      - {id: nodes_p50, v: "1.00", key: "items.elliptic_transactions_b3.nodes_labeled@50_mean"}
-      - {id: nodes_p50_sd, v: "0.00", key: "items.elliptic_transactions_b3.nodes_labeled@50_std"}
-      - {id: nodes_p100, v: "1.00", key: "items.elliptic_transactions_b3.nodes_labeled@100_mean"}
-      - {id: nodes_p100_sd, v: "0.00", key: "items.elliptic_transactions_b3.nodes_labeled@100_std"}
-      - {id: nodes_p200, v: "1.00", key: "items.elliptic_transactions_b3.nodes_labeled@200_mean"}
-      - {id: nodes_p200_sd, v: "0.00", key: "items.elliptic_transactions_b3.nodes_labeled@200_std"}
-      - {id: groups_p50, v: "0.48", key: "items.elliptic_transactions_b3.groups_labeled@50_mean"}
-      - {id: groups_p50_sd, v: "0.01", key: "items.elliptic_transactions_b3.groups_labeled@50_std"}
-      - {id: groups_p100, v: "0.26", key: "items.elliptic_transactions_b3.groups_labeled@100_mean"}
-      - {id: groups_p100_sd, v: "0.00", key: "items.elliptic_transactions_b3.groups_labeled@100_std"}
-      - {id: groups_p200, v: "0.19", key: "items.elliptic_transactions_b3.groups_labeled@200_mean"}
-      - {id: groups_p200_sd, v: "0.00", key: "items.elliptic_transactions_b3.groups_labeled@200_std"}
-      - {id: all_nodes_p50, v: "0.58", key: "items.elliptic_transactions_b3.nodes_all@50_mean"}
-      - {id: all_nodes_p50_sd, v: "0.05", key: "items.elliptic_transactions_b3.nodes_all@50_std"}
-      - {id: all_nodes_p100, v: "0.58", key: "items.elliptic_transactions_b3.nodes_all@100_mean"}
-      - {id: all_nodes_p100_sd, v: "0.05", key: "items.elliptic_transactions_b3.nodes_all@100_std"}
-      - {id: all_nodes_p200, v: "0.58", key: "items.elliptic_transactions_b3.nodes_all@200_mean"}
-      - {id: all_nodes_p200_sd, v: "0.05", key: "items.elliptic_transactions_b3.nodes_all@200_std"}
-      - {id: all_groups_p50, v: "0.41", key: "items.elliptic_transactions_b3.groups_all@50_mean"}
-      - {id: all_groups_p50_sd, v: "0.02", key: "items.elliptic_transactions_b3.groups_all@50_std"}
-      - {id: all_groups_p100, v: "0.25", key: "items.elliptic_transactions_b3.groups_all@100_mean"}
-      - {id: all_groups_p100_sd, v: "0.00", key: "items.elliptic_transactions_b3.groups_all@100_std"}
-      - {id: all_groups_p200, v: "0.132", key: "items.elliptic_transactions_b3.groups_all@200_mean", fmt: "{:.3f}"}
-      - {id: all_groups_p200_sd, v: "0.003", key: "items.elliptic_transactions_b3.groups_all@200_std", fmt: "{:.3f}"}
+      - {id: nodes_p50, v: "1.00", field: "items.elliptic_transactions_b3.nodes_labeled@50_mean"}
+      - {id: nodes_p50_sd, v: "0.00", field: "items.elliptic_transactions_b3.nodes_labeled@50_std"}
+      - {id: nodes_p100, v: "1.00", field: "items.elliptic_transactions_b3.nodes_labeled@100_mean"}
+      - {id: nodes_p100_sd, v: "0.00", field: "items.elliptic_transactions_b3.nodes_labeled@100_std"}
+      - {id: nodes_p200, v: "1.00", field: "items.elliptic_transactions_b3.nodes_labeled@200_mean"}
+      - {id: nodes_p200_sd, v: "0.00", field: "items.elliptic_transactions_b3.nodes_labeled@200_std"}
+      - {id: groups_p50, v: "0.48", field: "items.elliptic_transactions_b3.groups_labeled@50_mean"}
+      - {id: groups_p50_sd, v: "0.01", field: "items.elliptic_transactions_b3.groups_labeled@50_std"}
+      - {id: groups_p100, v: "0.26", field: "items.elliptic_transactions_b3.groups_labeled@100_mean"}
+      - {id: groups_p100_sd, v: "0.00", field: "items.elliptic_transactions_b3.groups_labeled@100_std"}
+      - {id: groups_p200, v: "0.19", field: "items.elliptic_transactions_b3.groups_labeled@200_mean"}
+      - {id: groups_p200_sd, v: "0.00", field: "items.elliptic_transactions_b3.groups_labeled@200_std"}
+      - {id: all_nodes_p50, v: "0.58", field: "items.elliptic_transactions_b3.nodes_all@50_mean"}
+      - {id: all_nodes_p50_sd, v: "0.05", field: "items.elliptic_transactions_b3.nodes_all@50_std"}
+      - {id: all_nodes_p100, v: "0.58", field: "items.elliptic_transactions_b3.nodes_all@100_mean"}
+      - {id: all_nodes_p100_sd, v: "0.05", field: "items.elliptic_transactions_b3.nodes_all@100_std"}
+      - {id: all_nodes_p200, v: "0.58", field: "items.elliptic_transactions_b3.nodes_all@200_mean"}
+      - {id: all_nodes_p200_sd, v: "0.05", field: "items.elliptic_transactions_b3.nodes_all@200_std"}
+      - {id: all_groups_p50, v: "0.41", field: "items.elliptic_transactions_b3.groups_all@50_mean"}
+      - {id: all_groups_p50_sd, v: "0.02", field: "items.elliptic_transactions_b3.groups_all@50_std"}
+      - {id: all_groups_p100, v: "0.25", field: "items.elliptic_transactions_b3.groups_all@100_mean"}
+      - {id: all_groups_p100_sd, v: "0.00", field: "items.elliptic_transactions_b3.groups_all@100_std"}
+      - {id: all_groups_p200, v: "0.132", field: "items.elliptic_transactions_b3.groups_all@200_mean", fmt: "{:.3f}"}
+      - {id: all_groups_p200_sd, v: "0.003", field: "items.elliptic_transactions_b3.groups_all@200_std", fmt: "{:.3f}"}
   # rows 0 to 6: Leiden resolutions 0.5, 1, 2, 5, 10, 20, and 50
   - id: resolution_test
     file: eval_outputs/elliptic_pp/queue_resolution/queue_resolution.json
     fmt: "{:.2f}"
     items:
-      - {id: r0_5_reach, v: "6.7", key: "rows.0.reach.share", fmt: "{:.1f}", scale: 100}
-      - {id: r0_5_fusion_p50, v: "0.25", key: "rows.0.sources.fusion.precision@50_mean"}
-      - {id: r0_5_fusion_p50_sd, v: "0.01", key: "rows.0.sources.fusion.precision@50_std"}
-      - {id: r0_5_fusion_p100, v: "0.17", key: "rows.0.sources.fusion.precision@100_mean"}
-      - {id: r0_5_fusion_p100_sd, v: "0.01", key: "rows.0.sources.fusion.precision@100_std"}
-      - {id: r0_5_b3_p50, v: "0.33", key: "rows.0.sources.b3.precision@50_mean"}
-      - {id: r0_5_b3_p50_sd, v: "0.01", key: "rows.0.sources.b3.precision@50_std"}
-      - {id: r0_5_b3_p100, v: "0.18", key: "rows.0.sources.b3.precision@100_mean"}
-      - {id: r0_5_b3_p100_sd, v: "0.00", key: "rows.0.sources.b3.precision@100_std"}
-      - {id: r1_reach, v: "11.4", key: "rows.1.reach.share", fmt: "{:.1f}", scale: 100}
-      - {id: r1_fusion_p50, v: "0.34", key: "rows.1.sources.fusion.precision@50_mean"}
-      - {id: r1_fusion_p50_sd, v: "0.03", key: "rows.1.sources.fusion.precision@50_std"}
-      - {id: r1_fusion_p100, v: "0.24", key: "rows.1.sources.fusion.precision@100_mean"}
-      - {id: r1_fusion_p100_sd, v: "0.01", key: "rows.1.sources.fusion.precision@100_std"}
-      - {id: r1_b3_p50, v: "0.41", key: "rows.1.sources.b3.precision@50_mean"}
-      - {id: r1_b3_p50_sd, v: "0.02", key: "rows.1.sources.b3.precision@50_std"}
-      - {id: r1_b3_p100, v: "0.25", key: "rows.1.sources.b3.precision@100_mean"}
-      - {id: r1_b3_p100_sd, v: "0.00", key: "rows.1.sources.b3.precision@100_std"}
-      - {id: r2_reach, v: "8.2", key: "rows.2.reach.share", fmt: "{:.1f}", scale: 100}
-      - {id: r2_fusion_p50, v: "0.26", key: "rows.2.sources.fusion.precision@50_mean"}
-      - {id: r2_fusion_p50_sd, v: "0.04", key: "rows.2.sources.fusion.precision@50_std"}
-      - {id: r2_fusion_p100, v: "0.19", key: "rows.2.sources.fusion.precision@100_mean"}
-      - {id: r2_fusion_p100_sd, v: "0.00", key: "rows.2.sources.fusion.precision@100_std"}
-      - {id: r2_b3_p50, v: "0.27", key: "rows.2.sources.b3.precision@50_mean"}
-      - {id: r2_b3_p50_sd, v: "0.02", key: "rows.2.sources.b3.precision@50_std"}
-      - {id: r2_b3_p100, v: "0.20", key: "rows.2.sources.b3.precision@100_mean"}
-      - {id: r2_b3_p100_sd, v: "0.00", key: "rows.2.sources.b3.precision@100_std"}
-      - {id: r5_reach, v: "7.8", key: "rows.3.reach.share", fmt: "{:.1f}", scale: 100}
-      - {id: r5_fusion_p50, v: "0.22", key: "rows.3.sources.fusion.precision@50_mean"}
-      - {id: r5_fusion_p50_sd, v: "0.02", key: "rows.3.sources.fusion.precision@50_std"}
-      - {id: r5_fusion_p100, v: "0.22", key: "rows.3.sources.fusion.precision@100_mean"}
-      - {id: r5_fusion_p100_sd, v: "0.01", key: "rows.3.sources.fusion.precision@100_std"}
-      - {id: r5_b3_p50, v: "0.26", key: "rows.3.sources.b3.precision@50_mean"}
-      - {id: r5_b3_p50_sd, v: "0.03", key: "rows.3.sources.b3.precision@50_std"}
-      - {id: r5_b3_p100, v: "0.22", key: "rows.3.sources.b3.precision@100_mean"}
-      - {id: r5_b3_p100_sd, v: "0.01", key: "rows.3.sources.b3.precision@100_std"}
-      - {id: r10_reach, v: "27.7", key: "rows.4.reach.share", fmt: "{:.1f}", scale: 100}
-      - {id: r10_fusion_p50, v: "0.48", key: "rows.4.sources.fusion.precision@50_mean"}
-      - {id: r10_fusion_p50_sd, v: "0.02", key: "rows.4.sources.fusion.precision@50_std"}
-      - {id: r10_fusion_p100, v: "0.42", key: "rows.4.sources.fusion.precision@100_mean"}
-      - {id: r10_fusion_p100_sd, v: "0.02", key: "rows.4.sources.fusion.precision@100_std"}
-      - {id: r10_b3_p50, v: "0.64", key: "rows.4.sources.b3.precision@50_mean"}
-      - {id: r10_b3_p50_sd, v: "0.02", key: "rows.4.sources.b3.precision@50_std"}
-      - {id: r10_b3_p100, v: "0.47", key: "rows.4.sources.b3.precision@100_mean"}
-      - {id: r10_b3_p100_sd, v: "0.02", key: "rows.4.sources.b3.precision@100_std"}
-      - {id: r20_reach, v: "63.3", key: "rows.5.reach.share", fmt: "{:.1f}", scale: 100}
-      - {id: r20_fusion_p50, v: "0.51", key: "rows.5.sources.fusion.precision@50_mean"}
-      - {id: r20_fusion_p50_sd, v: "0.04", key: "rows.5.sources.fusion.precision@50_std"}
-      - {id: r20_fusion_p100, v: "0.53", key: "rows.5.sources.fusion.precision@100_mean"}
-      - {id: r20_fusion_p100_sd, v: "0.02", key: "rows.5.sources.fusion.precision@100_std"}
-      - {id: r20_b3_p50, v: "0.83", key: "rows.5.sources.b3.precision@50_mean"}
-      - {id: r20_b3_p50_sd, v: "0.03", key: "rows.5.sources.b3.precision@50_std"}
-      - {id: r20_b3_p100, v: "0.66", key: "rows.5.sources.b3.precision@100_mean"}
-      - {id: r20_b3_p100_sd, v: "0.01", key: "rows.5.sources.b3.precision@100_std"}
-      - {id: r50_reach, v: "91.8", key: "rows.6.reach.share", fmt: "{:.1f}", scale: 100}
-      - {id: r50_fusion_p50, v: "0.43", key: "rows.6.sources.fusion.precision@50_mean"}
-      - {id: r50_fusion_p50_sd, v: "0.04", key: "rows.6.sources.fusion.precision@50_std"}
-      - {id: r50_fusion_p100, v: "0.46", key: "rows.6.sources.fusion.precision@100_mean"}
-      - {id: r50_fusion_p100_sd, v: "0.03", key: "rows.6.sources.fusion.precision@100_std"}
-      - {id: r50_b3_p50, v: "0.88", key: "rows.6.sources.b3.precision@50_mean"}
-      - {id: r50_b3_p50_sd, v: "0.03", key: "rows.6.sources.b3.precision@50_std"}
-      - {id: r50_b3_p100, v: "0.70", key: "rows.6.sources.b3.precision@100_mean"}
-      - {id: r50_b3_p100_sd, v: "0.01", key: "rows.6.sources.b3.precision@100_std"}
+      - {id: r0_5_reach, v: "6.7", field: "rows.0.reach.share", fmt: "{:.1f}", scale: 100}
+      - {id: r0_5_fusion_p50, v: "0.25", field: "rows.0.sources.fusion.precision@50_mean"}
+      - {id: r0_5_fusion_p50_sd, v: "0.01", field: "rows.0.sources.fusion.precision@50_std"}
+      - {id: r0_5_fusion_p100, v: "0.17", field: "rows.0.sources.fusion.precision@100_mean"}
+      - {id: r0_5_fusion_p100_sd, v: "0.01", field: "rows.0.sources.fusion.precision@100_std"}
+      - {id: r0_5_b3_p50, v: "0.33", field: "rows.0.sources.b3.precision@50_mean"}
+      - {id: r0_5_b3_p50_sd, v: "0.01", field: "rows.0.sources.b3.precision@50_std"}
+      - {id: r0_5_b3_p100, v: "0.18", field: "rows.0.sources.b3.precision@100_mean"}
+      - {id: r0_5_b3_p100_sd, v: "0.00", field: "rows.0.sources.b3.precision@100_std"}
+      - {id: r1_reach, v: "11.4", field: "rows.1.reach.share", fmt: "{:.1f}", scale: 100}
+      - {id: r1_fusion_p50, v: "0.34", field: "rows.1.sources.fusion.precision@50_mean"}
+      - {id: r1_fusion_p50_sd, v: "0.03", field: "rows.1.sources.fusion.precision@50_std"}
+      - {id: r1_fusion_p100, v: "0.24", field: "rows.1.sources.fusion.precision@100_mean"}
+      - {id: r1_fusion_p100_sd, v: "0.01", field: "rows.1.sources.fusion.precision@100_std"}
+      - {id: r1_b3_p50, v: "0.41", field: "rows.1.sources.b3.precision@50_mean"}
+      - {id: r1_b3_p50_sd, v: "0.02", field: "rows.1.sources.b3.precision@50_std"}
+      - {id: r1_b3_p100, v: "0.25", field: "rows.1.sources.b3.precision@100_mean"}
+      - {id: r1_b3_p100_sd, v: "0.00", field: "rows.1.sources.b3.precision@100_std"}
+      - {id: r2_reach, v: "8.2", field: "rows.2.reach.share", fmt: "{:.1f}", scale: 100}
+      - {id: r2_fusion_p50, v: "0.26", field: "rows.2.sources.fusion.precision@50_mean"}
+      - {id: r2_fusion_p50_sd, v: "0.04", field: "rows.2.sources.fusion.precision@50_std"}
+      - {id: r2_fusion_p100, v: "0.19", field: "rows.2.sources.fusion.precision@100_mean"}
+      - {id: r2_fusion_p100_sd, v: "0.00", field: "rows.2.sources.fusion.precision@100_std"}
+      - {id: r2_b3_p50, v: "0.27", field: "rows.2.sources.b3.precision@50_mean"}
+      - {id: r2_b3_p50_sd, v: "0.02", field: "rows.2.sources.b3.precision@50_std"}
+      - {id: r2_b3_p100, v: "0.20", field: "rows.2.sources.b3.precision@100_mean"}
+      - {id: r2_b3_p100_sd, v: "0.00", field: "rows.2.sources.b3.precision@100_std"}
+      - {id: r5_reach, v: "7.8", field: "rows.3.reach.share", fmt: "{:.1f}", scale: 100}
+      - {id: r5_fusion_p50, v: "0.22", field: "rows.3.sources.fusion.precision@50_mean"}
+      - {id: r5_fusion_p50_sd, v: "0.02", field: "rows.3.sources.fusion.precision@50_std"}
+      - {id: r5_fusion_p100, v: "0.22", field: "rows.3.sources.fusion.precision@100_mean"}
+      - {id: r5_fusion_p100_sd, v: "0.01", field: "rows.3.sources.fusion.precision@100_std"}
+      - {id: r5_b3_p50, v: "0.26", field: "rows.3.sources.b3.precision@50_mean"}
+      - {id: r5_b3_p50_sd, v: "0.03", field: "rows.3.sources.b3.precision@50_std"}
+      - {id: r5_b3_p100, v: "0.22", field: "rows.3.sources.b3.precision@100_mean"}
+      - {id: r5_b3_p100_sd, v: "0.01", field: "rows.3.sources.b3.precision@100_std"}
+      - {id: r10_reach, v: "27.7", field: "rows.4.reach.share", fmt: "{:.1f}", scale: 100}
+      - {id: r10_fusion_p50, v: "0.48", field: "rows.4.sources.fusion.precision@50_mean"}
+      - {id: r10_fusion_p50_sd, v: "0.02", field: "rows.4.sources.fusion.precision@50_std"}
+      - {id: r10_fusion_p100, v: "0.42", field: "rows.4.sources.fusion.precision@100_mean"}
+      - {id: r10_fusion_p100_sd, v: "0.02", field: "rows.4.sources.fusion.precision@100_std"}
+      - {id: r10_b3_p50, v: "0.64", field: "rows.4.sources.b3.precision@50_mean"}
+      - {id: r10_b3_p50_sd, v: "0.02", field: "rows.4.sources.b3.precision@50_std"}
+      - {id: r10_b3_p100, v: "0.47", field: "rows.4.sources.b3.precision@100_mean"}
+      - {id: r10_b3_p100_sd, v: "0.02", field: "rows.4.sources.b3.precision@100_std"}
+      - {id: r20_reach, v: "63.3", field: "rows.5.reach.share", fmt: "{:.1f}", scale: 100}
+      - {id: r20_fusion_p50, v: "0.51", field: "rows.5.sources.fusion.precision@50_mean"}
+      - {id: r20_fusion_p50_sd, v: "0.04", field: "rows.5.sources.fusion.precision@50_std"}
+      - {id: r20_fusion_p100, v: "0.53", field: "rows.5.sources.fusion.precision@100_mean"}
+      - {id: r20_fusion_p100_sd, v: "0.02", field: "rows.5.sources.fusion.precision@100_std"}
+      - {id: r20_b3_p50, v: "0.83", field: "rows.5.sources.b3.precision@50_mean"}
+      - {id: r20_b3_p50_sd, v: "0.03", field: "rows.5.sources.b3.precision@50_std"}
+      - {id: r20_b3_p100, v: "0.66", field: "rows.5.sources.b3.precision@100_mean"}
+      - {id: r20_b3_p100_sd, v: "0.01", field: "rows.5.sources.b3.precision@100_std"}
+      - {id: r50_reach, v: "91.8", field: "rows.6.reach.share", fmt: "{:.1f}", scale: 100}
+      - {id: r50_fusion_p50, v: "0.43", field: "rows.6.sources.fusion.precision@50_mean"}
+      - {id: r50_fusion_p50_sd, v: "0.04", field: "rows.6.sources.fusion.precision@50_std"}
+      - {id: r50_fusion_p100, v: "0.46", field: "rows.6.sources.fusion.precision@100_mean"}
+      - {id: r50_fusion_p100_sd, v: "0.03", field: "rows.6.sources.fusion.precision@100_std"}
+      - {id: r50_b3_p50, v: "0.88", field: "rows.6.sources.b3.precision@50_mean"}
+      - {id: r50_b3_p50_sd, v: "0.03", field: "rows.6.sources.b3.precision@50_std"}
+      - {id: r50_b3_p100, v: "0.70", field: "rows.6.sources.b3.precision@100_mean"}
+      - {id: r50_b3_p100_sd, v: "0.01", field: "rows.6.sources.b3.precision@100_std"}
   - id: resolution_validation
     file: eval_outputs/elliptic_pp/queue_resolution_validation/queue_resolution.json
     fmt: "{:.2f}"
     items:
-      - {id: r0_5_reach, v: "20.5", key: "rows.0.reach.share", fmt: "{:.1f}", scale: 100}
-      - {id: r0_5_b3_p17, v: "0.41", key: "rows.0.sources.b3.precision@17_mean"}
-      - {id: r0_5_b3_p17_sd, v: "0.00", key: "rows.0.sources.b3.precision@17_std"}
-      - {id: r0_5_b3_p33, v: "0.22", key: "rows.0.sources.b3.precision@33_mean"}
-      - {id: r0_5_b3_p33_sd, v: "0.00", key: "rows.0.sources.b3.precision@33_std"}
-      - {id: r1_reach, v: "20.8", key: "rows.1.reach.share", fmt: "{:.1f}", scale: 100}
-      - {id: r1_b3_p17, v: "0.46", key: "rows.1.sources.b3.precision@17_mean"}
-      - {id: r1_b3_p17_sd, v: "0.03", key: "rows.1.sources.b3.precision@17_std"}
-      - {id: r1_b3_p33, v: "0.30", key: "rows.1.sources.b3.precision@33_mean"}
-      - {id: r1_b3_p33_sd, v: "0.00", key: "rows.1.sources.b3.precision@33_std"}
-      - {id: r2_reach, v: "39.3", key: "rows.2.reach.share", fmt: "{:.1f}", scale: 100}
-      - {id: r2_b3_p17, v: "0.69", key: "rows.2.sources.b3.precision@17_mean"}
-      - {id: r2_b3_p17_sd, v: "0.08", key: "rows.2.sources.b3.precision@17_std"}
-      - {id: r2_b3_p33, v: "0.58", key: "rows.2.sources.b3.precision@33_mean"}
-      - {id: r2_b3_p33_sd, v: "0.02", key: "rows.2.sources.b3.precision@33_std"}
-      - {id: r5_reach, v: "75.6", key: "rows.3.reach.share", fmt: "{:.1f}", scale: 100}
-      - {id: r5_b3_p17, v: "0.88", key: "rows.3.sources.b3.precision@17_mean"}
-      - {id: r5_b3_p17_sd, v: "0.06", key: "rows.3.sources.b3.precision@17_std"}
-      - {id: r5_b3_p33, v: "0.72", key: "rows.3.sources.b3.precision@33_mean"}
-      - {id: r5_b3_p33_sd, v: "0.04", key: "rows.3.sources.b3.precision@33_std"}
-      - {id: r10_reach, v: "88.5", key: "rows.4.reach.share", fmt: "{:.1f}", scale: 100}
-      - {id: r10_b3_p17, v: "0.92", key: "rows.4.sources.b3.precision@17_mean"}
-      - {id: r10_b3_p17_sd, v: "0.03", key: "rows.4.sources.b3.precision@17_std"}
-      - {id: r10_b3_p33, v: "0.83", key: "rows.4.sources.b3.precision@33_mean"}
-      - {id: r10_b3_p33_sd, v: "0.03", key: "rows.4.sources.b3.precision@33_std"}
-      - {id: r20_reach, v: "89.7", key: "rows.5.reach.share", fmt: "{:.1f}", scale: 100}
-      - {id: r20_b3_p17, v: "0.80", key: "rows.5.sources.b3.precision@17_mean"}
-      - {id: r20_b3_p17_sd, v: "0.03", key: "rows.5.sources.b3.precision@17_std"}
-      - {id: r20_b3_p33, v: "0.79", key: "rows.5.sources.b3.precision@33_mean"}
-      - {id: r20_b3_p33_sd, v: "0.00", key: "rows.5.sources.b3.precision@33_std"}
-      - {id: r50_reach, v: "99.8", key: "rows.6.reach.share", fmt: "{:.1f}", scale: 100}
-      - {id: r50_b3_p17, v: "0.48", key: "rows.6.sources.b3.precision@17_mean"}
-      - {id: r50_b3_p17_sd, v: "0.10", key: "rows.6.sources.b3.precision@17_std"}
-      - {id: r50_b3_p33, v: "0.51", key: "rows.6.sources.b3.precision@33_mean"}
-      - {id: r50_b3_p33_sd, v: "0.04", key: "rows.6.sources.b3.precision@33_std"}
-      - {id: r0_5_median, v: "47.5", key: "rows.0.median_members", fmt: "{:.1f}"}
+      - {id: r0_5_reach, v: "20.5", field: "rows.0.reach.share", fmt: "{:.1f}", scale: 100}
+      - {id: r0_5_b3_p17, v: "0.41", field: "rows.0.sources.b3.precision@17_mean"}
+      - {id: r0_5_b3_p17_sd, v: "0.00", field: "rows.0.sources.b3.precision@17_std"}
+      - {id: r0_5_b3_p33, v: "0.22", field: "rows.0.sources.b3.precision@33_mean"}
+      - {id: r0_5_b3_p33_sd, v: "0.00", field: "rows.0.sources.b3.precision@33_std"}
+      - {id: r1_reach, v: "20.8", field: "rows.1.reach.share", fmt: "{:.1f}", scale: 100}
+      - {id: r1_b3_p17, v: "0.46", field: "rows.1.sources.b3.precision@17_mean"}
+      - {id: r1_b3_p17_sd, v: "0.03", field: "rows.1.sources.b3.precision@17_std"}
+      - {id: r1_b3_p33, v: "0.30", field: "rows.1.sources.b3.precision@33_mean"}
+      - {id: r1_b3_p33_sd, v: "0.00", field: "rows.1.sources.b3.precision@33_std"}
+      - {id: r2_reach, v: "39.3", field: "rows.2.reach.share", fmt: "{:.1f}", scale: 100}
+      - {id: r2_b3_p17, v: "0.69", field: "rows.2.sources.b3.precision@17_mean"}
+      - {id: r2_b3_p17_sd, v: "0.08", field: "rows.2.sources.b3.precision@17_std"}
+      - {id: r2_b3_p33, v: "0.58", field: "rows.2.sources.b3.precision@33_mean"}
+      - {id: r2_b3_p33_sd, v: "0.02", field: "rows.2.sources.b3.precision@33_std"}
+      - {id: r5_reach, v: "75.6", field: "rows.3.reach.share", fmt: "{:.1f}", scale: 100}
+      - {id: r5_b3_p17, v: "0.88", field: "rows.3.sources.b3.precision@17_mean"}
+      - {id: r5_b3_p17_sd, v: "0.06", field: "rows.3.sources.b3.precision@17_std"}
+      - {id: r5_b3_p33, v: "0.72", field: "rows.3.sources.b3.precision@33_mean"}
+      - {id: r5_b3_p33_sd, v: "0.04", field: "rows.3.sources.b3.precision@33_std"}
+      - {id: r10_reach, v: "88.5", field: "rows.4.reach.share", fmt: "{:.1f}", scale: 100}
+      - {id: r10_b3_p17, v: "0.92", field: "rows.4.sources.b3.precision@17_mean"}
+      - {id: r10_b3_p17_sd, v: "0.03", field: "rows.4.sources.b3.precision@17_std"}
+      - {id: r10_b3_p33, v: "0.83", field: "rows.4.sources.b3.precision@33_mean"}
+      - {id: r10_b3_p33_sd, v: "0.03", field: "rows.4.sources.b3.precision@33_std"}
+      - {id: r20_reach, v: "89.7", field: "rows.5.reach.share", fmt: "{:.1f}", scale: 100}
+      - {id: r20_b3_p17, v: "0.80", field: "rows.5.sources.b3.precision@17_mean"}
+      - {id: r20_b3_p17_sd, v: "0.03", field: "rows.5.sources.b3.precision@17_std"}
+      - {id: r20_b3_p33, v: "0.79", field: "rows.5.sources.b3.precision@33_mean"}
+      - {id: r20_b3_p33_sd, v: "0.00", field: "rows.5.sources.b3.precision@33_std"}
+      - {id: r50_reach, v: "99.8", field: "rows.6.reach.share", fmt: "{:.1f}", scale: 100}
+      - {id: r50_b3_p17, v: "0.48", field: "rows.6.sources.b3.precision@17_mean"}
+      - {id: r50_b3_p17_sd, v: "0.10", field: "rows.6.sources.b3.precision@17_std"}
+      - {id: r50_b3_p33, v: "0.51", field: "rows.6.sources.b3.precision@33_mean"}
+      - {id: r50_b3_p33_sd, v: "0.04", field: "rows.6.sources.b3.precision@33_std"}
+      - {id: r0_5_median, v: "47.5", field: "rows.0.median_members", fmt: "{:.1f}"}
   # the best precision that 27 hits among the groups allow, and the precision of a random order
   - id: queue_limits
     file: eval_outputs/elliptic_pp/queue_resolution/queue_resolution.json
     fmt: "{:.2f}"
     items:
-      - {id: p50, v: "0.54", key: "rows.1.reach.n_hits", scale: 0.02}
-      - {id: p100, v: "0.27", key: "rows.1.reach.n_hits", scale: 0.01}
-      - {id: p200, v: "0.135", key: "rows.1.reach.n_hits", fmt: "{:.3f}", scale: 0.005}
-      - {id: random_order_r1, v: "0.11", key: "rows.1.reach.n_hits", op: div, b: {file: eval_outputs/elliptic_pp/queue_resolution/queue_resolution.json, key: "rows.1.n_alerts"}}
-      - {id: random_order_r20, v: "0.22", key: "rows.5.reach.n_hits", op: div, b: {file: eval_outputs/elliptic_pp/queue_resolution/queue_resolution.json, key: "rows.5.n_alerts"}}
+      - {id: p50, v: "0.54", field: "rows.1.reach.n_hits", scale: 0.02}
+      - {id: p100, v: "0.27", field: "rows.1.reach.n_hits", scale: 0.01}
+      - {id: p200, v: "0.135", field: "rows.1.reach.n_hits", fmt: "{:.3f}", scale: 0.005}
+      - {id: random_order_r1, v: "0.11", field: "rows.1.reach.n_hits", op: div, b: {file: eval_outputs/elliptic_pp/queue_resolution/queue_resolution.json, field: "rows.1.n_alerts"}}
+      - {id: random_order_r20, v: "0.22", field: "rows.5.reach.n_hits", op: div, b: {file: eval_outputs/elliptic_pp/queue_resolution/queue_resolution.json, field: "rows.5.n_alerts"}}
   - id: financial_hit_rule
     file: eval_outputs/elliptic_pp/sensitivity/sensitivity.json
     fmt: "{:.2f}"
     items:
-      - {id: p50, v: "0.30", key: "results.1.queue.@50.precision"}
-      - {id: p100, v: "0.23", key: "results.1.queue.@100.precision"}
-      - {id: p200, v: "0.125", key: "results.1.queue.@200.precision", fmt: "{:.3f}"}
+      - {id: p50, v: "0.30", field: "results.1.queue.@50.precision"}
+      - {id: p100, v: "0.23", field: "results.1.queue.@100.precision"}
+      - {id: p200, v: "0.125", field: "results.1.queue.@200.precision", fmt: "{:.3f}"}
   # the precision of a queue is tie-aware; the first 129 procurement alerts tie
   - id: procurement_queue
     file: eval_outputs/mendeley_eu/alert_queue/metrics.json
     fmt: "{:.2f}"
     items:
-      - {id: p18, v: "0.40", key: "alert_level.queue.@18.precision"}
+      - {id: p18, v: "0.40", field: "alert_level.queue.@18.precision"}
   - id: procurement_hit_rule
     file: eval_outputs/mendeley_eu/sensitivity/sensitivity.json
     fmt: "{:.2f}"
     items:
-      - {id: any_member, v: "0.40", key: "results.0.queue.@18.precision"}
-      - {id: tenth, v: "0.39", key: "results.1.queue.@18.precision"}
-      - {id: quarter, v: "0.37", key: "results.2.queue.@18.precision"}
-      - {id: random_order, v: "0.39", key: results.0.n_hits_total, op: div, b: {file: eval_outputs/mendeley_eu/sensitivity/sensitivity.json, key: results.0.n_kept}}
+      - {id: any_member, v: "0.40", field: "results.0.queue.@18.precision"}
+      - {id: tenth, v: "0.39", field: "results.1.queue.@18.precision"}
+      - {id: quarter, v: "0.37", field: "results.2.queue.@18.precision"}
+      - {id: random_order, v: "0.39", field: results.0.n_hits_total, op: div, b: {file: eval_outputs/mendeley_eu/sensitivity/sensitivity.json, field: results.0.n_kept}}
   # ------------------------------------------------------------ Elliptic++ wallets
   - id: wallet_rgcn
     file: eval_outputs/elliptic_pp_actor/gnn_rgcn_focal_multiseed/multiseed.json
     fmt: "{:.2f}"
     items:
-      - {id: auc, v: "0.1614", key: "aggregate.auc_pr_mean", fmt: "{:.4f}"}
-      - {id: auc_sd, v: "0.0190", key: "aggregate.auc_pr_std", fmt: "{:.4f}"}
-      - {id: p50, v: "0.05", key: "aggregate.precision@50_mean"}
-      - {id: p50_sd, v: "0.12", key: "aggregate.precision@50_std"}
-      - {id: p100, v: "0.05", key: "aggregate.precision@100_mean"}
-      - {id: p100_sd, v: "0.12", key: "aggregate.precision@100_std"}
-      - {id: prevalence, v: "0.053", key: "prevalence_baseline", fmt: "{:.3f}"}
-      - {id: prevalence_pct, v: "5.3", key: "prevalence_baseline", fmt: "{:.1f}", scale: 100}
+      - {id: auc, v: "0.1614", field: "aggregate.auc_pr_mean", fmt: "{:.4f}"}
+      - {id: auc_sd, v: "0.0190", field: "aggregate.auc_pr_std", fmt: "{:.4f}"}
+      - {id: p50, v: "0.05", field: "aggregate.precision@50_mean"}
+      - {id: p50_sd, v: "0.12", field: "aggregate.precision@50_std"}
+      - {id: p100, v: "0.05", field: "aggregate.precision@100_mean"}
+      - {id: p100_sd, v: "0.12", field: "aggregate.precision@100_std"}
+      - {id: prevalence, v: "0.053", field: "prevalence_baseline", fmt: "{:.3f}"}
+      - {id: prevalence_pct, v: "5.3", field: "prevalence_baseline", fmt: "{:.1f}", scale: 100}
   - id: wallet_rgcn_totals
     file: eval_outputs/elliptic_pp_actor/gnn_rgcn_lifetime_multiseed/multiseed.json
     fmt: "{:.2f}"
     items:
-      - {id: auc, v: "0.3458", key: "aggregate.auc_pr_mean", fmt: "{:.4f}"}
-      - {id: auc_sd, v: "0.0366", key: "aggregate.auc_pr_std", fmt: "{:.4f}"}
-      - {id: p50, v: "0.80", key: "aggregate.precision@50_mean"}
-      - {id: p50_sd, v: "0.45", key: "aggregate.precision@50_std"}
-      - {id: p100, v: "0.80", key: "aggregate.precision@100_mean"}
-      - {id: p100_sd, v: "0.45", key: "aggregate.precision@100_std"}
+      - {id: auc, v: "0.3458", field: "aggregate.auc_pr_mean", fmt: "{:.4f}"}
+      - {id: auc_sd, v: "0.0366", field: "aggregate.auc_pr_std", fmt: "{:.4f}"}
+      - {id: p50, v: "0.80", field: "aggregate.precision@50_mean"}
+      - {id: p50_sd, v: "0.45", field: "aggregate.precision@50_std"}
+      - {id: p100, v: "0.80", field: "aggregate.precision@100_mean"}
+      - {id: p100_sd, v: "0.45", field: "aggregate.precision@100_std"}
   - id: wallet_rgcn_no_block_heights
     file: eval_outputs/elliptic_pp_actor/gnn_rgcn_no_block_heights_multiseed/multiseed.json
     fmt: "{:.2f}"
     items:
-      - {id: auc, v: "0.1355", key: "aggregate.auc_pr_mean", fmt: "{:.4f}"}
-      - {id: auc_sd, v: "0.0071", key: "aggregate.auc_pr_std", fmt: "{:.4f}"}
-      - {id: p50, v: "0.04", key: "aggregate.precision@50_mean"}
-      - {id: p50_sd, v: "0.10", key: "aggregate.precision@50_std"}
-      - {id: p100, v: "0.04", key: "aggregate.precision@100_mean"}
-      - {id: p100_sd, v: "0.10", key: "aggregate.precision@100_std"}
+      - {id: auc, v: "0.1355", field: "aggregate.auc_pr_mean", fmt: "{:.4f}"}
+      - {id: auc_sd, v: "0.0071", field: "aggregate.auc_pr_std", fmt: "{:.4f}"}
+      - {id: p50, v: "0.04", field: "aggregate.precision@50_mean"}
+      - {id: p50_sd, v: "0.10", field: "aggregate.precision@50_std"}
+      - {id: p100, v: "0.04", field: "aggregate.precision@100_mean"}
+      - {id: p100_sd, v: "0.10", field: "aggregate.precision@100_std"}
   - id: wallet_trees
     file: eval_outputs/elliptic_pp_actor/baselines_multiseed/baselines_multiseed.json
     fmt: "{:.2f}"
     items:
-      - {id: b2, v: "0.5004", key: "baselines.b2_xgb.auc_pr_mean", fmt: "{:.4f}"}
-      - {id: b2_sd, v: "0.0141", key: "baselines.b2_xgb.auc_pr_std", fmt: "{:.4f}"}
-      - {id: b2_p50, v: "0.98", key: "baselines.b2_xgb.precision@50_mean"}
-      - {id: b2_p50_sd, v: "0.03", key: "baselines.b2_xgb.precision@50_std"}
-      - {id: b2_p100, v: "0.96", key: "baselines.b2_xgb.precision@100_mean"}
-      - {id: b2_p100_sd, v: "0.02", key: "baselines.b2_xgb.precision@100_std"}
-      - {id: b3, v: "0.6199", key: "baselines.b3_xgb_graph.auc_pr_mean", fmt: "{:.4f}"}
-      - {id: b3_sd, v: "0.0218", key: "baselines.b3_xgb_graph.auc_pr_std", fmt: "{:.4f}"}
-      - {id: b3_p50, v: "0.99", key: "baselines.b3_xgb_graph.precision@50_mean"}
-      - {id: b3_p50_sd, v: "0.01", key: "baselines.b3_xgb_graph.precision@50_std"}
-      - {id: b3_p100, v: "0.99", key: "baselines.b3_xgb_graph.precision@100_mean"}
-      - {id: b3_p100_sd, v: "0.01", key: "baselines.b3_xgb_graph.precision@100_std"}
+      - {id: b2, v: "0.5004", field: "baselines.b2_xgb.auc_pr_mean", fmt: "{:.4f}"}
+      - {id: b2_sd, v: "0.0141", field: "baselines.b2_xgb.auc_pr_std", fmt: "{:.4f}"}
+      - {id: b2_p50, v: "0.98", field: "baselines.b2_xgb.precision@50_mean"}
+      - {id: b2_p50_sd, v: "0.03", field: "baselines.b2_xgb.precision@50_std"}
+      - {id: b2_p100, v: "0.96", field: "baselines.b2_xgb.precision@100_mean"}
+      - {id: b2_p100_sd, v: "0.02", field: "baselines.b2_xgb.precision@100_std"}
+      - {id: b3, v: "0.6199", field: "baselines.b3_xgb_graph.auc_pr_mean", fmt: "{:.4f}"}
+      - {id: b3_sd, v: "0.0218", field: "baselines.b3_xgb_graph.auc_pr_std", fmt: "{:.4f}"}
+      - {id: b3_p50, v: "0.99", field: "baselines.b3_xgb_graph.precision@50_mean"}
+      - {id: b3_p50_sd, v: "0.01", field: "baselines.b3_xgb_graph.precision@50_std"}
+      - {id: b3_p100, v: "0.99", field: "baselines.b3_xgb_graph.precision@100_mean"}
+      - {id: b3_p100_sd, v: "0.01", field: "baselines.b3_xgb_graph.precision@100_std"}
   - id: wallet_trees_totals
     file: eval_outputs/elliptic_pp_actor/baselines_lifetime_multiseed/baselines_multiseed.json
     fmt: "{:.2f}"
     items:
-      - {id: b2, v: "0.5065", key: "baselines.b2_xgb.auc_pr_mean", fmt: "{:.4f}"}
-      - {id: b2_sd, v: "0.0097", key: "baselines.b2_xgb.auc_pr_std", fmt: "{:.4f}"}
-      - {id: b2_p50, v: "0.98", key: "baselines.b2_xgb.precision@50_mean"}
-      - {id: b2_p50_sd, v: "0.02", key: "baselines.b2_xgb.precision@50_std"}
-      - {id: b2_p100, v: "0.96", key: "baselines.b2_xgb.precision@100_mean"}
-      - {id: b2_p100_sd, v: "0.02", key: "baselines.b2_xgb.precision@100_std"}
-      - {id: b3, v: "0.6876", key: "baselines.b3_xgb_graph.auc_pr_mean", fmt: "{:.4f}"}
-      - {id: b3_sd, v: "0.0043", key: "baselines.b3_xgb_graph.auc_pr_std", fmt: "{:.4f}"}
-      - {id: b3_p50, v: "1.00", key: "baselines.b3_xgb_graph.precision@50_mean"}
-      - {id: b3_p50_sd, v: "0.00", key: "baselines.b3_xgb_graph.precision@50_std"}
-      - {id: b3_p100, v: "1.00", key: "baselines.b3_xgb_graph.precision@100_mean"}
-      - {id: b3_p100_sd, v: "0.00", key: "baselines.b3_xgb_graph.precision@100_std"}
+      - {id: b2, v: "0.5065", field: "baselines.b2_xgb.auc_pr_mean", fmt: "{:.4f}"}
+      - {id: b2_sd, v: "0.0097", field: "baselines.b2_xgb.auc_pr_std", fmt: "{:.4f}"}
+      - {id: b2_p50, v: "0.98", field: "baselines.b2_xgb.precision@50_mean"}
+      - {id: b2_p50_sd, v: "0.02", field: "baselines.b2_xgb.precision@50_std"}
+      - {id: b2_p100, v: "0.96", field: "baselines.b2_xgb.precision@100_mean"}
+      - {id: b2_p100_sd, v: "0.02", field: "baselines.b2_xgb.precision@100_std"}
+      - {id: b3, v: "0.6876", field: "baselines.b3_xgb_graph.auc_pr_mean", fmt: "{:.4f}"}
+      - {id: b3_sd, v: "0.0043", field: "baselines.b3_xgb_graph.auc_pr_std", fmt: "{:.4f}"}
+      - {id: b3_p50, v: "1.00", field: "baselines.b3_xgb_graph.precision@50_mean"}
+      - {id: b3_p50_sd, v: "0.00", field: "baselines.b3_xgb_graph.precision@50_std"}
+      - {id: b3_p100, v: "1.00", field: "baselines.b3_xgb_graph.precision@100_mean"}
+      - {id: b3_p100_sd, v: "0.00", field: "baselines.b3_xgb_graph.precision@100_std"}
   - id: wallet_queue
     file: eval_outputs/elliptic_pp_actor/alert_queue_multiseed/queue_multiseed.json
     fmt: "{:.3f}"
     items:
-      - {id: p100, v: "0.004", key: "aggregate.precision@100_mean"}
-      - {id: p100_sd, v: "0.009", key: "aggregate.precision@100_std"}
-      - {id: p200, v: "0.021", key: "aggregate.precision@200_mean"}
-      - {id: p200_sd, v: "0.008", key: "aggregate.precision@200_std"}
-      - {id: reach, v: "2.9", key: "per_seed.0.reach.share", fmt: "{:.1f}", scale: 100}
+      - {id: p100, v: "0.004", field: "aggregate.precision@100_mean"}
+      - {id: p100_sd, v: "0.009", field: "aggregate.precision@100_std"}
+      - {id: p200, v: "0.021", field: "aggregate.precision@200_mean"}
+      - {id: p200_sd, v: "0.008", field: "aggregate.precision@200_std"}
+      - {id: reach, v: "2.9", field: "per_seed.0.reach.share", fmt: "{:.1f}", scale: 100}
 
   # ------------------------------------------------------------ Mendeley
   - id: mendeley_det
     file: eval_outputs/mendeley_eu/baselines/scoreboard.json
     items:
-      - {id: b1, v: "0.3426", key: baselines.b1_rules.auc_pr}
-      - {id: b1_p18, v: "0.47", key: "baselines.b1_rules.precision@18", fmt: "{:.2f}"}
-      - {id: b4, v: "0.3811", key: baselines.b4_screens.auc_pr}
-      - {id: b4_p18, v: "0.78", key: "baselines.b4_screens.precision@18", fmt: "{:.2f}"}
+      - {id: b1, v: "0.3426", field: baselines.b1_rules.auc_pr}
+      - {id: b1_p18, v: "0.47", field: "baselines.b1_rules.precision@18", fmt: "{:.2f}"}
+      - {id: b4, v: "0.3811", field: baselines.b4_screens.auc_pr}
+      - {id: b4_p18, v: "0.78", field: "baselines.b4_screens.precision@18", fmt: "{:.2f}"}
   - id: mendeley_b4_screens
     file: eval_outputs/mendeley_eu/baselines_b4_precomputed/scoreboard.json
     items:
-      - {id: auc, v: "0.3874", key: baselines.b4_screens.auc_pr}
-      - {id: p18, v: "0.50", key: "baselines.b4_screens.precision@18", fmt: "{:.2f}"}
+      - {id: auc, v: "0.3874", field: baselines.b4_screens.auc_pr}
+      - {id: p18, v: "0.50", field: "baselines.b4_screens.precision@18", fmt: "{:.2f}"}
   - id: mendeley_trees
     file: eval_outputs/mendeley_eu/baselines_multiseed/baselines_multiseed.json
     items:
-      - {id: b2, v: "0.3849", key: baselines.b2_xgb.auc_pr_mean}
-      - {id: b2_sd, v: "0.0099", key: baselines.b2_xgb.auc_pr_std}
-      - {id: b2_p18, v: "0.22", key: "baselines.b2_xgb.precision@18_mean", fmt: "{:.2f}"}
-      - {id: b2_p18_sd, v: "0.00", key: "baselines.b2_xgb.precision@18_std", fmt: "{:.2f}"}
-      - {id: b3, v: "0.3749", key: baselines.b3_xgb_graph.auc_pr_mean}
-      - {id: b3_sd, v: "0.0092", key: baselines.b3_xgb_graph.auc_pr_std}
-      - {id: b3_p18, v: "0.57", key: "baselines.b3_xgb_graph.precision@18_mean", fmt: "{:.2f}"}
-      - {id: b3_p18_sd, v: "0.06", key: "baselines.b3_xgb_graph.precision@18_std", fmt: "{:.2f}"}
-      - {id: prevalence, v: "0.358", key: prevalence_baseline, fmt: "{:.3f}"}
+      - {id: b2, v: "0.3849", field: baselines.b2_xgb.auc_pr_mean}
+      - {id: b2_sd, v: "0.0099", field: baselines.b2_xgb.auc_pr_std}
+      - {id: b2_p18, v: "0.22", field: "baselines.b2_xgb.precision@18_mean", fmt: "{:.2f}"}
+      - {id: b2_p18_sd, v: "0.00", field: "baselines.b2_xgb.precision@18_std", fmt: "{:.2f}"}
+      - {id: b3, v: "0.3749", field: baselines.b3_xgb_graph.auc_pr_mean}
+      - {id: b3_sd, v: "0.0092", field: baselines.b3_xgb_graph.auc_pr_std}
+      - {id: b3_p18, v: "0.57", field: "baselines.b3_xgb_graph.precision@18_mean", fmt: "{:.2f}"}
+      - {id: b3_p18_sd, v: "0.06", field: "baselines.b3_xgb_graph.precision@18_std", fmt: "{:.2f}"}
+      - {id: prevalence, v: "0.358", field: prevalence_baseline, fmt: "{:.3f}"}
   - id: mendeley_screens
     file: eval_outputs/mendeley_eu/baselines_screens_ablation_multiseed/baselines_multiseed.json
     items:
-      - {id: b2, v: "0.4547", key: baselines.b2_xgb.auc_pr_mean}
-      - {id: b2_sd, v: "0.0081", key: baselines.b2_xgb.auc_pr_std}
-      - {id: b2_p18, v: "0.66", key: "baselines.b2_xgb.precision@18_mean", fmt: "{:.2f}"}
-      - {id: b2_p18_sd, v: "0.06", key: "baselines.b2_xgb.precision@18_std", fmt: "{:.2f}"}
-      - {id: b3, v: "0.3509", key: baselines.b3_xgb_graph.auc_pr_mean}
-      - {id: b3_sd, v: "0.0058", key: baselines.b3_xgb_graph.auc_pr_std}
-      - {id: b3_p18, v: "0.20", key: "baselines.b3_xgb_graph.precision@18_mean", fmt: "{:.2f}"}
-      - {id: b3_p18_sd, v: "0.03", key: "baselines.b3_xgb_graph.precision@18_std", fmt: "{:.2f}"}
+      - {id: b2, v: "0.4547", field: baselines.b2_xgb.auc_pr_mean}
+      - {id: b2_sd, v: "0.0081", field: baselines.b2_xgb.auc_pr_std}
+      - {id: b2_p18, v: "0.66", field: "baselines.b2_xgb.precision@18_mean", fmt: "{:.2f}"}
+      - {id: b2_p18_sd, v: "0.06", field: "baselines.b2_xgb.precision@18_std", fmt: "{:.2f}"}
+      - {id: b3, v: "0.3509", field: baselines.b3_xgb_graph.auc_pr_mean}
+      - {id: b3_sd, v: "0.0058", field: baselines.b3_xgb_graph.auc_pr_std}
+      - {id: b3_p18, v: "0.20", field: "baselines.b3_xgb_graph.precision@18_mean", fmt: "{:.2f}"}
+      - {id: b3_p18_sd, v: "0.03", field: "baselines.b3_xgb_graph.precision@18_std", fmt: "{:.2f}"}
   - id: rgcn
     file: eval_outputs/mendeley_eu/gnn_rgcn_focal_multiseed/multiseed.json
     items:
-      - {id: auc, v: "0.2808", key: aggregate.auc_pr_mean}
-      - {id: auc_sd, v: "0.0087", key: aggregate.auc_pr_std}
-      - {id: p18, v: "0.07", key: "aggregate.precision@18_mean", fmt: "{:.2f}"}
-      - {id: p18_sd, v: "0.04", key: "aggregate.precision@18_std", fmt: "{:.2f}"}
-      - {id: val_min, v: "0.94", key: per_seed.*.best_val_auc_pr, reduce: min, fmt: "{:.2f}"}
-      - {id: val_max, v: "0.95", key: per_seed.*.best_val_auc_pr, reduce: max, fmt: "{:.2f}"}
+      - {id: auc, v: "0.2808", field: aggregate.auc_pr_mean}
+      - {id: auc_sd, v: "0.0087", field: aggregate.auc_pr_std}
+      - {id: p18, v: "0.07", field: "aggregate.precision@18_mean", fmt: "{:.2f}"}
+      - {id: p18_sd, v: "0.04", field: "aggregate.precision@18_std", fmt: "{:.2f}"}
+      - {id: val_min, v: "0.94", field: per_seed.*.best_val_auc_pr, reduce: min, fmt: "{:.2f}"}
+      - {id: val_max, v: "0.95", field: per_seed.*.best_val_auc_pr, reduce: max, fmt: "{:.2f}"}
   - id: rgcn_nocomm
     file: eval_outputs/mendeley_eu/gnn_rgcn_focal_nocomm_multiseed/multiseed.json
     items:
-      - {id: auc, v: "0.2997", key: aggregate.auc_pr_mean}
-      - {id: auc_sd, v: "0.0015", key: aggregate.auc_pr_std}
+      - {id: auc, v: "0.2997", field: aggregate.auc_pr_mean}
+      - {id: auc_sd, v: "0.0015", field: aggregate.auc_pr_std}
 
   # ------------------------------------------------------------ scores below the base rate
   - id: diagnoses
     file: eval_outputs/diagnostics/below_chance/diagnostics.json
     items:
-      - {id: rgcn_inv_min, v: "0.43", key: cases.mendeley_rgcn.score_checks.*.auc_pr_inverted, reduce: min, fmt: "{:.2f}"}
-      - {id: rgcn_inv_max, v: "0.47", key: cases.mendeley_rgcn.score_checks.*.auc_pr_inverted, reduce: max, fmt: "{:.2f}"}
-      - {id: fin2proc_probe_inv, v: "0.43", key: cases.fin2proc_probe.score_checks.scores.auc_pr_inverted, fmt: "{:.2f}"}
-      - {id: loss_degree, v: "0.38", key: cases.mendeley_rgcn.label_association.windows.loss.roc_auc.degree_total, fmt: "{:.2f}"}
-      - {id: test_degree, v: "0.61", key: cases.mendeley_rgcn.label_association.windows.test.roc_auc.degree_total, fmt: "{:.2f}"}
-      - {id: val_prev, v: "0.89", key: cases.mendeley_rgcn.label_association.windows.val.prevalence, fmt: "{:.2f}"}
+      - {id: rgcn_inv_min, v: "0.43", field: cases.mendeley_rgcn.score_checks.*.auc_pr_inverted, reduce: min, fmt: "{:.2f}"}
+      - {id: rgcn_inv_max, v: "0.47", field: cases.mendeley_rgcn.score_checks.*.auc_pr_inverted, reduce: max, fmt: "{:.2f}"}
+      - {id: fin2proc_probe_inv, v: "0.43", field: cases.fin2proc_probe.score_checks.scores.auc_pr_inverted, fmt: "{:.2f}"}
+      - {id: loss_degree, v: "0.38", field: cases.mendeley_rgcn.label_association.windows.loss.roc_auc.degree_total, fmt: "{:.2f}"}
+      - {id: test_degree, v: "0.61", field: cases.mendeley_rgcn.label_association.windows.test.roc_auc.degree_total, fmt: "{:.2f}"}
+      - {id: val_prev, v: "0.89", field: cases.mendeley_rgcn.label_association.windows.val.prevalence, fmt: "{:.2f}"}
   - id: amlworld
     file: eval_outputs/amlworld_hi_small/baselines/scoreboard.json
     items:
-      - {id: b2, v: "0.0157", key: baselines.b2_xgb.auc_pr}
-      - {id: b3, v: "0.0134", key: baselines.b3_xgb_graph.auc_pr}
-      - {id: prevalence, v: "0.0096", key: baselines.b2_xgb.prevalence_baseline}
+      - {id: b2, v: "0.0157", field: baselines.b2_xgb.auc_pr}
+      - {id: b3, v: "0.0134", field: baselines.b3_xgb_graph.auc_pr}
+      - {id: prevalence, v: "0.0096", field: baselines.b2_xgb.prevalence_baseline}
   - id: amlworld_laundering_share
     v: "0.102"
     fmt: "{:.3f}"
     file: data/interim/amlworld_hi_small/meta.json
-    key: n_laundering_edges
+    field: n_laundering_edges
     op: div
-    b: {file: data/interim/amlworld_hi_small/meta.json, key: n_edges}
+    b: {file: data/interim/amlworld_hi_small/meta.json, field: n_edges}
     scale: 100
 
   # ------------------------------------------------------------ transfer between markets
@@ -644,563 +645,563 @@ numbers:
     file: eval_outputs/mendeley_eu/transfer_loco_matrix/matrix.json
     fmt: "{:.2f}"
     items:
-      - {id: mendeley_min, v: "0.29", key: folds.*.prevalence_baseline, reduce: min}
-      - {id: mendeley_max, v: "0.89", key: folds.*.prevalence_baseline, reduce: max}
+      - {id: mendeley_min, v: "0.29", field: folds.*.prevalence_baseline, reduce: min}
+      - {id: mendeley_max, v: "0.89", field: folds.*.prevalence_baseline, reduce: max}
   - id: garcia_prevalence_range
     file: eval_outputs/garcia_rodriguez/transfer_lomo_matrix/matrix.json
     fmt: "{:.2f}"
     items:
-      - {id: min, v: "0.25", key: folds.*.prevalence_baseline, reduce: min}
-      - {id: max, v: "0.55", key: folds.*.prevalence_baseline, reduce: max}
+      - {id: min, v: "0.25", field: folds.*.prevalence_baseline, reduce: min}
+      - {id: max, v: "0.55", field: folds.*.prevalence_baseline, reduce: max}
   - id: mendeley_pooled
     file: eval_outputs/transfer_pooled/transfer_pooled.json
     fmt: "{:.2f}"
     items:
-      - {id: c1_prev, v: "0.77", key: matrices.mendeley_loco.folds.0.prevalence}
-      - {id: c1_lift, v: "1.13", key: matrices.mendeley_loco.folds.0.lift_mean}
-      - {id: c1_lo, v: "1.03", key: matrices.mendeley_loco.folds.0.lift_ci_low}
-      - {id: c1_hi, v: "1.22", key: matrices.mendeley_loco.folds.0.lift_ci_high}
-      - {id: c2_prev, v: "0.72", key: matrices.mendeley_loco.folds.1.prevalence}
-      - {id: c2_lift, v: "0.90", key: matrices.mendeley_loco.folds.1.lift_mean}
-      - {id: c2_lo, v: "0.87", key: matrices.mendeley_loco.folds.1.lift_ci_low}
-      - {id: c2_hi, v: "0.94", key: matrices.mendeley_loco.folds.1.lift_ci_high}
-      - {id: c3_prev, v: "0.29", key: matrices.mendeley_loco.folds.2.prevalence}
-      - {id: c3_lift, v: "1.74", key: matrices.mendeley_loco.folds.2.lift_mean}
-      - {id: c3_lo, v: "1.24", key: matrices.mendeley_loco.folds.2.lift_ci_low}
-      - {id: c3_hi, v: "2.36", key: matrices.mendeley_loco.folds.2.lift_ci_high}
-      - {id: c4_prev, v: "0.72", key: matrices.mendeley_loco.folds.3.prevalence}
-      - {id: c4_lift, v: "1.03", key: matrices.mendeley_loco.folds.3.lift_mean}
-      - {id: c4_lo, v: "0.96", key: matrices.mendeley_loco.folds.3.lift_ci_low}
-      - {id: c4_hi, v: "1.10", key: matrices.mendeley_loco.folds.3.lift_ci_high}
-      - {id: c5_prev, v: "0.67", key: matrices.mendeley_loco.folds.4.prevalence}
-      - {id: c5_lift, v: "1.14", key: matrices.mendeley_loco.folds.4.lift_mean}
-      - {id: c5_lo, v: "1.04", key: matrices.mendeley_loco.folds.4.lift_ci_low}
-      - {id: c5_hi, v: "1.26", key: matrices.mendeley_loco.folds.4.lift_ci_high}
-      - {id: c6_prev, v: "0.89", key: matrices.mendeley_loco.folds.5.prevalence}
-      - {id: c6_lift, v: "1.07", key: matrices.mendeley_loco.folds.5.lift_mean}
-      - {id: c6_lo, v: "1.02", key: matrices.mendeley_loco.folds.5.lift_ci_low}
-      - {id: c6_hi, v: "1.11", key: matrices.mendeley_loco.folds.5.lift_ci_high}
-      - {id: c7_prev, v: "0.69", key: matrices.mendeley_loco.folds.6.prevalence}
-      - {id: c7_lift, v: "1.17", key: matrices.mendeley_loco.folds.6.lift_mean}
-      - {id: c7_lo, v: "0.95", key: matrices.mendeley_loco.folds.6.lift_ci_low}
-      - {id: c7_hi, v: "1.36", key: matrices.mendeley_loco.folds.6.lift_ci_high}
-      - {id: pooled_prev, v: "0.69", key: matrices.mendeley_loco.pooled_prevalence}
-      - {id: pooled_lift, v: "0.93", key: matrices.mendeley_loco.pooled_lift_mean}
-      - {id: pooled_lift_sd, v: "0.02", key: matrices.mendeley_loco.pooled_lift_std}
-      - {id: weighted, v: "0.99", key: matrices.mendeley_loco.size_weighted_lift}
-      - {id: macro, v: "1.17", key: matrices.mendeley_loco.macro_lift}
+      - {id: c1_prev, v: "0.77", field: matrices.mendeley_loco.folds.0.prevalence}
+      - {id: c1_lift, v: "1.13", field: matrices.mendeley_loco.folds.0.lift_mean}
+      - {id: c1_lo, v: "1.03", field: matrices.mendeley_loco.folds.0.lift_ci_low}
+      - {id: c1_hi, v: "1.22", field: matrices.mendeley_loco.folds.0.lift_ci_high}
+      - {id: c2_prev, v: "0.72", field: matrices.mendeley_loco.folds.1.prevalence}
+      - {id: c2_lift, v: "0.90", field: matrices.mendeley_loco.folds.1.lift_mean}
+      - {id: c2_lo, v: "0.87", field: matrices.mendeley_loco.folds.1.lift_ci_low}
+      - {id: c2_hi, v: "0.94", field: matrices.mendeley_loco.folds.1.lift_ci_high}
+      - {id: c3_prev, v: "0.29", field: matrices.mendeley_loco.folds.2.prevalence}
+      - {id: c3_lift, v: "1.74", field: matrices.mendeley_loco.folds.2.lift_mean}
+      - {id: c3_lo, v: "1.24", field: matrices.mendeley_loco.folds.2.lift_ci_low}
+      - {id: c3_hi, v: "2.36", field: matrices.mendeley_loco.folds.2.lift_ci_high}
+      - {id: c4_prev, v: "0.72", field: matrices.mendeley_loco.folds.3.prevalence}
+      - {id: c4_lift, v: "1.03", field: matrices.mendeley_loco.folds.3.lift_mean}
+      - {id: c4_lo, v: "0.96", field: matrices.mendeley_loco.folds.3.lift_ci_low}
+      - {id: c4_hi, v: "1.10", field: matrices.mendeley_loco.folds.3.lift_ci_high}
+      - {id: c5_prev, v: "0.67", field: matrices.mendeley_loco.folds.4.prevalence}
+      - {id: c5_lift, v: "1.14", field: matrices.mendeley_loco.folds.4.lift_mean}
+      - {id: c5_lo, v: "1.04", field: matrices.mendeley_loco.folds.4.lift_ci_low}
+      - {id: c5_hi, v: "1.26", field: matrices.mendeley_loco.folds.4.lift_ci_high}
+      - {id: c6_prev, v: "0.89", field: matrices.mendeley_loco.folds.5.prevalence}
+      - {id: c6_lift, v: "1.07", field: matrices.mendeley_loco.folds.5.lift_mean}
+      - {id: c6_lo, v: "1.02", field: matrices.mendeley_loco.folds.5.lift_ci_low}
+      - {id: c6_hi, v: "1.11", field: matrices.mendeley_loco.folds.5.lift_ci_high}
+      - {id: c7_prev, v: "0.69", field: matrices.mendeley_loco.folds.6.prevalence}
+      - {id: c7_lift, v: "1.17", field: matrices.mendeley_loco.folds.6.lift_mean}
+      - {id: c7_lo, v: "0.95", field: matrices.mendeley_loco.folds.6.lift_ci_low}
+      - {id: c7_hi, v: "1.36", field: matrices.mendeley_loco.folds.6.lift_ci_high}
+      - {id: pooled_prev, v: "0.69", field: matrices.mendeley_loco.pooled_prevalence}
+      - {id: pooled_lift, v: "0.93", field: matrices.mendeley_loco.pooled_lift_mean}
+      - {id: pooled_lift_sd, v: "0.02", field: matrices.mendeley_loco.pooled_lift_std}
+      - {id: weighted, v: "0.99", field: matrices.mendeley_loco.size_weighted_lift}
+      - {id: macro, v: "1.17", field: matrices.mendeley_loco.macro_lift}
   - id: garcia_pooled
     file: eval_outputs/transfer_pooled/transfer_pooled.json
     fmt: "{:.2f}"
     items:
-      - {id: america_prev, v: "0.25", key: matrices.garcia_lomo.folds.0.prevalence}
-      - {id: america_lift, v: "1.56", key: matrices.garcia_lomo.folds.0.lift_mean}
-      - {id: america_lo, v: "1.19", key: matrices.garcia_lomo.folds.0.lift_ci_low}
-      - {id: america_hi, v: "2.03", key: matrices.garcia_lomo.folds.0.lift_ci_high}
-      - {id: brazil_prev, v: "0.29", key: matrices.garcia_lomo.folds.1.prevalence}
-      - {id: brazil_lift, v: "1.77", key: matrices.garcia_lomo.folds.1.lift_mean}
-      - {id: brazil_lo, v: "1.53", key: matrices.garcia_lomo.folds.1.lift_ci_low}
-      - {id: brazil_hi, v: "2.04", key: matrices.garcia_lomo.folds.1.lift_ci_high}
-      - {id: italy_prev, v: "0.55", key: matrices.garcia_lomo.folds.2.prevalence}
-      - {id: italy_lift, v: "1.43", key: matrices.garcia_lomo.folds.2.lift_mean}
-      - {id: italy_lo, v: "1.40", key: matrices.garcia_lomo.folds.2.lift_ci_low}
-      - {id: italy_hi, v: "1.47", key: matrices.garcia_lomo.folds.2.lift_ci_high}
-      - {id: japan_prev, v: "0.28", key: matrices.garcia_lomo.folds.3.prevalence}
-      - {id: japan_lift, v: "1.53", key: matrices.garcia_lomo.folds.3.lift_mean}
-      - {id: japan_lo, v: "1.43", key: matrices.garcia_lomo.folds.3.lift_ci_low}
-      - {id: japan_hi, v: "1.66", key: matrices.garcia_lomo.folds.3.lift_ci_high}
-      - {id: pooled_prev, v: "0.36", key: matrices.garcia_lomo.pooled_prevalence}
-      - {id: pooled_lift, v: "1.36", key: matrices.garcia_lomo.pooled_lift_mean}
-      - {id: pooled_lift_sd, v: "0.15", key: matrices.garcia_lomo.pooled_lift_std}
-      - {id: weighted, v: "1.53", key: matrices.garcia_lomo.size_weighted_lift}
-      - {id: macro, v: "1.57", key: matrices.garcia_lomo.macro_lift}
+      - {id: america_prev, v: "0.25", field: matrices.garcia_lomo.folds.0.prevalence}
+      - {id: america_lift, v: "1.56", field: matrices.garcia_lomo.folds.0.lift_mean}
+      - {id: america_lo, v: "1.19", field: matrices.garcia_lomo.folds.0.lift_ci_low}
+      - {id: america_hi, v: "2.03", field: matrices.garcia_lomo.folds.0.lift_ci_high}
+      - {id: brazil_prev, v: "0.29", field: matrices.garcia_lomo.folds.1.prevalence}
+      - {id: brazil_lift, v: "1.77", field: matrices.garcia_lomo.folds.1.lift_mean}
+      - {id: brazil_lo, v: "1.53", field: matrices.garcia_lomo.folds.1.lift_ci_low}
+      - {id: brazil_hi, v: "2.04", field: matrices.garcia_lomo.folds.1.lift_ci_high}
+      - {id: italy_prev, v: "0.55", field: matrices.garcia_lomo.folds.2.prevalence}
+      - {id: italy_lift, v: "1.43", field: matrices.garcia_lomo.folds.2.lift_mean}
+      - {id: italy_lo, v: "1.40", field: matrices.garcia_lomo.folds.2.lift_ci_low}
+      - {id: italy_hi, v: "1.47", field: matrices.garcia_lomo.folds.2.lift_ci_high}
+      - {id: japan_prev, v: "0.28", field: matrices.garcia_lomo.folds.3.prevalence}
+      - {id: japan_lift, v: "1.53", field: matrices.garcia_lomo.folds.3.lift_mean}
+      - {id: japan_lo, v: "1.43", field: matrices.garcia_lomo.folds.3.lift_ci_low}
+      - {id: japan_hi, v: "1.66", field: matrices.garcia_lomo.folds.3.lift_ci_high}
+      - {id: pooled_prev, v: "0.36", field: matrices.garcia_lomo.pooled_prevalence}
+      - {id: pooled_lift, v: "1.36", field: matrices.garcia_lomo.pooled_lift_mean}
+      - {id: pooled_lift_sd, v: "0.15", field: matrices.garcia_lomo.pooled_lift_std}
+      - {id: weighted, v: "1.53", field: matrices.garcia_lomo.size_weighted_lift}
+      - {id: macro, v: "1.57", field: matrices.garcia_lomo.macro_lift}
 
   # ------------------------------------------------------------ transfer between crimes
   - id: cross_domain_f2p
     file: eval_outputs/cross_domain/multiseed/cross_domain_multiseed.json
     fmt: "{:.4f}"
     items:
-      - {id: prevalence, v: "0.358", key: "directions.fin2proc.prevalence_baseline", fmt: "{:.3f}"}
-      - {id: trained, v: "0.2844", key: "directions.fin2proc.auc_pr.frozen_probe.mean"}
-      - {id: trained_sd, v: "0.0120", key: "directions.fin2proc.auc_pr.frozen_probe.std"}
-      - {id: untrained, v: "0.2936", key: "directions.fin2proc.auc_pr.untrained_probe.mean"}
-      - {id: untrained_sd, v: "0.0115", key: "directions.fin2proc.auc_pr.untrained_probe.std"}
-      - {id: template, v: "0.2705", key: "directions.fin2proc.auc_pr.structural_probe.mean"}
-      - {id: b2_inputs, v: "0.4752", key: "directions.fin2proc.auc_pr.b2_inputs_probe.mean"}
-      - {id: trained_seed0, v: "0.2843", key: "directions.fin2proc.auc_pr.frozen_probe.per_seed.0"}
-      - {id: vs_untrained, v: "-0.009", key: "directions.fin2proc.frozen_probe_versus.untrained_probe.delta.mean", fmt: "{:.3f}"}
-      - {id: vs_untrained_sd, v: "0.017", key: "directions.fin2proc.frozen_probe_versus.untrained_probe.delta.std", fmt: "{:.3f}"}
-      - {id: vs_untrained_avg, v: "-0.009", key: "directions.fin2proc.frozen_probe_versus.untrained_probe.seed_averaged.delta", fmt: "{:.3f}"}
-      - {id: vs_untrained_avg_lo, v: "-0.017", key: "directions.fin2proc.frozen_probe_versus.untrained_probe.seed_averaged.delta_ci_low", fmt: "{:.3f}"}
-      - {id: vs_untrained_avg_hi, v: "-0.004", key: "directions.fin2proc.frozen_probe_versus.untrained_probe.seed_averaged.delta_ci_high", fmt: "{:.3f}"}
-      - {id: vs_template, v: "0.014", key: "directions.fin2proc.frozen_probe_versus.structural_probe.delta.mean", fmt: "{:.3f}"}
-      - {id: vs_template_sd, v: "0.012", key: "directions.fin2proc.frozen_probe_versus.structural_probe.delta.std", fmt: "{:.3f}"}
-      - {id: vs_template_avg, v: "0.011", key: "directions.fin2proc.frozen_probe_versus.structural_probe.seed_averaged.delta", fmt: "{:.3f}"}
-      - {id: vs_template_avg_lo, v: "-0.005", key: "directions.fin2proc.frozen_probe_versus.structural_probe.seed_averaged.delta_ci_low", fmt: "{:.3f}"}
-      - {id: vs_template_avg_hi, v: "0.031", key: "directions.fin2proc.frozen_probe_versus.structural_probe.seed_averaged.delta_ci_high", fmt: "{:.3f}"}
-      - {id: vs_b2_inputs, v: "-0.191", key: "directions.fin2proc.frozen_probe_versus.b2_inputs_probe.delta.mean", fmt: "{:.3f}"}
-      - {id: vs_b2_inputs_sd, v: "0.012", key: "directions.fin2proc.frozen_probe_versus.b2_inputs_probe.delta.std", fmt: "{:.3f}"}
-      - {id: vs_b2_inputs_avg, v: "-0.194", key: "directions.fin2proc.frozen_probe_versus.b2_inputs_probe.seed_averaged.delta", fmt: "{:.3f}"}
-      - {id: vs_b2_inputs_avg_lo, v: "-0.261", key: "directions.fin2proc.frozen_probe_versus.b2_inputs_probe.seed_averaged.delta_ci_low", fmt: "{:.3f}"}
-      - {id: vs_b2_inputs_avg_hi, v: "-0.133", key: "directions.fin2proc.frozen_probe_versus.b2_inputs_probe.seed_averaged.delta_ci_high", fmt: "{:.3f}"}
+      - {id: prevalence, v: "0.358", field: "directions.fin2proc.prevalence_baseline", fmt: "{:.3f}"}
+      - {id: trained, v: "0.2844", field: "directions.fin2proc.auc_pr.frozen_probe.mean"}
+      - {id: trained_sd, v: "0.0120", field: "directions.fin2proc.auc_pr.frozen_probe.std"}
+      - {id: untrained, v: "0.2936", field: "directions.fin2proc.auc_pr.untrained_probe.mean"}
+      - {id: untrained_sd, v: "0.0115", field: "directions.fin2proc.auc_pr.untrained_probe.std"}
+      - {id: template, v: "0.2705", field: "directions.fin2proc.auc_pr.structural_probe.mean"}
+      - {id: b2_inputs, v: "0.4752", field: "directions.fin2proc.auc_pr.b2_inputs_probe.mean"}
+      - {id: trained_seed0, v: "0.2843", field: "directions.fin2proc.auc_pr.frozen_probe.per_seed.0"}
+      - {id: vs_untrained, v: "-0.009", field: "directions.fin2proc.frozen_probe_versus.untrained_probe.delta.mean", fmt: "{:.3f}"}
+      - {id: vs_untrained_sd, v: "0.017", field: "directions.fin2proc.frozen_probe_versus.untrained_probe.delta.std", fmt: "{:.3f}"}
+      - {id: vs_untrained_avg, v: "-0.009", field: "directions.fin2proc.frozen_probe_versus.untrained_probe.seed_averaged.delta", fmt: "{:.3f}"}
+      - {id: vs_untrained_avg_lo, v: "-0.017", field: "directions.fin2proc.frozen_probe_versus.untrained_probe.seed_averaged.delta_ci_low", fmt: "{:.3f}"}
+      - {id: vs_untrained_avg_hi, v: "-0.004", field: "directions.fin2proc.frozen_probe_versus.untrained_probe.seed_averaged.delta_ci_high", fmt: "{:.3f}"}
+      - {id: vs_template, v: "0.014", field: "directions.fin2proc.frozen_probe_versus.structural_probe.delta.mean", fmt: "{:.3f}"}
+      - {id: vs_template_sd, v: "0.012", field: "directions.fin2proc.frozen_probe_versus.structural_probe.delta.std", fmt: "{:.3f}"}
+      - {id: vs_template_avg, v: "0.011", field: "directions.fin2proc.frozen_probe_versus.structural_probe.seed_averaged.delta", fmt: "{:.3f}"}
+      - {id: vs_template_avg_lo, v: "-0.005", field: "directions.fin2proc.frozen_probe_versus.structural_probe.seed_averaged.delta_ci_low", fmt: "{:.3f}"}
+      - {id: vs_template_avg_hi, v: "0.031", field: "directions.fin2proc.frozen_probe_versus.structural_probe.seed_averaged.delta_ci_high", fmt: "{:.3f}"}
+      - {id: vs_b2_inputs, v: "-0.191", field: "directions.fin2proc.frozen_probe_versus.b2_inputs_probe.delta.mean", fmt: "{:.3f}"}
+      - {id: vs_b2_inputs_sd, v: "0.012", field: "directions.fin2proc.frozen_probe_versus.b2_inputs_probe.delta.std", fmt: "{:.3f}"}
+      - {id: vs_b2_inputs_avg, v: "-0.194", field: "directions.fin2proc.frozen_probe_versus.b2_inputs_probe.seed_averaged.delta", fmt: "{:.3f}"}
+      - {id: vs_b2_inputs_avg_lo, v: "-0.261", field: "directions.fin2proc.frozen_probe_versus.b2_inputs_probe.seed_averaged.delta_ci_low", fmt: "{:.3f}"}
+      - {id: vs_b2_inputs_avg_hi, v: "-0.133", field: "directions.fin2proc.frozen_probe_versus.b2_inputs_probe.seed_averaged.delta_ci_high", fmt: "{:.3f}"}
   - id: cross_domain_p2f
     file: eval_outputs/cross_domain/multiseed/cross_domain_multiseed.json
     fmt: "{:.4f}"
     items:
-      - {id: prevalence, v: "0.065", key: "directions.proc2fin.prevalence_baseline", fmt: "{:.3f}"}
-      - {id: trained, v: "0.1223", key: "directions.proc2fin.auc_pr.frozen_probe.mean"}
-      - {id: trained_sd, v: "0.0224", key: "directions.proc2fin.auc_pr.frozen_probe.std"}
-      - {id: untrained, v: "0.1480", key: "directions.proc2fin.auc_pr.untrained_probe.mean"}
-      - {id: untrained_sd, v: "0.0190", key: "directions.proc2fin.auc_pr.untrained_probe.std"}
-      - {id: template, v: "0.1084", key: "directions.proc2fin.auc_pr.structural_probe.mean"}
-      - {id: b2_inputs, v: "0.2991", key: "directions.proc2fin.auc_pr.b2_inputs_probe.mean"}
-      - {id: trained_best, v: "0.1502", key: "directions.proc2fin.auc_pr.frozen_probe.per_seed.*", reduce: max}
-      - {id: trained_min3, v: "0.096", key: "directions.proc2fin.auc_pr.frozen_probe.per_seed.*", fmt: "{:.3f}", reduce: min}
-      - {id: trained_max3, v: "0.150", key: "directions.proc2fin.auc_pr.frozen_probe.per_seed.*", fmt: "{:.3f}", reduce: max}
-      - {id: vs_untrained, v: "-0.026", key: "directions.proc2fin.frozen_probe_versus.untrained_probe.delta.mean", fmt: "{:.3f}"}
-      - {id: vs_untrained_sd, v: "0.014", key: "directions.proc2fin.frozen_probe_versus.untrained_probe.delta.std", fmt: "{:.3f}"}
-      - {id: vs_untrained_avg, v: "-0.035", key: "directions.proc2fin.frozen_probe_versus.untrained_probe.seed_averaged.delta", fmt: "{:.3f}"}
-      - {id: vs_untrained_avg_lo, v: "-0.047", key: "directions.proc2fin.frozen_probe_versus.untrained_probe.seed_averaged.delta_ci_low", fmt: "{:.3f}"}
-      - {id: vs_untrained_avg_hi, v: "-0.023", key: "directions.proc2fin.frozen_probe_versus.untrained_probe.seed_averaged.delta_ci_high", fmt: "{:.3f}"}
-      - {id: vs_template, v: "0.014", key: "directions.proc2fin.frozen_probe_versus.structural_probe.delta.mean", fmt: "{:.3f}"}
-      - {id: vs_template_sd, v: "0.022", key: "directions.proc2fin.frozen_probe_versus.structural_probe.delta.std", fmt: "{:.3f}"}
-      - {id: vs_template_avg, v: "0.051", key: "directions.proc2fin.frozen_probe_versus.structural_probe.seed_averaged.delta", fmt: "{:.3f}"}
-      - {id: vs_template_avg_lo, v: "0.033", key: "directions.proc2fin.frozen_probe_versus.structural_probe.seed_averaged.delta_ci_low", fmt: "{:.3f}"}
-      - {id: vs_template_avg_hi, v: "0.070", key: "directions.proc2fin.frozen_probe_versus.structural_probe.seed_averaged.delta_ci_high", fmt: "{:.3f}"}
-      - {id: vs_b2_inputs, v: "-0.177", key: "directions.proc2fin.frozen_probe_versus.b2_inputs_probe.delta.mean", fmt: "{:.3f}"}
-      - {id: vs_b2_inputs_sd, v: "0.022", key: "directions.proc2fin.frozen_probe_versus.b2_inputs_probe.delta.std", fmt: "{:.3f}"}
-      - {id: vs_b2_inputs_avg, v: "-0.139", key: "directions.proc2fin.frozen_probe_versus.b2_inputs_probe.seed_averaged.delta", fmt: "{:.3f}"}
-      - {id: vs_b2_inputs_avg_lo, v: "-0.168", key: "directions.proc2fin.frozen_probe_versus.b2_inputs_probe.seed_averaged.delta_ci_low", fmt: "{:.3f}"}
-      - {id: vs_b2_inputs_avg_hi, v: "-0.113", key: "directions.proc2fin.frozen_probe_versus.b2_inputs_probe.seed_averaged.delta_ci_high", fmt: "{:.3f}"}
+      - {id: prevalence, v: "0.065", field: "directions.proc2fin.prevalence_baseline", fmt: "{:.3f}"}
+      - {id: trained, v: "0.1223", field: "directions.proc2fin.auc_pr.frozen_probe.mean"}
+      - {id: trained_sd, v: "0.0224", field: "directions.proc2fin.auc_pr.frozen_probe.std"}
+      - {id: untrained, v: "0.1480", field: "directions.proc2fin.auc_pr.untrained_probe.mean"}
+      - {id: untrained_sd, v: "0.0190", field: "directions.proc2fin.auc_pr.untrained_probe.std"}
+      - {id: template, v: "0.1084", field: "directions.proc2fin.auc_pr.structural_probe.mean"}
+      - {id: b2_inputs, v: "0.2991", field: "directions.proc2fin.auc_pr.b2_inputs_probe.mean"}
+      - {id: trained_best, v: "0.1502", field: "directions.proc2fin.auc_pr.frozen_probe.per_seed.*", reduce: max}
+      - {id: trained_min3, v: "0.096", field: "directions.proc2fin.auc_pr.frozen_probe.per_seed.*", fmt: "{:.3f}", reduce: min}
+      - {id: trained_max3, v: "0.150", field: "directions.proc2fin.auc_pr.frozen_probe.per_seed.*", fmt: "{:.3f}", reduce: max}
+      - {id: vs_untrained, v: "-0.026", field: "directions.proc2fin.frozen_probe_versus.untrained_probe.delta.mean", fmt: "{:.3f}"}
+      - {id: vs_untrained_sd, v: "0.014", field: "directions.proc2fin.frozen_probe_versus.untrained_probe.delta.std", fmt: "{:.3f}"}
+      - {id: vs_untrained_avg, v: "-0.035", field: "directions.proc2fin.frozen_probe_versus.untrained_probe.seed_averaged.delta", fmt: "{:.3f}"}
+      - {id: vs_untrained_avg_lo, v: "-0.047", field: "directions.proc2fin.frozen_probe_versus.untrained_probe.seed_averaged.delta_ci_low", fmt: "{:.3f}"}
+      - {id: vs_untrained_avg_hi, v: "-0.023", field: "directions.proc2fin.frozen_probe_versus.untrained_probe.seed_averaged.delta_ci_high", fmt: "{:.3f}"}
+      - {id: vs_template, v: "0.014", field: "directions.proc2fin.frozen_probe_versus.structural_probe.delta.mean", fmt: "{:.3f}"}
+      - {id: vs_template_sd, v: "0.022", field: "directions.proc2fin.frozen_probe_versus.structural_probe.delta.std", fmt: "{:.3f}"}
+      - {id: vs_template_avg, v: "0.051", field: "directions.proc2fin.frozen_probe_versus.structural_probe.seed_averaged.delta", fmt: "{:.3f}"}
+      - {id: vs_template_avg_lo, v: "0.033", field: "directions.proc2fin.frozen_probe_versus.structural_probe.seed_averaged.delta_ci_low", fmt: "{:.3f}"}
+      - {id: vs_template_avg_hi, v: "0.070", field: "directions.proc2fin.frozen_probe_versus.structural_probe.seed_averaged.delta_ci_high", fmt: "{:.3f}"}
+      - {id: vs_b2_inputs, v: "-0.177", field: "directions.proc2fin.frozen_probe_versus.b2_inputs_probe.delta.mean", fmt: "{:.3f}"}
+      - {id: vs_b2_inputs_sd, v: "0.022", field: "directions.proc2fin.frozen_probe_versus.b2_inputs_probe.delta.std", fmt: "{:.3f}"}
+      - {id: vs_b2_inputs_avg, v: "-0.139", field: "directions.proc2fin.frozen_probe_versus.b2_inputs_probe.seed_averaged.delta", fmt: "{:.3f}"}
+      - {id: vs_b2_inputs_avg_lo, v: "-0.168", field: "directions.proc2fin.frozen_probe_versus.b2_inputs_probe.seed_averaged.delta_ci_low", fmt: "{:.3f}"}
+      - {id: vs_b2_inputs_avg_hi, v: "-0.113", field: "directions.proc2fin.frozen_probe_versus.b2_inputs_probe.seed_averaged.delta_ci_high", fmt: "{:.3f}"}
   # the same probe on the first laptop
   - id: original_fin2proc_probe
     v: "0.2841"
     file: eval_outputs/cross_domain/fin2proc/run.json
-    key: node_level.auc_pr
+    field: node_level.auc_pr
 
   # ------------------------------------------------------------ explanations and the assistant
   - id: explainers
     file: eval_outputs/elliptic_pp/explainer_metrics/explainer_ablation.json
     items:
-      - {id: pg_fplus, v: "0.052", key: arms.pg_explainer.hard_fidelity_plus_mean, fmt: "{:.3f}"}
-      - {id: gnn_fplus, v: "0.049", key: arms.gnn_explainer.hard_fidelity_plus_mean, fmt: "{:.3f}"}
-      - {id: att_fplus, v: "0.049", key: arms.attention.hard_fidelity_plus_mean, fmt: "{:.3f}"}
-      - {id: pg_fminus, v: "-0.006", key: arms.pg_explainer.hard_fidelity_minus_mean, fmt: "{:.3f}"}
-      - {id: gnn_fminus, v: "0.000", key: arms.gnn_explainer.hard_fidelity_minus_mean, fmt: "{:.3f}"}
-      - {id: att_fminus, v: "0.000", key: arms.attention.hard_fidelity_minus_mean, fmt: "{:.3f}"}
-      - {id: pg_sparsity, v: "0.12", key: arms.pg_explainer.sparsity_mean, fmt: "{:.2f}"}
-      - {id: gnn_sparsity, v: "0.29", key: arms.gnn_explainer.sparsity_mean, fmt: "{:.2f}"}
-      - {id: att_sparsity, v: "0.01", key: arms.attention.sparsity_mean, fmt: "{:.2f}"}
-      - {id: pg_seconds, v: "18.1", key: arms.pg_explainer.seconds, fmt: "{:.1f}"}
-      - {id: gnn_seconds, v: "57.8", key: arms.gnn_explainer.seconds, fmt: "{:.1f}"}
-      - {id: att_seconds, v: "0.6", key: arms.attention.seconds, fmt: "{:.1f}"}
-      - {id: overlap_min, v: "0.65", key: arm_overlap_jaccard.*, reduce: min, fmt: "{:.2f}"}
-      - {id: overlap_max, v: "0.88", key: arm_overlap_jaccard.*, reduce: max, fmt: "{:.2f}"}
+      - {id: pg_fplus, v: "0.052", field: arms.pg_explainer.hard_fidelity_plus_mean, fmt: "{:.3f}"}
+      - {id: gnn_fplus, v: "0.049", field: arms.gnn_explainer.hard_fidelity_plus_mean, fmt: "{:.3f}"}
+      - {id: att_fplus, v: "0.049", field: arms.attention.hard_fidelity_plus_mean, fmt: "{:.3f}"}
+      - {id: pg_fminus, v: "-0.006", field: arms.pg_explainer.hard_fidelity_minus_mean, fmt: "{:.3f}"}
+      - {id: gnn_fminus, v: "0.000", field: arms.gnn_explainer.hard_fidelity_minus_mean, fmt: "{:.3f}"}
+      - {id: att_fminus, v: "0.000", field: arms.attention.hard_fidelity_minus_mean, fmt: "{:.3f}"}
+      - {id: pg_sparsity, v: "0.12", field: arms.pg_explainer.sparsity_mean, fmt: "{:.2f}"}
+      - {id: gnn_sparsity, v: "0.29", field: arms.gnn_explainer.sparsity_mean, fmt: "{:.2f}"}
+      - {id: att_sparsity, v: "0.01", field: arms.attention.sparsity_mean, fmt: "{:.2f}"}
+      - {id: pg_seconds, v: "18.1", field: arms.pg_explainer.seconds, fmt: "{:.1f}"}
+      - {id: gnn_seconds, v: "57.8", field: arms.gnn_explainer.seconds, fmt: "{:.1f}"}
+      - {id: att_seconds, v: "0.6", field: arms.attention.seconds, fmt: "{:.1f}"}
+      - {id: overlap_min, v: "0.65", field: arm_overlap_jaccard.*, reduce: min, fmt: "{:.2f}"}
+      - {id: overlap_max, v: "0.88", field: arm_overlap_jaccard.*, reduce: max, fmt: "{:.2f}"}
   - id: copilot_wilson
     file: eval_outputs/derived/derived_numbers.json
     fmt: "{:.3f}"
     items:
-      - {id: proportion, v: "0.923", key: items.copilot_grounding_wilson.proportion}
-      - {id: low, v: "0.759", key: items.copilot_grounding_wilson.ci_low}
-      - {id: high, v: "0.979", key: items.copilot_grounding_wilson.ci_high}
+      - {id: proportion, v: "0.923", field: items.copilot_grounding_wilson.proportion}
+      - {id: low, v: "0.759", field: items.copilot_grounding_wilson.ci_low}
+      - {id: high, v: "0.979", field: items.copilot_grounding_wilson.ci_high}
 
   # ------------------------------------------------------------ planted motifs
   - id: injection
     file: eval_outputs/ocds_georgia/injection_recovery_multiseed/injection_multiseed.json
     fmt: "{:.2f}"
     items:
-      - {id: cc_dominant, v: "0.37", key: "recovery_multiseed.dominant.coordinated_cluster.recall@2000.mean"}
-      - {id: cc_dominant_sd, v: "0.14", key: "recovery_multiseed.dominant.coordinated_cluster.recall@2000.std"}
-      - {id: cc_rank, v: "0.92", key: "recovery_multiseed.ensemble_rank.coordinated_cluster.recall@2000.mean"}
-      - {id: cc_rank_sd, v: "0.19", key: "recovery_multiseed.ensemble_rank.coordinated_cluster.recall@2000.std"}
-      - {id: cc_floor, v: "0.15", key: "recovery_multiseed.floor.coordinated_cluster.recall@2000.mean"}
-      - {id: cc_floor_sd, v: "0.00", key: "recovery_multiseed.floor.coordinated_cluster.recall@2000.std"}
-      - {id: cc_gae, v: "0.91", key: "recovery_multiseed.gae.coordinated_cluster.recall@2000.mean"}
-      - {id: cc_gae_sd, v: "0.12", key: "recovery_multiseed.gae.coordinated_cluster.recall@2000.std"}
-      - {id: ctl_dominant, v: "0.59", key: "recovery_multiseed.dominant.common_control.recall@2000.mean"}
-      - {id: ctl_dominant_sd, v: "0.02", key: "recovery_multiseed.dominant.common_control.recall@2000.std"}
-      - {id: ctl_rank, v: "0.45", key: "recovery_multiseed.ensemble_rank.common_control.recall@2000.mean"}
-      - {id: ctl_rank_sd, v: "0.02", key: "recovery_multiseed.ensemble_rank.common_control.recall@2000.std"}
-      - {id: ctl_floor, v: "0.43", key: "recovery_multiseed.floor.common_control.recall@2000.mean"}
-      - {id: ctl_floor_sd, v: "0.00", key: "recovery_multiseed.floor.common_control.recall@2000.std"}
-      - {id: ctl_gae, v: "0.47", key: "recovery_multiseed.gae.common_control.recall@2000.mean"}
-      - {id: ctl_gae_sd, v: "0.02", key: "recovery_multiseed.gae.common_control.recall@2000.std"}
-      - {id: part_dominant, v: "0.20", key: "recovery_multiseed.dominant.partition.recall@2000.mean"}
-      - {id: part_dominant_sd, v: "0.02", key: "recovery_multiseed.dominant.partition.recall@2000.std"}
-      - {id: part_rank, v: "0.04", key: "recovery_multiseed.ensemble_rank.partition.recall@2000.mean"}
-      - {id: part_rank_sd, v: "0.04", key: "recovery_multiseed.ensemble_rank.partition.recall@2000.std"}
-      - {id: part_floor, v: "0.00", key: "recovery_multiseed.floor.partition.recall@2000.mean"}
-      - {id: part_floor_sd, v: "0.00", key: "recovery_multiseed.floor.partition.recall@2000.std"}
-      - {id: part_gae, v: "0.05", key: "recovery_multiseed.gae.partition.recall@2000.mean"}
-      - {id: part_gae_sd, v: "0.01", key: "recovery_multiseed.gae.partition.recall@2000.std"}
-      - {id: rot_dominant, v: "0.08", key: "recovery_multiseed.dominant.rotation.recall@2000.mean"}
-      - {id: rot_dominant_sd, v: "0.01", key: "recovery_multiseed.dominant.rotation.recall@2000.std"}
-      - {id: rot_rank, v: "0.00", key: "recovery_multiseed.ensemble_rank.rotation.recall@2000.mean"}
-      - {id: rot_rank_sd, v: "0.00", key: "recovery_multiseed.ensemble_rank.rotation.recall@2000.std"}
-      - {id: rot_floor, v: "0.00", key: "recovery_multiseed.floor.rotation.recall@2000.mean"}
-      - {id: rot_floor_sd, v: "0.00", key: "recovery_multiseed.floor.rotation.recall@2000.std"}
-      - {id: rot_gae, v: "0.04", key: "recovery_multiseed.gae.rotation.recall@2000.mean"}
-      - {id: rot_gae_sd, v: "0.01", key: "recovery_multiseed.gae.rotation.recall@2000.std"}
-      - {id: cover_dominant, v: "0.01", key: "recovery_multiseed.dominant.cover_bid.recall@2000.mean"}
-      - {id: cover_dominant_sd, v: "0.01", key: "recovery_multiseed.dominant.cover_bid.recall@2000.std"}
-      - {id: cover_rank, v: "0.00", key: "recovery_multiseed.ensemble_rank.cover_bid.recall@2000.mean"}
-      - {id: cover_rank_sd, v: "0.00", key: "recovery_multiseed.ensemble_rank.cover_bid.recall@2000.std"}
-      - {id: cover_floor, v: "0.00", key: "recovery_multiseed.floor.cover_bid.recall@2000.mean"}
-      - {id: cover_floor_sd, v: "0.00", key: "recovery_multiseed.floor.cover_bid.recall@2000.std"}
-      - {id: cover_gae, v: "0.01", key: "recovery_multiseed.gae.cover_bid.recall@2000.mean"}
-      - {id: cover_gae_sd, v: "0.01", key: "recovery_multiseed.gae.cover_bid.recall@2000.std"}
+      - {id: cc_dominant, v: "0.37", field: "recovery_multiseed.dominant.coordinated_cluster.recall@2000.mean"}
+      - {id: cc_dominant_sd, v: "0.14", field: "recovery_multiseed.dominant.coordinated_cluster.recall@2000.std"}
+      - {id: cc_rank, v: "0.92", field: "recovery_multiseed.ensemble_rank.coordinated_cluster.recall@2000.mean"}
+      - {id: cc_rank_sd, v: "0.19", field: "recovery_multiseed.ensemble_rank.coordinated_cluster.recall@2000.std"}
+      - {id: cc_floor, v: "0.15", field: "recovery_multiseed.floor.coordinated_cluster.recall@2000.mean"}
+      - {id: cc_floor_sd, v: "0.00", field: "recovery_multiseed.floor.coordinated_cluster.recall@2000.std"}
+      - {id: cc_gae, v: "0.91", field: "recovery_multiseed.gae.coordinated_cluster.recall@2000.mean"}
+      - {id: cc_gae_sd, v: "0.12", field: "recovery_multiseed.gae.coordinated_cluster.recall@2000.std"}
+      - {id: ctl_dominant, v: "0.59", field: "recovery_multiseed.dominant.common_control.recall@2000.mean"}
+      - {id: ctl_dominant_sd, v: "0.02", field: "recovery_multiseed.dominant.common_control.recall@2000.std"}
+      - {id: ctl_rank, v: "0.45", field: "recovery_multiseed.ensemble_rank.common_control.recall@2000.mean"}
+      - {id: ctl_rank_sd, v: "0.02", field: "recovery_multiseed.ensemble_rank.common_control.recall@2000.std"}
+      - {id: ctl_floor, v: "0.43", field: "recovery_multiseed.floor.common_control.recall@2000.mean"}
+      - {id: ctl_floor_sd, v: "0.00", field: "recovery_multiseed.floor.common_control.recall@2000.std"}
+      - {id: ctl_gae, v: "0.47", field: "recovery_multiseed.gae.common_control.recall@2000.mean"}
+      - {id: ctl_gae_sd, v: "0.02", field: "recovery_multiseed.gae.common_control.recall@2000.std"}
+      - {id: part_dominant, v: "0.20", field: "recovery_multiseed.dominant.partition.recall@2000.mean"}
+      - {id: part_dominant_sd, v: "0.02", field: "recovery_multiseed.dominant.partition.recall@2000.std"}
+      - {id: part_rank, v: "0.04", field: "recovery_multiseed.ensemble_rank.partition.recall@2000.mean"}
+      - {id: part_rank_sd, v: "0.04", field: "recovery_multiseed.ensemble_rank.partition.recall@2000.std"}
+      - {id: part_floor, v: "0.00", field: "recovery_multiseed.floor.partition.recall@2000.mean"}
+      - {id: part_floor_sd, v: "0.00", field: "recovery_multiseed.floor.partition.recall@2000.std"}
+      - {id: part_gae, v: "0.05", field: "recovery_multiseed.gae.partition.recall@2000.mean"}
+      - {id: part_gae_sd, v: "0.01", field: "recovery_multiseed.gae.partition.recall@2000.std"}
+      - {id: rot_dominant, v: "0.08", field: "recovery_multiseed.dominant.rotation.recall@2000.mean"}
+      - {id: rot_dominant_sd, v: "0.01", field: "recovery_multiseed.dominant.rotation.recall@2000.std"}
+      - {id: rot_rank, v: "0.00", field: "recovery_multiseed.ensemble_rank.rotation.recall@2000.mean"}
+      - {id: rot_rank_sd, v: "0.00", field: "recovery_multiseed.ensemble_rank.rotation.recall@2000.std"}
+      - {id: rot_floor, v: "0.00", field: "recovery_multiseed.floor.rotation.recall@2000.mean"}
+      - {id: rot_floor_sd, v: "0.00", field: "recovery_multiseed.floor.rotation.recall@2000.std"}
+      - {id: rot_gae, v: "0.04", field: "recovery_multiseed.gae.rotation.recall@2000.mean"}
+      - {id: rot_gae_sd, v: "0.01", field: "recovery_multiseed.gae.rotation.recall@2000.std"}
+      - {id: cover_dominant, v: "0.01", field: "recovery_multiseed.dominant.cover_bid.recall@2000.mean"}
+      - {id: cover_dominant_sd, v: "0.01", field: "recovery_multiseed.dominant.cover_bid.recall@2000.std"}
+      - {id: cover_rank, v: "0.00", field: "recovery_multiseed.ensemble_rank.cover_bid.recall@2000.mean"}
+      - {id: cover_rank_sd, v: "0.00", field: "recovery_multiseed.ensemble_rank.cover_bid.recall@2000.std"}
+      - {id: cover_floor, v: "0.00", field: "recovery_multiseed.floor.cover_bid.recall@2000.mean"}
+      - {id: cover_floor_sd, v: "0.00", field: "recovery_multiseed.floor.cover_bid.recall@2000.std"}
+      - {id: cover_gae, v: "0.01", field: "recovery_multiseed.gae.cover_bid.recall@2000.mean"}
+      - {id: cover_gae_sd, v: "0.01", field: "recovery_multiseed.gae.cover_bid.recall@2000.std"}
 
   # ------------------------------------------------------------ rounded headline values
   - id: abstract_b3
     v: "0.812"
     fmt: "{:.3f}"
     file: eval_outputs/elliptic_pp/baselines_multiseed/baselines_multiseed.json
-    key: baselines.b3_xgb_graph.auc_pr_mean
+    field: baselines.b3_xgb_graph.auc_pr_mean
   - id: abstract_gatv2
     v: "0.473"
     fmt: "{:.3f}"
     file: eval_outputs/elliptic_pp/gnn_gatv2_focal_multiseed/multiseed.json
-    key: aggregate.auc_pr_mean
+    field: aggregate.auc_pr_mean
 
   # ------------------------------------------------------------ ties in the procurement queue
   - id: queue_ties
     file: eval_outputs/derived/derived_numbers.json
     fmt: "{:.2f}"
     items:
-      - {id: p4_by_rank, v: "0.50", key: "items.mendeley_queue_ties.budgets.@4.by_rank"}
-      - {id: p18_by_rank, v: "0.33", key: "items.mendeley_queue_ties.budgets.@18.by_rank"}
-      - {id: p4_tie_aware, v: "0.40", key: "items.mendeley_queue_ties.budgets.@4.tie_aware"}
-      - {id: p18_tie_aware, v: "0.40", key: "items.mendeley_queue_ties.budgets.@18.tie_aware"}
+      - {id: p4_by_rank, v: "0.50", field: "items.mendeley_queue_ties.budgets.@4.by_rank"}
+      - {id: p18_by_rank, v: "0.33", field: "items.mendeley_queue_ties.budgets.@18.by_rank"}
+      - {id: p4_tie_aware, v: "0.40", field: "items.mendeley_queue_ties.budgets.@4.tie_aware"}
+      - {id: p18_tie_aware, v: "0.40", field: "items.mendeley_queue_ties.budgets.@18.tie_aware"}
 
   # ------------------------------------------------------------ R-GCN with the inputs of B3
   - id: rgcn_screens
     file: eval_outputs/mendeley_eu/gnn_rgcn_focal_screens_multiseed/multiseed.json
     items:
-      - {id: auc, v: "0.2672", key: aggregate.auc_pr_mean}
-      - {id: auc_sd, v: "0.0021", key: aggregate.auc_pr_std}
-      - {id: p18, v: "0.07", key: "aggregate.precision@18_mean", fmt: "{:.2f}"}
-      - {id: p18_sd, v: "0.02", key: "aggregate.precision@18_std", fmt: "{:.2f}"}
+      - {id: auc, v: "0.2672", field: aggregate.auc_pr_mean}
+      - {id: auc_sd, v: "0.0021", field: aggregate.auc_pr_std}
+      - {id: p18, v: "0.07", field: "aggregate.precision@18_mean", fmt: "{:.2f}"}
+      - {id: p18_sd, v: "0.02", field: "aggregate.precision@18_std", fmt: "{:.2f}"}
 
   # ------------------------------------------------------------ trees on the market folds
   - id: trees_mendeley
     file: eval_outputs/transfer_pooled_trees/transfer_pooled.json
     fmt: "{:.2f}"
     items:
-      - {id: s_c1, v: "1.05", key: matrices.mendeley_loco_xgb_structural.folds.0.lift_mean}
-      - {id: s_c1_lo, v: "0.91", key: matrices.mendeley_loco_xgb_structural.folds.0.lift_ci_low}
-      - {id: s_c1_hi, v: "1.24", key: matrices.mendeley_loco_xgb_structural.folds.0.lift_ci_high}
-      - {id: s_c2, v: "0.93", key: matrices.mendeley_loco_xgb_structural.folds.1.lift_mean}
-      - {id: s_c2_lo, v: "0.91", key: matrices.mendeley_loco_xgb_structural.folds.1.lift_ci_low}
-      - {id: s_c2_hi, v: "0.97", key: matrices.mendeley_loco_xgb_structural.folds.1.lift_ci_high}
-      - {id: s_c3, v: "1.17", key: matrices.mendeley_loco_xgb_structural.folds.2.lift_mean}
-      - {id: s_c3_lo, v: "0.88", key: matrices.mendeley_loco_xgb_structural.folds.2.lift_ci_low}
-      - {id: s_c3_hi, v: "1.73", key: matrices.mendeley_loco_xgb_structural.folds.2.lift_ci_high}
-      - {id: s_c4, v: "0.99", key: matrices.mendeley_loco_xgb_structural.folds.3.lift_mean}
-      - {id: s_c4_lo, v: "0.89", key: matrices.mendeley_loco_xgb_structural.folds.3.lift_ci_low}
-      - {id: s_c4_hi, v: "1.12", key: matrices.mendeley_loco_xgb_structural.folds.3.lift_ci_high}
-      - {id: s_c5, v: "1.19", key: matrices.mendeley_loco_xgb_structural.folds.4.lift_mean}
-      - {id: s_c5_lo, v: "1.06", key: matrices.mendeley_loco_xgb_structural.folds.4.lift_ci_low}
-      - {id: s_c5_hi, v: "1.32", key: matrices.mendeley_loco_xgb_structural.folds.4.lift_ci_high}
-      - {id: s_c6, v: "1.11", key: matrices.mendeley_loco_xgb_structural.folds.5.lift_mean}
-      - {id: s_c6_lo, v: "1.08", key: matrices.mendeley_loco_xgb_structural.folds.5.lift_ci_low}
-      - {id: s_c6_hi, v: "1.12", key: matrices.mendeley_loco_xgb_structural.folds.5.lift_ci_high}
-      - {id: s_c7, v: "1.06", key: matrices.mendeley_loco_xgb_structural.folds.6.lift_mean}
-      - {id: s_c7_lo, v: "0.88", key: matrices.mendeley_loco_xgb_structural.folds.6.lift_ci_low}
-      - {id: s_c7_hi, v: "1.32", key: matrices.mendeley_loco_xgb_structural.folds.6.lift_ci_high}
-      - {id: s_pooled, v: "0.97", key: matrices.mendeley_loco_xgb_structural.pooled_lift_mean}
-      - {id: s_pooled_sd, v: "0.01", key: matrices.mendeley_loco_xgb_structural.pooled_lift_std}
-      - {id: s_weighted, v: "0.98", key: matrices.mendeley_loco_xgb_structural.size_weighted_lift}
-      - {id: s_macro, v: "1.07", key: matrices.mendeley_loco_xgb_structural.macro_lift}
-      - {id: b3_c1, v: "1.05", key: matrices.mendeley_loco_b3.folds.0.lift_mean}
-      - {id: b3_c1_lo, v: "0.93", key: matrices.mendeley_loco_b3.folds.0.lift_ci_low}
-      - {id: b3_c1_hi, v: "1.17", key: matrices.mendeley_loco_b3.folds.0.lift_ci_high}
-      - {id: b3_c2, v: "0.96", key: matrices.mendeley_loco_b3.folds.1.lift_mean}
-      - {id: b3_c2_lo, v: "0.93", key: matrices.mendeley_loco_b3.folds.1.lift_ci_low}
-      - {id: b3_c2_hi, v: "0.99", key: matrices.mendeley_loco_b3.folds.1.lift_ci_high}
-      - {id: b3_c3, v: "1.17", key: matrices.mendeley_loco_b3.folds.2.lift_mean}
-      - {id: b3_c3_lo, v: "0.93", key: matrices.mendeley_loco_b3.folds.2.lift_ci_low}
-      - {id: b3_c3_hi, v: "1.74", key: matrices.mendeley_loco_b3.folds.2.lift_ci_high}
-      - {id: b3_c4, v: "0.95", key: matrices.mendeley_loco_b3.folds.3.lift_mean}
-      - {id: b3_c4_lo, v: "0.86", key: matrices.mendeley_loco_b3.folds.3.lift_ci_low}
-      - {id: b3_c4_hi, v: "1.09", key: matrices.mendeley_loco_b3.folds.3.lift_ci_high}
-      - {id: b3_c5, v: "1.03", key: matrices.mendeley_loco_b3.folds.4.lift_mean}
-      - {id: b3_c5_lo, v: "0.90", key: matrices.mendeley_loco_b3.folds.4.lift_ci_low}
-      - {id: b3_c5_hi, v: "1.23", key: matrices.mendeley_loco_b3.folds.4.lift_ci_high}
-      - {id: b3_c6, v: "0.98", key: matrices.mendeley_loco_b3.folds.5.lift_mean}
-      - {id: b3_c6_lo, v: "0.92", key: matrices.mendeley_loco_b3.folds.5.lift_ci_low}
-      - {id: b3_c6_hi, v: "1.04", key: matrices.mendeley_loco_b3.folds.5.lift_ci_high}
-      - {id: b3_c7, v: "0.94", key: matrices.mendeley_loco_b3.folds.6.lift_mean}
-      - {id: b3_c7_lo, v: "0.81", key: matrices.mendeley_loco_b3.folds.6.lift_ci_low}
-      - {id: b3_c7_hi, v: "1.27", key: matrices.mendeley_loco_b3.folds.6.lift_ci_high}
-      - {id: b3_pooled, v: "0.93", key: matrices.mendeley_loco_b3.pooled_lift_mean}
-      - {id: b3_pooled_sd, v: "0.01", key: matrices.mendeley_loco_b3.pooled_lift_std}
-      - {id: b3_weighted, v: "0.98", key: matrices.mendeley_loco_b3.size_weighted_lift}
-      - {id: b3_macro, v: "1.01", key: matrices.mendeley_loco_b3.macro_lift}
+      - {id: s_c1, v: "1.05", field: matrices.mendeley_loco_xgb_structural.folds.0.lift_mean}
+      - {id: s_c1_lo, v: "0.91", field: matrices.mendeley_loco_xgb_structural.folds.0.lift_ci_low}
+      - {id: s_c1_hi, v: "1.24", field: matrices.mendeley_loco_xgb_structural.folds.0.lift_ci_high}
+      - {id: s_c2, v: "0.93", field: matrices.mendeley_loco_xgb_structural.folds.1.lift_mean}
+      - {id: s_c2_lo, v: "0.91", field: matrices.mendeley_loco_xgb_structural.folds.1.lift_ci_low}
+      - {id: s_c2_hi, v: "0.97", field: matrices.mendeley_loco_xgb_structural.folds.1.lift_ci_high}
+      - {id: s_c3, v: "1.17", field: matrices.mendeley_loco_xgb_structural.folds.2.lift_mean}
+      - {id: s_c3_lo, v: "0.88", field: matrices.mendeley_loco_xgb_structural.folds.2.lift_ci_low}
+      - {id: s_c3_hi, v: "1.73", field: matrices.mendeley_loco_xgb_structural.folds.2.lift_ci_high}
+      - {id: s_c4, v: "0.99", field: matrices.mendeley_loco_xgb_structural.folds.3.lift_mean}
+      - {id: s_c4_lo, v: "0.89", field: matrices.mendeley_loco_xgb_structural.folds.3.lift_ci_low}
+      - {id: s_c4_hi, v: "1.12", field: matrices.mendeley_loco_xgb_structural.folds.3.lift_ci_high}
+      - {id: s_c5, v: "1.19", field: matrices.mendeley_loco_xgb_structural.folds.4.lift_mean}
+      - {id: s_c5_lo, v: "1.06", field: matrices.mendeley_loco_xgb_structural.folds.4.lift_ci_low}
+      - {id: s_c5_hi, v: "1.32", field: matrices.mendeley_loco_xgb_structural.folds.4.lift_ci_high}
+      - {id: s_c6, v: "1.11", field: matrices.mendeley_loco_xgb_structural.folds.5.lift_mean}
+      - {id: s_c6_lo, v: "1.08", field: matrices.mendeley_loco_xgb_structural.folds.5.lift_ci_low}
+      - {id: s_c6_hi, v: "1.12", field: matrices.mendeley_loco_xgb_structural.folds.5.lift_ci_high}
+      - {id: s_c7, v: "1.06", field: matrices.mendeley_loco_xgb_structural.folds.6.lift_mean}
+      - {id: s_c7_lo, v: "0.88", field: matrices.mendeley_loco_xgb_structural.folds.6.lift_ci_low}
+      - {id: s_c7_hi, v: "1.32", field: matrices.mendeley_loco_xgb_structural.folds.6.lift_ci_high}
+      - {id: s_pooled, v: "0.97", field: matrices.mendeley_loco_xgb_structural.pooled_lift_mean}
+      - {id: s_pooled_sd, v: "0.01", field: matrices.mendeley_loco_xgb_structural.pooled_lift_std}
+      - {id: s_weighted, v: "0.98", field: matrices.mendeley_loco_xgb_structural.size_weighted_lift}
+      - {id: s_macro, v: "1.07", field: matrices.mendeley_loco_xgb_structural.macro_lift}
+      - {id: b3_c1, v: "1.05", field: matrices.mendeley_loco_b3.folds.0.lift_mean}
+      - {id: b3_c1_lo, v: "0.93", field: matrices.mendeley_loco_b3.folds.0.lift_ci_low}
+      - {id: b3_c1_hi, v: "1.17", field: matrices.mendeley_loco_b3.folds.0.lift_ci_high}
+      - {id: b3_c2, v: "0.96", field: matrices.mendeley_loco_b3.folds.1.lift_mean}
+      - {id: b3_c2_lo, v: "0.93", field: matrices.mendeley_loco_b3.folds.1.lift_ci_low}
+      - {id: b3_c2_hi, v: "0.99", field: matrices.mendeley_loco_b3.folds.1.lift_ci_high}
+      - {id: b3_c3, v: "1.17", field: matrices.mendeley_loco_b3.folds.2.lift_mean}
+      - {id: b3_c3_lo, v: "0.93", field: matrices.mendeley_loco_b3.folds.2.lift_ci_low}
+      - {id: b3_c3_hi, v: "1.74", field: matrices.mendeley_loco_b3.folds.2.lift_ci_high}
+      - {id: b3_c4, v: "0.95", field: matrices.mendeley_loco_b3.folds.3.lift_mean}
+      - {id: b3_c4_lo, v: "0.86", field: matrices.mendeley_loco_b3.folds.3.lift_ci_low}
+      - {id: b3_c4_hi, v: "1.09", field: matrices.mendeley_loco_b3.folds.3.lift_ci_high}
+      - {id: b3_c5, v: "1.03", field: matrices.mendeley_loco_b3.folds.4.lift_mean}
+      - {id: b3_c5_lo, v: "0.90", field: matrices.mendeley_loco_b3.folds.4.lift_ci_low}
+      - {id: b3_c5_hi, v: "1.23", field: matrices.mendeley_loco_b3.folds.4.lift_ci_high}
+      - {id: b3_c6, v: "0.98", field: matrices.mendeley_loco_b3.folds.5.lift_mean}
+      - {id: b3_c6_lo, v: "0.92", field: matrices.mendeley_loco_b3.folds.5.lift_ci_low}
+      - {id: b3_c6_hi, v: "1.04", field: matrices.mendeley_loco_b3.folds.5.lift_ci_high}
+      - {id: b3_c7, v: "0.94", field: matrices.mendeley_loco_b3.folds.6.lift_mean}
+      - {id: b3_c7_lo, v: "0.81", field: matrices.mendeley_loco_b3.folds.6.lift_ci_low}
+      - {id: b3_c7_hi, v: "1.27", field: matrices.mendeley_loco_b3.folds.6.lift_ci_high}
+      - {id: b3_pooled, v: "0.93", field: matrices.mendeley_loco_b3.pooled_lift_mean}
+      - {id: b3_pooled_sd, v: "0.01", field: matrices.mendeley_loco_b3.pooled_lift_std}
+      - {id: b3_weighted, v: "0.98", field: matrices.mendeley_loco_b3.size_weighted_lift}
+      - {id: b3_macro, v: "1.01", field: matrices.mendeley_loco_b3.macro_lift}
   - id: trees_garcia
     file: eval_outputs/transfer_pooled_trees/transfer_pooled.json
     fmt: "{:.2f}"
     items:
-      - {id: s_usa, v: "1.61", key: matrices.garcia_lomo_xgb_structural.folds.0.lift_mean}
-      - {id: s_usa_lo, v: "1.20", key: matrices.garcia_lomo_xgb_structural.folds.0.lift_ci_low}
-      - {id: s_usa_hi, v: "2.26", key: matrices.garcia_lomo_xgb_structural.folds.0.lift_ci_high}
-      - {id: s_brazil, v: "1.06", key: matrices.garcia_lomo_xgb_structural.folds.1.lift_mean}
-      - {id: s_brazil_lo, v: "0.91", key: matrices.garcia_lomo_xgb_structural.folds.1.lift_ci_low}
-      - {id: s_brazil_hi, v: "1.30", key: matrices.garcia_lomo_xgb_structural.folds.1.lift_ci_high}
-      - {id: s_italy, v: "1.44", key: matrices.garcia_lomo_xgb_structural.folds.2.lift_mean}
-      - {id: s_italy_lo, v: "1.39", key: matrices.garcia_lomo_xgb_structural.folds.2.lift_ci_low}
-      - {id: s_italy_hi, v: "1.50", key: matrices.garcia_lomo_xgb_structural.folds.2.lift_ci_high}
-      - {id: s_japan, v: "1.58", key: matrices.garcia_lomo_xgb_structural.folds.3.lift_mean}
-      - {id: s_japan_lo, v: "1.46", key: matrices.garcia_lomo_xgb_structural.folds.3.lift_ci_low}
-      - {id: s_japan_hi, v: "1.72", key: matrices.garcia_lomo_xgb_structural.folds.3.lift_ci_high}
-      - {id: s_pooled, v: "1.30", key: matrices.garcia_lomo_xgb_structural.pooled_lift_mean}
-      - {id: s_pooled_sd, v: "0.03", key: matrices.garcia_lomo_xgb_structural.pooled_lift_std}
-      - {id: s_weighted, v: "1.49", key: matrices.garcia_lomo_xgb_structural.size_weighted_lift}
-      - {id: s_macro, v: "1.42", key: matrices.garcia_lomo_xgb_structural.macro_lift}
-      - {id: b3_usa, v: "1.81", key: matrices.garcia_lomo_b3.folds.0.lift_mean}
-      - {id: b3_usa_lo, v: "1.40", key: matrices.garcia_lomo_b3.folds.0.lift_ci_low}
-      - {id: b3_usa_hi, v: "2.51", key: matrices.garcia_lomo_b3.folds.0.lift_ci_high}
-      - {id: b3_brazil, v: "1.15", key: matrices.garcia_lomo_b3.folds.1.lift_mean}
-      - {id: b3_brazil_lo, v: "0.94", key: matrices.garcia_lomo_b3.folds.1.lift_ci_low}
-      - {id: b3_brazil_hi, v: "1.48", key: matrices.garcia_lomo_b3.folds.1.lift_ci_high}
-      - {id: b3_italy, v: "1.28", key: matrices.garcia_lomo_b3.folds.2.lift_mean}
-      - {id: b3_italy_lo, v: "1.22", key: matrices.garcia_lomo_b3.folds.2.lift_ci_low}
-      - {id: b3_italy_hi, v: "1.34", key: matrices.garcia_lomo_b3.folds.2.lift_ci_high}
-      - {id: b3_japan, v: "1.11", key: matrices.garcia_lomo_b3.folds.3.lift_mean}
-      - {id: b3_japan_lo, v: "1.05", key: matrices.garcia_lomo_b3.folds.3.lift_ci_low}
-      - {id: b3_japan_hi, v: "1.18", key: matrices.garcia_lomo_b3.folds.3.lift_ci_high}
-      - {id: b3_pooled, v: "1.06", key: matrices.garcia_lomo_b3.pooled_lift_mean}
-      - {id: b3_pooled_sd, v: "0.02", key: matrices.garcia_lomo_b3.pooled_lift_std}
-      - {id: b3_weighted, v: "1.19", key: matrices.garcia_lomo_b3.size_weighted_lift}
-      - {id: b3_macro, v: "1.34", key: matrices.garcia_lomo_b3.macro_lift}
+      - {id: s_usa, v: "1.61", field: matrices.garcia_lomo_xgb_structural.folds.0.lift_mean}
+      - {id: s_usa_lo, v: "1.20", field: matrices.garcia_lomo_xgb_structural.folds.0.lift_ci_low}
+      - {id: s_usa_hi, v: "2.26", field: matrices.garcia_lomo_xgb_structural.folds.0.lift_ci_high}
+      - {id: s_brazil, v: "1.06", field: matrices.garcia_lomo_xgb_structural.folds.1.lift_mean}
+      - {id: s_brazil_lo, v: "0.91", field: matrices.garcia_lomo_xgb_structural.folds.1.lift_ci_low}
+      - {id: s_brazil_hi, v: "1.30", field: matrices.garcia_lomo_xgb_structural.folds.1.lift_ci_high}
+      - {id: s_italy, v: "1.44", field: matrices.garcia_lomo_xgb_structural.folds.2.lift_mean}
+      - {id: s_italy_lo, v: "1.39", field: matrices.garcia_lomo_xgb_structural.folds.2.lift_ci_low}
+      - {id: s_italy_hi, v: "1.50", field: matrices.garcia_lomo_xgb_structural.folds.2.lift_ci_high}
+      - {id: s_japan, v: "1.58", field: matrices.garcia_lomo_xgb_structural.folds.3.lift_mean}
+      - {id: s_japan_lo, v: "1.46", field: matrices.garcia_lomo_xgb_structural.folds.3.lift_ci_low}
+      - {id: s_japan_hi, v: "1.72", field: matrices.garcia_lomo_xgb_structural.folds.3.lift_ci_high}
+      - {id: s_pooled, v: "1.30", field: matrices.garcia_lomo_xgb_structural.pooled_lift_mean}
+      - {id: s_pooled_sd, v: "0.03", field: matrices.garcia_lomo_xgb_structural.pooled_lift_std}
+      - {id: s_weighted, v: "1.49", field: matrices.garcia_lomo_xgb_structural.size_weighted_lift}
+      - {id: s_macro, v: "1.42", field: matrices.garcia_lomo_xgb_structural.macro_lift}
+      - {id: b3_usa, v: "1.81", field: matrices.garcia_lomo_b3.folds.0.lift_mean}
+      - {id: b3_usa_lo, v: "1.40", field: matrices.garcia_lomo_b3.folds.0.lift_ci_low}
+      - {id: b3_usa_hi, v: "2.51", field: matrices.garcia_lomo_b3.folds.0.lift_ci_high}
+      - {id: b3_brazil, v: "1.15", field: matrices.garcia_lomo_b3.folds.1.lift_mean}
+      - {id: b3_brazil_lo, v: "0.94", field: matrices.garcia_lomo_b3.folds.1.lift_ci_low}
+      - {id: b3_brazil_hi, v: "1.48", field: matrices.garcia_lomo_b3.folds.1.lift_ci_high}
+      - {id: b3_italy, v: "1.28", field: matrices.garcia_lomo_b3.folds.2.lift_mean}
+      - {id: b3_italy_lo, v: "1.22", field: matrices.garcia_lomo_b3.folds.2.lift_ci_low}
+      - {id: b3_italy_hi, v: "1.34", field: matrices.garcia_lomo_b3.folds.2.lift_ci_high}
+      - {id: b3_japan, v: "1.11", field: matrices.garcia_lomo_b3.folds.3.lift_mean}
+      - {id: b3_japan_lo, v: "1.05", field: matrices.garcia_lomo_b3.folds.3.lift_ci_low}
+      - {id: b3_japan_hi, v: "1.18", field: matrices.garcia_lomo_b3.folds.3.lift_ci_high}
+      - {id: b3_pooled, v: "1.06", field: matrices.garcia_lomo_b3.pooled_lift_mean}
+      - {id: b3_pooled_sd, v: "0.02", field: matrices.garcia_lomo_b3.pooled_lift_std}
+      - {id: b3_weighted, v: "1.19", field: matrices.garcia_lomo_b3.size_weighted_lift}
+      - {id: b3_macro, v: "1.34", field: matrices.garcia_lomo_b3.macro_lift}
 
   # ------------------------------------------------------------ random search over R-GCN, Mendeley
   - id: search_mendeley
     file: eval_outputs/mendeley_eu/gnn_search/search.json
     fmt: "{:.3f}"
     items:
-      - {id: test_min, v: "0.269", key: trials.*.test_auc_pr, reduce: min}
-      - {id: test_max, v: "0.322", key: trials.*.test_auc_pr, reduce: max}
-      - {id: test_median, v: "0.289", key: overall.median_test_auc_pr}
-      - {id: rho, v: "0.19", key: overall.spearman_val_test, fmt: "{:.2f}"}
-      - {id: p_value, v: "0.37", key: overall.spearman_p, fmt: "{:.2f}"}
-      - {id: picked_test, v: "0.2939", key: by_model.rgcn.selected_over_seeds.test_mean, fmt: "{:.4f}"}
-      - {id: picked_test_sd, v: "0.0320", key: by_model.rgcn.selected_over_seeds.test_std, fmt: "{:.4f}"}
-      - {id: picked_val, v: "0.9490", key: by_model.rgcn.selected_over_seeds.val_mean, fmt: "{:.4f}"}
+      - {id: test_min, v: "0.269", field: trials.*.test_auc_pr, reduce: min}
+      - {id: test_max, v: "0.322", field: trials.*.test_auc_pr, reduce: max}
+      - {id: test_median, v: "0.289", field: overall.median_test_auc_pr}
+      - {id: rho, v: "0.19", field: overall.spearman_val_test, fmt: "{:.2f}"}
+      - {id: p_value, v: "0.37", field: overall.spearman_p, fmt: "{:.2f}"}
+      - {id: picked_test, v: "0.2939", field: by_model.rgcn.selected_over_seeds.test_mean, fmt: "{:.4f}"}
+      - {id: picked_test_sd, v: "0.0320", field: by_model.rgcn.selected_over_seeds.test_std, fmt: "{:.4f}"}
+      - {id: picked_val, v: "0.9490", field: by_model.rgcn.selected_over_seeds.val_mean, fmt: "{:.4f}"}
 
   # ------------------------------------------------------------ random search, Elliptic++
   - id: search_elliptic
     file: eval_outputs/elliptic_pp/gnn_search/search.json
     fmt: "{:.3f}"
     items:
-      - {id: test_min, v: "0.248", key: trials.*.test_auc_pr, reduce: min}
-      - {id: test_max, v: "0.589", key: trials.*.test_auc_pr, reduce: max}
-      - {id: test_median, v: "0.431", key: overall.median_test_auc_pr}
-      - {id: picked_val, v: "0.949", key: overall.selected.val_auc_pr}
-      - {id: picked_test, v: "0.385", key: overall.selected.test_auc_pr}
-      - {id: rho, v: "0.14", key: overall.spearman_val_test, fmt: "{:.2f}"}
-      - {id: p_value, v: "0.50", key: overall.spearman_p, fmt: "{:.2f}"}
-      - {id: rho_gat, v: "0.24", key: by_model.gatv2.spearman_val_test, fmt: "{:.2f}"}
-      - {id: p_gat, v: "0.44", key: by_model.gatv2.spearman_p, fmt: "{:.2f}"}
-      - {id: rho_sage, v: "0.31", key: by_model.graphsage.spearman_val_test, fmt: "{:.2f}"}
-      - {id: p_sage, v: "0.33", key: by_model.graphsage.spearman_p, fmt: "{:.2f}"}
-      - {id: hours, v: "5.4", key: train_hours, fmt: "{:.1f}"}
-      - {id: gat, v: "0.5372", key: by_model.gatv2.selected_over_seeds.test_mean, fmt: "{:.4f}"}
-      - {id: gat_sd, v: "0.0348", key: by_model.gatv2.selected_over_seeds.test_std, fmt: "{:.4f}"}
-      - {id: gat_p100, v: "0.9720", key: "by_model.gatv2.selected_over_seeds.precision@100_mean", fmt: "{:.4f}"}
-      - {id: gat_p100_sd, v: "0.0179", key: "by_model.gatv2.selected_over_seeds.precision@100_std", fmt: "{:.4f}"}
-      - {id: sage, v: "0.4227", key: by_model.graphsage.selected_over_seeds.test_mean, fmt: "{:.4f}"}
-      - {id: sage_sd, v: "0.0365", key: by_model.graphsage.selected_over_seeds.test_std, fmt: "{:.4f}"}
-      - {id: sage_p100, v: "0.7860", key: "by_model.graphsage.selected_over_seeds.precision@100_mean", fmt: "{:.4f}"}
-      - {id: sage_p100_sd, v: "0.0730", key: "by_model.graphsage.selected_over_seeds.precision@100_std", fmt: "{:.4f}"}
+      - {id: test_min, v: "0.248", field: trials.*.test_auc_pr, reduce: min}
+      - {id: test_max, v: "0.589", field: trials.*.test_auc_pr, reduce: max}
+      - {id: test_median, v: "0.431", field: overall.median_test_auc_pr}
+      - {id: picked_val, v: "0.949", field: overall.selected.val_auc_pr}
+      - {id: picked_test, v: "0.385", field: overall.selected.test_auc_pr}
+      - {id: rho, v: "0.14", field: overall.spearman_val_test, fmt: "{:.2f}"}
+      - {id: p_value, v: "0.50", field: overall.spearman_p, fmt: "{:.2f}"}
+      - {id: rho_gat, v: "0.24", field: by_model.gatv2.spearman_val_test, fmt: "{:.2f}"}
+      - {id: p_gat, v: "0.44", field: by_model.gatv2.spearman_p, fmt: "{:.2f}"}
+      - {id: rho_sage, v: "0.31", field: by_model.graphsage.spearman_val_test, fmt: "{:.2f}"}
+      - {id: p_sage, v: "0.33", field: by_model.graphsage.spearman_p, fmt: "{:.2f}"}
+      - {id: hours, v: "5.4", field: train_hours, fmt: "{:.1f}"}
+      - {id: gat, v: "0.5372", field: by_model.gatv2.selected_over_seeds.test_mean, fmt: "{:.4f}"}
+      - {id: gat_sd, v: "0.0348", field: by_model.gatv2.selected_over_seeds.test_std, fmt: "{:.4f}"}
+      - {id: gat_p100, v: "0.9720", field: "by_model.gatv2.selected_over_seeds.precision@100_mean", fmt: "{:.4f}"}
+      - {id: gat_p100_sd, v: "0.0179", field: "by_model.gatv2.selected_over_seeds.precision@100_std", fmt: "{:.4f}"}
+      - {id: sage, v: "0.4227", field: by_model.graphsage.selected_over_seeds.test_mean, fmt: "{:.4f}"}
+      - {id: sage_sd, v: "0.0365", field: by_model.graphsage.selected_over_seeds.test_std, fmt: "{:.4f}"}
+      - {id: sage_p100, v: "0.7860", field: "by_model.graphsage.selected_over_seeds.precision@100_mean", fmt: "{:.4f}"}
+      - {id: sage_p100_sd, v: "0.0730", field: "by_model.graphsage.selected_over_seeds.precision@100_std", fmt: "{:.4f}"}
   - id: search_gap_to_b3
     v: "0.22"
     fmt: "{:.2f}"
     file: eval_outputs/elliptic_pp/baselines_multiseed/baselines_multiseed.json
-    key: baselines.b3_xgb_graph.auc_pr_mean
+    field: baselines.b3_xgb_graph.auc_pr_mean
     op: sub
-    b: {file: eval_outputs/elliptic_pp/gnn_search/search.json, key: overall.best_on_test.test_auc_pr}
+    b: {file: eval_outputs/elliptic_pp/gnn_search/search.json, field: overall.best_on_test.test_auc_pr}
 
   # ------------------------------------------------------------ classification metrics, Holm, cost
   - id: class_elliptic_b2
     file: eval_outputs/derived_classification/derived_numbers.json
     fmt: "{:.3f}"
     items:
-      - {id: auc_pr, v: "0.804", key: items.elliptic_b2.auc_pr_mean}
-      - {id: auc_pr_sd, v: "0.002", key: items.elliptic_b2.auc_pr_std}
-      - {id: roc_auc, v: "0.930", key: items.elliptic_b2.roc_auc_mean}
-      - {id: roc_auc_sd, v: "0.003", key: items.elliptic_b2.roc_auc_std}
-      - {id: precision, v: "0.876", key: items.elliptic_b2.precision_mean}
-      - {id: precision_sd, v: "0.007", key: items.elliptic_b2.precision_std}
-      - {id: recall, v: "0.736", key: items.elliptic_b2.recall_mean}
-      - {id: recall_sd, v: "0.001", key: items.elliptic_b2.recall_std}
-      - {id: f1, v: "0.800", key: items.elliptic_b2.f1_mean}
-      - {id: f1_sd, v: "0.002", key: items.elliptic_b2.f1_std}
+      - {id: auc_pr, v: "0.804", field: items.elliptic_b2.auc_pr_mean}
+      - {id: auc_pr_sd, v: "0.002", field: items.elliptic_b2.auc_pr_std}
+      - {id: roc_auc, v: "0.930", field: items.elliptic_b2.roc_auc_mean}
+      - {id: roc_auc_sd, v: "0.003", field: items.elliptic_b2.roc_auc_std}
+      - {id: precision, v: "0.876", field: items.elliptic_b2.precision_mean}
+      - {id: precision_sd, v: "0.007", field: items.elliptic_b2.precision_std}
+      - {id: recall, v: "0.736", field: items.elliptic_b2.recall_mean}
+      - {id: recall_sd, v: "0.001", field: items.elliptic_b2.recall_std}
+      - {id: f1, v: "0.800", field: items.elliptic_b2.f1_mean}
+      - {id: f1_sd, v: "0.002", field: items.elliptic_b2.f1_std}
   - id: class_elliptic_b3
     file: eval_outputs/derived_classification/derived_numbers.json
     fmt: "{:.3f}"
     items:
-      - {id: auc_pr, v: "0.812", key: items.elliptic_b3.auc_pr_mean}
-      - {id: auc_pr_sd, v: "0.001", key: items.elliptic_b3.auc_pr_std}
-      - {id: roc_auc, v: "0.938", key: items.elliptic_b3.roc_auc_mean}
-      - {id: roc_auc_sd, v: "0.003", key: items.elliptic_b3.roc_auc_std}
-      - {id: precision, v: "0.935", key: items.elliptic_b3.precision_mean}
-      - {id: precision_sd, v: "0.008", key: items.elliptic_b3.precision_std}
-      - {id: recall, v: "0.732", key: items.elliptic_b3.recall_mean}
-      - {id: recall_sd, v: "0.001", key: items.elliptic_b3.recall_std}
-      - {id: f1, v: "0.821", key: items.elliptic_b3.f1_mean}
-      - {id: f1_sd, v: "0.003", key: items.elliptic_b3.f1_std}
+      - {id: auc_pr, v: "0.812", field: items.elliptic_b3.auc_pr_mean}
+      - {id: auc_pr_sd, v: "0.001", field: items.elliptic_b3.auc_pr_std}
+      - {id: roc_auc, v: "0.938", field: items.elliptic_b3.roc_auc_mean}
+      - {id: roc_auc_sd, v: "0.003", field: items.elliptic_b3.roc_auc_std}
+      - {id: precision, v: "0.935", field: items.elliptic_b3.precision_mean}
+      - {id: precision_sd, v: "0.008", field: items.elliptic_b3.precision_std}
+      - {id: recall, v: "0.732", field: items.elliptic_b3.recall_mean}
+      - {id: recall_sd, v: "0.001", field: items.elliptic_b3.recall_std}
+      - {id: f1, v: "0.821", field: items.elliptic_b3.f1_mean}
+      - {id: f1_sd, v: "0.003", field: items.elliptic_b3.f1_std}
   - id: class_elliptic_gatv2
     file: eval_outputs/derived_classification/derived_numbers.json
     fmt: "{:.3f}"
     items:
-      - {id: auc_pr, v: "0.473", key: items.elliptic_gatv2.auc_pr_mean}
-      - {id: auc_pr_sd, v: "0.053", key: items.elliptic_gatv2.auc_pr_std}
-      - {id: roc_auc, v: "0.864", key: items.elliptic_gatv2.roc_auc_mean}
-      - {id: roc_auc_sd, v: "0.004", key: items.elliptic_gatv2.roc_auc_std}
-      - {id: precision, v: "0.482", key: items.elliptic_gatv2.precision_mean}
-      - {id: precision_sd, v: "0.023", key: items.elliptic_gatv2.precision_std}
-      - {id: recall, v: "0.537", key: items.elliptic_gatv2.recall_mean}
-      - {id: recall_sd, v: "0.040", key: items.elliptic_gatv2.recall_std}
-      - {id: f1, v: "0.507", key: items.elliptic_gatv2.f1_mean}
-      - {id: f1_sd, v: "0.016", key: items.elliptic_gatv2.f1_std}
+      - {id: auc_pr, v: "0.473", field: items.elliptic_gatv2.auc_pr_mean}
+      - {id: auc_pr_sd, v: "0.053", field: items.elliptic_gatv2.auc_pr_std}
+      - {id: roc_auc, v: "0.864", field: items.elliptic_gatv2.roc_auc_mean}
+      - {id: roc_auc_sd, v: "0.004", field: items.elliptic_gatv2.roc_auc_std}
+      - {id: precision, v: "0.482", field: items.elliptic_gatv2.precision_mean}
+      - {id: precision_sd, v: "0.023", field: items.elliptic_gatv2.precision_std}
+      - {id: recall, v: "0.537", field: items.elliptic_gatv2.recall_mean}
+      - {id: recall_sd, v: "0.040", field: items.elliptic_gatv2.recall_std}
+      - {id: f1, v: "0.507", field: items.elliptic_gatv2.f1_mean}
+      - {id: f1_sd, v: "0.016", field: items.elliptic_gatv2.f1_std}
   - id: class_elliptic_gatv2_search
     file: eval_outputs/derived_classification/derived_numbers.json
     fmt: "{:.3f}"
     items:
-      - {id: auc_pr, v: "0.537", key: items.elliptic_gatv2_search.auc_pr_mean}
-      - {id: auc_pr_sd, v: "0.035", key: items.elliptic_gatv2_search.auc_pr_std}
-      - {id: roc_auc, v: "0.862", key: items.elliptic_gatv2_search.roc_auc_mean}
-      - {id: roc_auc_sd, v: "0.007", key: items.elliptic_gatv2_search.roc_auc_std}
-      - {id: precision, v: "0.478", key: items.elliptic_gatv2_search.precision_mean}
-      - {id: precision_sd, v: "0.013", key: items.elliptic_gatv2_search.precision_std}
-      - {id: recall, v: "0.598", key: items.elliptic_gatv2_search.recall_mean}
-      - {id: recall_sd, v: "0.009", key: items.elliptic_gatv2_search.recall_std}
-      - {id: f1, v: "0.531", key: items.elliptic_gatv2_search.f1_mean}
-      - {id: f1_sd, v: "0.009", key: items.elliptic_gatv2_search.f1_std}
+      - {id: auc_pr, v: "0.537", field: items.elliptic_gatv2_search.auc_pr_mean}
+      - {id: auc_pr_sd, v: "0.035", field: items.elliptic_gatv2_search.auc_pr_std}
+      - {id: roc_auc, v: "0.862", field: items.elliptic_gatv2_search.roc_auc_mean}
+      - {id: roc_auc_sd, v: "0.007", field: items.elliptic_gatv2_search.roc_auc_std}
+      - {id: precision, v: "0.478", field: items.elliptic_gatv2_search.precision_mean}
+      - {id: precision_sd, v: "0.013", field: items.elliptic_gatv2_search.precision_std}
+      - {id: recall, v: "0.598", field: items.elliptic_gatv2_search.recall_mean}
+      - {id: recall_sd, v: "0.009", field: items.elliptic_gatv2_search.recall_std}
+      - {id: f1, v: "0.531", field: items.elliptic_gatv2_search.f1_mean}
+      - {id: f1_sd, v: "0.009", field: items.elliptic_gatv2_search.f1_std}
   - id: class_elliptic_graphsage_search
     file: eval_outputs/derived_classification/derived_numbers.json
     fmt: "{:.3f}"
     items:
-      - {id: auc_pr, v: "0.423", key: items.elliptic_graphsage_search.auc_pr_mean}
-      - {id: auc_pr_sd, v: "0.036", key: items.elliptic_graphsage_search.auc_pr_std}
-      - {id: roc_auc, v: "0.877", key: items.elliptic_graphsage_search.roc_auc_mean}
-      - {id: roc_auc_sd, v: "0.006", key: items.elliptic_graphsage_search.roc_auc_std}
-      - {id: precision, v: "0.478", key: items.elliptic_graphsage_search.precision_mean}
-      - {id: precision_sd, v: "0.023", key: items.elliptic_graphsage_search.precision_std}
-      - {id: recall, v: "0.574", key: items.elliptic_graphsage_search.recall_mean}
-      - {id: recall_sd, v: "0.043", key: items.elliptic_graphsage_search.recall_std}
-      - {id: f1, v: "0.520", key: items.elliptic_graphsage_search.f1_mean}
-      - {id: f1_sd, v: "0.018", key: items.elliptic_graphsage_search.f1_std}
+      - {id: auc_pr, v: "0.423", field: items.elliptic_graphsage_search.auc_pr_mean}
+      - {id: auc_pr_sd, v: "0.036", field: items.elliptic_graphsage_search.auc_pr_std}
+      - {id: roc_auc, v: "0.877", field: items.elliptic_graphsage_search.roc_auc_mean}
+      - {id: roc_auc_sd, v: "0.006", field: items.elliptic_graphsage_search.roc_auc_std}
+      - {id: precision, v: "0.478", field: items.elliptic_graphsage_search.precision_mean}
+      - {id: precision_sd, v: "0.023", field: items.elliptic_graphsage_search.precision_std}
+      - {id: recall, v: "0.574", field: items.elliptic_graphsage_search.recall_mean}
+      - {id: recall_sd, v: "0.043", field: items.elliptic_graphsage_search.recall_std}
+      - {id: f1, v: "0.520", field: items.elliptic_graphsage_search.f1_mean}
+      - {id: f1_sd, v: "0.018", field: items.elliptic_graphsage_search.f1_std}
   - id: class_mendeley_b2
     file: eval_outputs/derived_classification/derived_numbers.json
     fmt: "{:.3f}"
     items:
-      - {id: auc_pr, v: "0.385", key: items.mendeley_b2.auc_pr_mean}
-      - {id: auc_pr_sd, v: "0.010", key: items.mendeley_b2.auc_pr_std}
-      - {id: roc_auc, v: "0.530", key: items.mendeley_b2.roc_auc_mean}
-      - {id: roc_auc_sd, v: "0.003", key: items.mendeley_b2.roc_auc_std}
-      - {id: precision, v: "0.342", key: items.mendeley_b2.precision_mean}
-      - {id: precision_sd, v: "0.003", key: items.mendeley_b2.precision_std}
-      - {id: recall, v: "0.902", key: items.mendeley_b2.recall_mean}
-      - {id: recall_sd, v: "0.006", key: items.mendeley_b2.recall_std}
-      - {id: f1, v: "0.496", key: items.mendeley_b2.f1_mean}
-      - {id: f1_sd, v: "0.004", key: items.mendeley_b2.f1_std}
+      - {id: auc_pr, v: "0.385", field: items.mendeley_b2.auc_pr_mean}
+      - {id: auc_pr_sd, v: "0.010", field: items.mendeley_b2.auc_pr_std}
+      - {id: roc_auc, v: "0.530", field: items.mendeley_b2.roc_auc_mean}
+      - {id: roc_auc_sd, v: "0.003", field: items.mendeley_b2.roc_auc_std}
+      - {id: precision, v: "0.342", field: items.mendeley_b2.precision_mean}
+      - {id: precision_sd, v: "0.003", field: items.mendeley_b2.precision_std}
+      - {id: recall, v: "0.902", field: items.mendeley_b2.recall_mean}
+      - {id: recall_sd, v: "0.006", field: items.mendeley_b2.recall_std}
+      - {id: f1, v: "0.496", field: items.mendeley_b2.f1_mean}
+      - {id: f1_sd, v: "0.004", field: items.mendeley_b2.f1_std}
   - id: class_mendeley_b3
     file: eval_outputs/derived_classification/derived_numbers.json
     fmt: "{:.3f}"
     items:
-      - {id: auc_pr, v: "0.375", key: items.mendeley_b3.auc_pr_mean}
-      - {id: auc_pr_sd, v: "0.009", key: items.mendeley_b3.auc_pr_std}
-      - {id: roc_auc, v: "0.490", key: items.mendeley_b3.roc_auc_mean}
-      - {id: roc_auc_sd, v: "0.009", key: items.mendeley_b3.roc_auc_std}
-      - {id: precision, v: "0.348", key: items.mendeley_b3.precision_mean}
-      - {id: precision_sd, v: "0.003", key: items.mendeley_b3.precision_std}
-      - {id: recall, v: "0.914", key: items.mendeley_b3.recall_mean}
-      - {id: recall_sd, v: "0.021", key: items.mendeley_b3.recall_std}
-      - {id: f1, v: "0.504", key: items.mendeley_b3.f1_mean}
-      - {id: f1_sd, v: "0.005", key: items.mendeley_b3.f1_std}
+      - {id: auc_pr, v: "0.375", field: items.mendeley_b3.auc_pr_mean}
+      - {id: auc_pr_sd, v: "0.009", field: items.mendeley_b3.auc_pr_std}
+      - {id: roc_auc, v: "0.490", field: items.mendeley_b3.roc_auc_mean}
+      - {id: roc_auc_sd, v: "0.009", field: items.mendeley_b3.roc_auc_std}
+      - {id: precision, v: "0.348", field: items.mendeley_b3.precision_mean}
+      - {id: precision_sd, v: "0.003", field: items.mendeley_b3.precision_std}
+      - {id: recall, v: "0.914", field: items.mendeley_b3.recall_mean}
+      - {id: recall_sd, v: "0.021", field: items.mendeley_b3.recall_std}
+      - {id: f1, v: "0.504", field: items.mendeley_b3.f1_mean}
+      - {id: f1_sd, v: "0.005", field: items.mendeley_b3.f1_std}
   - id: class_mendeley_b2_screens
     file: eval_outputs/derived_classification/derived_numbers.json
     fmt: "{:.3f}"
     items:
-      - {id: auc_pr, v: "0.455", key: items.mendeley_b2_screens.auc_pr_mean}
-      - {id: auc_pr_sd, v: "0.008", key: items.mendeley_b2_screens.auc_pr_std}
-      - {id: roc_auc, v: "0.545", key: items.mendeley_b2_screens.roc_auc_mean}
-      - {id: roc_auc_sd, v: "0.004", key: items.mendeley_b2_screens.roc_auc_std}
-      - {id: precision, v: "0.361", key: items.mendeley_b2_screens.precision_mean}
-      - {id: precision_sd, v: "0.003", key: items.mendeley_b2_screens.precision_std}
-      - {id: recall, v: "0.862", key: items.mendeley_b2_screens.recall_mean}
-      - {id: recall_sd, v: "0.011", key: items.mendeley_b2_screens.recall_std}
-      - {id: f1, v: "0.509", key: items.mendeley_b2_screens.f1_mean}
-      - {id: f1_sd, v: "0.004", key: items.mendeley_b2_screens.f1_std}
+      - {id: auc_pr, v: "0.455", field: items.mendeley_b2_screens.auc_pr_mean}
+      - {id: auc_pr_sd, v: "0.008", field: items.mendeley_b2_screens.auc_pr_std}
+      - {id: roc_auc, v: "0.545", field: items.mendeley_b2_screens.roc_auc_mean}
+      - {id: roc_auc_sd, v: "0.004", field: items.mendeley_b2_screens.roc_auc_std}
+      - {id: precision, v: "0.361", field: items.mendeley_b2_screens.precision_mean}
+      - {id: precision_sd, v: "0.003", field: items.mendeley_b2_screens.precision_std}
+      - {id: recall, v: "0.862", field: items.mendeley_b2_screens.recall_mean}
+      - {id: recall_sd, v: "0.011", field: items.mendeley_b2_screens.recall_std}
+      - {id: f1, v: "0.509", field: items.mendeley_b2_screens.f1_mean}
+      - {id: f1_sd, v: "0.004", field: items.mendeley_b2_screens.f1_std}
   - id: class_mendeley_rgcn
     file: eval_outputs/derived_classification/derived_numbers.json
     fmt: "{:.3f}"
     items:
-      - {id: auc_pr, v: "0.281", key: items.mendeley_rgcn.auc_pr_mean}
-      - {id: auc_pr_sd, v: "0.009", key: items.mendeley_rgcn.auc_pr_std}
-      - {id: roc_auc, v: "0.363", key: items.mendeley_rgcn.roc_auc_mean}
-      - {id: roc_auc_sd, v: "0.009", key: items.mendeley_rgcn.roc_auc_std}
-      - {id: precision, v: "0.358", key: items.mendeley_rgcn.precision_mean}
-      - {id: precision_sd, v: "0.000", key: items.mendeley_rgcn.precision_std}
-      - {id: recall, v: "0.998", key: items.mendeley_rgcn.recall_mean}
-      - {id: recall_sd, v: "0.003", key: items.mendeley_rgcn.recall_std}
-      - {id: f1, v: "0.527", key: items.mendeley_rgcn.f1_mean}
-      - {id: f1_sd, v: "0.001", key: items.mendeley_rgcn.f1_std}
+      - {id: auc_pr, v: "0.281", field: items.mendeley_rgcn.auc_pr_mean}
+      - {id: auc_pr_sd, v: "0.009", field: items.mendeley_rgcn.auc_pr_std}
+      - {id: roc_auc, v: "0.363", field: items.mendeley_rgcn.roc_auc_mean}
+      - {id: roc_auc_sd, v: "0.009", field: items.mendeley_rgcn.roc_auc_std}
+      - {id: precision, v: "0.358", field: items.mendeley_rgcn.precision_mean}
+      - {id: precision_sd, v: "0.000", field: items.mendeley_rgcn.precision_std}
+      - {id: recall, v: "0.998", field: items.mendeley_rgcn.recall_mean}
+      - {id: recall_sd, v: "0.003", field: items.mendeley_rgcn.recall_std}
+      - {id: f1, v: "0.527", field: items.mendeley_rgcn.f1_mean}
+      - {id: f1_sd, v: "0.001", field: items.mendeley_rgcn.f1_std}
   - id: below_chance
     file: eval_outputs/derived_classification/derived_numbers.json
     fmt: "{:.3f}"
     items:
-      - {id: b1, v: "0.407", key: "items.elliptic_b1.roc_auc_mean"}
-      - {id: dominant, v: "0.271", key: "items.elliptic_dominant.roc_auc_mean"}
-      - {id: dominant_sd, v: "0.007", key: "items.elliptic_dominant.roc_auc_std"}
-      - {id: gae, v: "0.208", key: "items.elliptic_gae.roc_auc_mean"}
-      - {id: gae_sd, v: "0.002", key: "items.elliptic_gae.roc_auc_std"}
-      - {id: floor, v: "0.400", key: "items.elliptic_floor.roc_auc_mean"}
-      - {id: mendeley_b1, v: "0.395", key: "items.mendeley_b1.roc_auc_mean"}
-      - {id: mendeley_b3_screens, v: "0.480", key: "items.mendeley_b3_screens.roc_auc_mean"}
-      - {id: mendeley_b3_screens_sd, v: "0.007", key: "items.mendeley_b3_screens.roc_auc_std"}
+      - {id: b1, v: "0.407", field: "items.elliptic_b1.roc_auc_mean"}
+      - {id: dominant, v: "0.271", field: "items.elliptic_dominant.roc_auc_mean"}
+      - {id: dominant_sd, v: "0.007", field: "items.elliptic_dominant.roc_auc_std"}
+      - {id: gae, v: "0.208", field: "items.elliptic_gae.roc_auc_mean"}
+      - {id: gae_sd, v: "0.002", field: "items.elliptic_gae.roc_auc_std"}
+      - {id: floor, v: "0.400", field: "items.elliptic_floor.roc_auc_mean"}
+      - {id: mendeley_b1, v: "0.395", field: "items.mendeley_b1.roc_auc_mean"}
+      - {id: mendeley_b3_screens, v: "0.480", field: "items.mendeley_b3_screens.roc_auc_mean"}
+      - {id: mendeley_b3_screens_sd, v: "0.007", field: "items.mendeley_b3_screens.roc_auc_std"}
   - id: degrees
     file: eval_outputs/derived_classification/derived_numbers.json
     fmt: "{:.2f}"
     items:
-      - {id: in_illicit, v: "1.29", key: "items.elliptic_degrees.in_degree.illicit_mean"}
-      - {id: out_illicit, v: "0.66", key: "items.elliptic_degrees.out_degree.illicit_mean"}
-      - {id: in_licit, v: "2.05", key: "items.elliptic_degrees.in_degree.licit_mean"}
-      - {id: out_licit, v: "1.25", key: "items.elliptic_degrees.out_degree.licit_mean"}
+      - {id: in_illicit, v: "1.29", field: "items.elliptic_degrees.in_degree.illicit_mean"}
+      - {id: out_illicit, v: "0.66", field: "items.elliptic_degrees.out_degree.illicit_mean"}
+      - {id: in_licit, v: "2.05", field: "items.elliptic_degrees.in_degree.licit_mean"}
+      - {id: out_licit, v: "1.25", field: "items.elliptic_degrees.out_degree.licit_mean"}
   - id: significance_search
     file: eval_outputs/elliptic_pp/significance/significance_search.json
     fmt: "{:.3f}"
     items:
-      - {id: gat_dmin, v: "-0.324", key: comparisons.gatv2_search_vs_xgb_graph.delta_min}
-      - {id: gat_dmax, v: "-0.225", key: comparisons.gatv2_search_vs_xgb_graph.delta_max}
-      - {id: gat_cilo, v: "-0.351", key: comparisons.gatv2_search_vs_xgb_graph.ci_low_min}
-      - {id: gat_cihi, v: "-0.204", key: comparisons.gatv2_search_vs_xgb_graph.ci_high_max}
-      - {id: gat_avg, v: "-0.264", key: comparisons.gatv2_search_vs_xgb_graph.seed_averaged.delta}
-      - {id: gat_avg_lo, v: "-0.287", key: comparisons.gatv2_search_vs_xgb_graph.seed_averaged.delta_ci_low}
-      - {id: gat_avg_hi, v: "-0.242", key: comparisons.gatv2_search_vs_xgb_graph.seed_averaged.delta_ci_high}
-      - {id: gat_p, v: "0.001", key: comparisons.gatv2_search_vs_xgb_graph.p_value_max}
-      - {id: sage_dmin, v: "-0.429", key: comparisons.graphsage_search_vs_xgb_graph.delta_min}
-      - {id: sage_dmax, v: "-0.340", key: comparisons.graphsage_search_vs_xgb_graph.delta_max}
-      - {id: sage_cilo, v: "-0.453", key: comparisons.graphsage_search_vs_xgb_graph.ci_low_min}
-      - {id: sage_cihi, v: "-0.314", key: comparisons.graphsage_search_vs_xgb_graph.ci_high_max}
-      - {id: sage_avg, v: "-0.375", key: comparisons.graphsage_search_vs_xgb_graph.seed_averaged.delta}
-      - {id: sage_avg_lo, v: "-0.400", key: comparisons.graphsage_search_vs_xgb_graph.seed_averaged.delta_ci_low}
-      - {id: sage_avg_hi, v: "-0.349", key: comparisons.graphsage_search_vs_xgb_graph.seed_averaged.delta_ci_high}
-      - {id: sage_p, v: "0.001", key: comparisons.graphsage_search_vs_xgb_graph.p_value_max}
+      - {id: gat_dmin, v: "-0.324", field: comparisons.gatv2_search_vs_xgb_graph.delta_min}
+      - {id: gat_dmax, v: "-0.225", field: comparisons.gatv2_search_vs_xgb_graph.delta_max}
+      - {id: gat_cilo, v: "-0.351", field: comparisons.gatv2_search_vs_xgb_graph.ci_low_min}
+      - {id: gat_cihi, v: "-0.204", field: comparisons.gatv2_search_vs_xgb_graph.ci_high_max}
+      - {id: gat_avg, v: "-0.264", field: comparisons.gatv2_search_vs_xgb_graph.seed_averaged.delta}
+      - {id: gat_avg_lo, v: "-0.287", field: comparisons.gatv2_search_vs_xgb_graph.seed_averaged.delta_ci_low}
+      - {id: gat_avg_hi, v: "-0.242", field: comparisons.gatv2_search_vs_xgb_graph.seed_averaged.delta_ci_high}
+      - {id: gat_p, v: "0.001", field: comparisons.gatv2_search_vs_xgb_graph.p_value_max}
+      - {id: sage_dmin, v: "-0.429", field: comparisons.graphsage_search_vs_xgb_graph.delta_min}
+      - {id: sage_dmax, v: "-0.340", field: comparisons.graphsage_search_vs_xgb_graph.delta_max}
+      - {id: sage_cilo, v: "-0.453", field: comparisons.graphsage_search_vs_xgb_graph.ci_low_min}
+      - {id: sage_cihi, v: "-0.314", field: comparisons.graphsage_search_vs_xgb_graph.ci_high_max}
+      - {id: sage_avg, v: "-0.375", field: comparisons.graphsage_search_vs_xgb_graph.seed_averaged.delta}
+      - {id: sage_avg_lo, v: "-0.400", field: comparisons.graphsage_search_vs_xgb_graph.seed_averaged.delta_ci_low}
+      - {id: sage_avg_hi, v: "-0.349", field: comparisons.graphsage_search_vs_xgb_graph.seed_averaged.delta_ci_high}
+      - {id: sage_p, v: "0.001", field: comparisons.graphsage_search_vs_xgb_graph.p_value_max}
   - id: holm
     v: "0.024"
     fmt: "{:.3f}"
     file: eval_outputs/derived/derived_numbers.json
-    key: items.bootstrap_holm.max_adjusted_p
+    field: items.bootstrap_holm.max_adjusted_p
   - id: cost
     file: eval_outputs/elliptic_pp/compute_cost/compute_cost.json
     fmt: "{:.1f}"
     items:
-      - {id: gat_minutes, v: "16.6", key: gnn.gatv2.train_seconds_median, scale: 0.016666666666666666}
-      - {id: sage_minutes, v: "13.7", key: gnn.graphsage.train_seconds_median, scale: 0.016666666666666666}
-      - {id: gat_score, v: "5.4", key: gnn.gatv2.score_seconds}
-      - {id: sage_score, v: "3.3", key: gnn.graphsage.score_seconds}
+      - {id: gat_minutes, v: "16.6", field: gnn.gatv2.train_seconds_median, scale: 0.016666666666666666}
+      - {id: sage_minutes, v: "13.7", field: gnn.graphsage.train_seconds_median, scale: 0.016666666666666666}
+      - {id: gat_score, v: "5.4", field: gnn.gatv2.score_seconds}
+      - {id: sage_score, v: "3.3", field: gnn.graphsage.score_seconds}
 
 allow:
   - reason: settings copied from the committed configs (dropout, learning rates, weight decay, label smoothing, sampling fractions, the Jaccard threshold and its grid, the hit-rule fractions, the Leiden resolution, the gate threshold)

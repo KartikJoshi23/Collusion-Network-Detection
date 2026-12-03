@@ -2,13 +2,13 @@
 
 Reads ``paper/ojcs/numbers_manifest.yaml``. The manifest names the files it
 covers (``tex``: the article and its supplement, read as one text). Each entry
-names the printed value, the artifact file (JSON, under the repository root), a
-key path into it and the format used to print it. The checker recomputes the
+names the printed value, the artifact file (JSON, under the repository root), the
+field in it (a dot path) and the format used to print it. The checker recomputes the
 printed string from the artifact and confirms that the string appears in the
 text. It then lists every decimal number in the text that no entry and no
 allowlist item explains.
 
-Key paths are dot-separated. ``*`` matches every key of a mapping or every
+Dots separate the levels of a path. ``*`` matches every value of a mapping or every
 item of a list, and ``reduce`` (min, max, mean, sum, count) folds the matches
 to one value. ``op`` combines the value with a second source ``b`` (sub, div,
 add). ``scale`` multiplies the result (for example 100 for a percentage).
@@ -69,11 +69,11 @@ def value_of(source: dict[str, Any], cache: dict[str, Any]) -> float:
     path = source["file"]
     if path not in cache:
         cache[path] = json.loads((REPO / path).read_text(encoding="utf-8"))
-    values = resolve(cache[path], str(source["key"]))
+    values = resolve(cache[path], str(source["field"]))
     if "reduce" in source:
         return float(REDUCERS[source["reduce"]](values))
     if len(values) != 1:
-        raise ValueError(f"{source['key']} matched {len(values)} values; add a reduce")
+        raise ValueError(f"{source['field']} matched {len(values)} values; add a reduce")
     return float(values[0])
 
 
@@ -109,7 +109,7 @@ def manuscript_body(tex: str) -> str:
 
 def expand(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Groups share ``file`` (and optionally fmt, reduce, scale) across
-    ``items``; each item carries its own id, printed value and key."""
+    ``items``; each item carries its own id, printed value and field."""
     out: list[dict[str, Any]] = []
     for entry in entries:
         if "items" not in entry:

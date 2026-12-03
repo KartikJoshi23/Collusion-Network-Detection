@@ -60,8 +60,8 @@ BASE = {
             "id": "trees",
             "file": "art.json",
             "items": [
-                {"id": "mean", "v": "0.8123", "key": "b3.mean"},
-                {"id": "sd", "v": "0.0012", "key": "b3.std"},
+                {"id": "mean", "v": "0.8123", "field": "b3.mean"},
+                {"id": "sd", "v": "0.0012", "field": "b3.std"},
             ],
         },
         {
@@ -69,9 +69,9 @@ BASE = {
             "file": "art.json",
             "fmt": "{:.3f}",
             "items": [
-                {"id": "avg", "v": "-0.301", "key": "delta.avg"},
-                {"id": "lo", "v": "-0.324", "key": "delta.lo"},
-                {"id": "hi", "v": "-0.276", "key": "delta.hi"},
+                {"id": "avg", "v": "-0.301", "field": "delta.avg"},
+                {"id": "lo", "v": "-0.324", "field": "delta.lo"},
+                {"id": "hi", "v": "-0.276", "field": "delta.hi"},
             ],
         },
         {
@@ -79,11 +79,11 @@ BASE = {
             "file": "art.json",
             "fmt": "{:.2f}",
             "items": [
-                {"id": "min", "v": "0.65", "key": "overlap.*", "reduce": "min"},
-                {"id": "max", "v": "0.88", "key": "overlap.*", "reduce": "max"},
+                {"id": "min", "v": "0.65", "field": "overlap.*", "reduce": "min"},
+                {"id": "max", "v": "0.88", "field": "overlap.*", "reduce": "max"},
             ],
         },
-        {"id": "fm", "v": "0.000", "fmt": "{:.3f}", "file": "art.json", "key": "fminus"},
+        {"id": "fm", "v": "0.000", "fmt": "{:.3f}", "file": "art.json", "field": "fminus"},
     ],
     "allow": [{"reason": "dataset facts", "values": ["11.3", "81.8"]}],
 }
@@ -114,7 +114,7 @@ def test_two_files_are_read_as_one_text(tmp_path, monkeypatch) -> None:
                     "v": "0.70",
                     "fmt": "{:.2f}",
                     "file": "art.json",
-                    "key": "overlap.a|c",
+                    "field": "overlap.a|c",
                 },
             ],
         },
