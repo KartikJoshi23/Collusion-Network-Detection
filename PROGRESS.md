@@ -234,6 +234,17 @@ still public 2026-07-15 — anonymous clone succeeded).
 
 ## Completed
 <!-- - YYYY-MM-DD · item · commit ref · [machine tag: master | laptop-B | ...] -->
+- 2026-12-14 · **READY TO SUBMIT: NO PLACEHOLDER OF THE TEMPLATE PRINTS.** The authors want
+  to submit now. The article no longer prints the placeholders of IEEE's class: the logo text
+  at the top of the first page and of every odd page, the line of dates ("Received XX Month,
+  XXXX"), the dummy DOI, and the empty "VOLUME ," in every footer. IEEE adds these at
+  publication. The preamble overrides the class, which stays unmodified, and the unused macro
+  for text in red is gone. Figure 3 and Table 6 each move up one page, onto the page that
+  first cites them, and the free part of the last column grows from 0.19 to 0.23. The
+  article keeps 12 pages, and the supplement is unchanged. The cover letter, kept outside
+  the repository, now has a date and no text in red. `verify_numbers --strict`,
+  `ojcs_crossrefs.py`, and the hygiene tests are clean, and the source zip compiles to the
+  same text · 3465915 · [revision laptop, i5-11300H]
 - 2026-12-14 · **THE ACKNOWLEDGMENT IS COMPLETE.** The line of R. Garg reads "supervised the
   work and reviewed the manuscript", the wording that the user approved. No text in red
   remains in the article or the supplement; a scan of both PDFs for red text finds none. The
@@ -1839,8 +1850,9 @@ still public 2026-07-15 — anonymous clone succeeded).
    is on the remote as a tag or as an ancestor of `main` — that is the "secured"
    the user's approval was conditioned on.
 
-0. **[authors] READ THE FINAL VERSION AND SUBMIT THE ARTICLE.** The article and its
-   supplement are complete, and no text in red remains. The authors read the Acknowledgment
+0. **[authors] READ THE FINAL VERSION AND SUBMIT THE ARTICLE.** The article, its
+   supplement, and the cover letter are complete: no text in red remains, and no placeholder
+   of IEEE's template prints. The authors read the Acknowledgment
    once: it states their contributions and their use of AI tools. All five authors have
    supplied an ORCID iD, which goes into the IEEE Author Portal and not into the manuscript.
    Four files go to the journal: the article, the supplement, the cover letter, and
