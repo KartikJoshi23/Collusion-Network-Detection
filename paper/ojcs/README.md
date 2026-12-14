@@ -46,11 +46,10 @@ The first check needs the result files in `eval_outputs/`, which git does not ca
 
 ## Before submission
 
-Text in red marks what only the authors can supply: the contribution of R. Garg in the
-Acknowledgment. The authors should also read the statement on the use of AI tools once.
-Each author also needs an ORCID iD. It is entered in the IEEE Author Portal and does not
-appear in the manuscript. The biographies and photos are added after acceptance and must fit
-into the 12 pages.
+No text in red remains. The authors should read the Acknowledgment once: it states their
+contributions and their use of AI tools. Each author also needs an ORCID iD. It is entered in
+the IEEE Author Portal and does not appear in the manuscript. The biographies and photos are
+added after acceptance and must fit into the 12 pages.
 
 Four files go to the journal: the article, the supplement, the cover letter, and
 `Report.pdf` from the top folder of this repository. The last one is the course project
