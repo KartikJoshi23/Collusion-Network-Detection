@@ -234,6 +234,11 @@ still public 2026-07-15 — anonymous clone succeeded).
 
 ## Completed
 <!-- - YYYY-MM-DD · item · commit ref · [machine tag: master | laptop-B | ...] -->
+- 2026-12-14 · **THE ACKNOWLEDGMENT IS COMPLETE.** The line of R. Garg reads "supervised the
+  work and reviewed the manuscript", the wording that the user approved. No text in red
+  remains in the article or the supplement; a scan of both PDFs for red text finds none. The
+  article keeps 12 pages, with about a fifth of its last column free for the biographies.
+  `verify_numbers --strict` and `ojcs_crossrefs.py` are clean · 52fe3ae · [revision laptop, i5-11300H]
 - 2026-12-14 · **AUTHOR CONTRIBUTIONS AS THE AUTHORS GAVE THEM.** The draft from the commit
   record is replaced by the roles that the user gave: K. Joshi led the project as lead
   developer and solution architect, ran the experiments of the revision, and prepared the
@@ -1834,21 +1839,20 @@ still public 2026-07-15 — anonymous clone succeeded).
    is on the remote as a tag or as an ancestor of `main` — that is the "secured"
    the user's approval was conditioned on.
 
-0. **[authors] SUPPLY THE MISSING CONTENT AND SUBMIT THE ARTICLE.** The article and its
-   supplement are complete except for the text in red: the contribution of R. Garg in the
-   Acknowledgment. The authors also read the statement on the use of AI tools once. All five
-   authors have supplied an ORCID iD, which goes into the IEEE Author Portal
-   and not into the manuscript. Four files
-   go to the journal: the article, the supplement, the cover letter, and `Report.pdf` as
-   the copy of earlier work that the Computer Society asks for. Build and checks:
+0. **[authors] READ THE FINAL VERSION AND SUBMIT THE ARTICLE.** The article and its
+   supplement are complete, and no text in red remains. The authors read the Acknowledgment
+   once: it states their contributions and their use of AI tools. All five authors have
+   supplied an ORCID iD, which goes into the IEEE Author Portal and not into the manuscript.
+   Four files go to the journal: the article, the supplement, the cover letter, and
+   `Report.pdf` as the copy of earlier work that the Computer Society asks for. Build and checks:
    [`paper/ojcs/README.md`](paper/ojcs/README.md).
    - **Facts behind the Acknowledgment** (written 2026-12-14). Commits that name an
      assistant, over all branches on that day (`git log --all --format=%B`): Claude Fable 5
      in 131 (2026-07-15 to 07-27), Claude Opus 4.8 in 12 (07-24 to 07-25), Claude Opus 5
      in 34 (07-25 to 09-21), Claude Opus 5.5 in 92 and counting (from 11-14). Commit 09c027b
      (2026-08-17), the first full draft of the paper, names Claude Opus 5. The contributions
-     of K. Joshi, G. Singh, P. Kukreja and S. Alex are the roles that the user gave on
-     2026-12-14.
+     are the roles that the user gave on 2026-12-14; the line of R. Garg is the wording that
+     the user approved.
    - **The audit of 2026-12-03 is finished** (see Completed). PDFs built before commit
      ff2da0d hold wrong values and must not be submitted.
    - **Two decisions for the authors.** (a) Three notebooks showed 13 rows of raw data on
