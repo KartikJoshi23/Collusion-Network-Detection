@@ -71,8 +71,7 @@ Prem Kukreja\authorrefmark{1}, Gagandeep Singh\authorrefmark{1},\\
 and Samuel Alex\authorrefmark{1}}
 \affil{SP Jain School of Global Management, Dubai, United Arab Emirates}
 \corresp{Corresponding author: Rachit Garg (email: rachit.garg@spjain.org).}
-\authornote{\AUTHORS{Authors to state the funding, or that the work received no
-external funding.}}
+\authornote{This work received no external funding.}
 
 \begin{abstract}
 Money laundering and bid rigging are studied separately, yet both are collusive
@@ -952,15 +951,24 @@ procurement to financial data rests on one seed. Its wallet features and its AML
 reach into the test period. It also measures validation under label noise on the flipped labels.
 
 \section*{ACKNOWLEDGMENT}
-\AUTHORS{Draft for the authors to confirm or correct before submission.} The authors used AI
-assistants in this work. Anthropic's Claude models (Claude Fable 5, Claude Opus 4.8, Claude Opus 5, and
-Claude Opus 5.5), used through Claude Code, gave substantial help with the software, the experiments, and the
-scripts behind the figures and tables. The repository history marks each assisted change. Claude Opus 5 generated
-the first full draft of the manuscript. Claude Opus 5.5 drafted the text of all sections of this version and checked
-the references against their sources. The authors reviewed every section and take full responsibility for the
-content. The assistant of Section~\ref{sec:evidence} is part of the system under study and was not used to write this
-article. \AUTHORS{Authors to add any
-thanks, or delete this marker.}
+\textit{Author contributions.} \AUTHORS{Draft from the repository history. Each author to confirm
+or correct it, and to fill in the three gaps.} R.~Garg \AUTHORS{contribution}. K.~Joshi led the
+development, built the data pipeline and the console, ran the experiments of the revision, and prepared
+the manuscript. G.~Singh developed the graph features, the baselines, the graph neural networks, the
+unsupervised detectors, the explanations, the evaluation code, and the injection experiments. G.~Singh also
+wrote the model card and the datasheets. P.~Kukreja \AUTHORS{contribution}. S.~Alex
+\AUTHORS{contribution}.
+
+\textit{Use of AI tools.} The authors used four of Anthropic's Claude models through Claude Code, a
+coding tool. Most commits in the repository history name the model that assisted them. In July 2026,
+Claude Fable 5 helped write the software: data adapters, features, models, training and evaluation code,
+tests, the console, and the language-model assistant. Claude Opus 4.8 and Claude Opus 5 revised the console.
+In August 2026, Claude Opus 5 generated the first full draft of this manuscript. In November and December
+2026, Claude Opus 5.5 implemented the experiments and corrections of the revision. It also drafted the text of
+all sections of the article and the supplement. It wrote the scripts that draw the figures from the stored
+results, checked every reference against its source, and formatted the article for this journal. The authors
+reviewed every section and take full responsibility for the content. The assistant of
+Section~\ref{sec:evidence} is part of the system under study and was not used to write this article.
 
 \input{references_ojcs}
 
