@@ -234,6 +234,18 @@ still public 2026-07-15 — anonymous clone succeeded).
 
 ## Completed
 <!-- - YYYY-MM-DD · item · commit ref · [machine tag: master | laptop-B | ...] -->
+- 2026-12-14 · **FUNDING, USE OF AI TOOLS, AND A DRAFT OF THE CONTRIBUTIONS.** At the
+  authors' request, the first-page note now says that the work received no external funding.
+  The Acknowledgment names the four Claude models and what each did, from the commits that
+  name them: Claude Fable 5 helped write the software in July 2026, Claude Opus 4.8 and Claude
+  Opus 5 revised the console, Claude Opus 5 generated the first draft in August, and Claude
+  Opus 5.5 did the revision, the text, the figure scripts, the reference check and the
+  layout. It also drafts the contributions of K. Joshi and G. Singh from their commits; those
+  of R. Garg, P. Kukreja and S. Alex stay in red. All five ORCID iDs are now known and are
+  kept in the submission workbook outside the repository. The article keeps 12 pages, but
+  the free part of its last column fell from 0.39 to 0.17, so the biographies of the final
+  version need a larger cut. `verify_numbers --strict` and `ojcs_crossrefs.py` are clean ·
+  484feda · [revision laptop, i5-11300H]
 - 2026-12-03 · **CLEAN-UP, AND A FALSE ALARM OF THE SECRET SCANNER.**
   *Removed because nothing uses them:* `reference/` (source of the chatbot that was ported to
   `backend/copilot/`), `docs/frontend_overhaul.md` and `docs/presentation_scripts_brief.md`
@@ -1816,18 +1828,22 @@ still public 2026-07-15 — anonymous clone succeeded).
    the user's approval was conditioned on.
 
 0. **[authors] SUPPLY THE MISSING CONTENT AND SUBMIT THE ARTICLE.** The article and its
-   supplement are complete except for the text in red: the funding statement, the final
-   wording on the use of AI tools, and any thanks. Each author needs an ORCID iD, which goes
-   into the IEEE Author Portal and not into the manuscript. Four of the five authors have
-   supplied theirs; the one of the corresponding author is missing. Four files
+   supplement are complete except for the text in red: the contributions of R. Garg,
+   P. Kukreja, and S. Alex in the Acknowledgment. The authors also confirm the two
+   contributions drafted from the repository history and the statement on the use of AI
+   tools. All five authors have supplied an ORCID iD, which goes into the IEEE Author Portal
+   and not into the manuscript. Four files
    go to the journal: the article, the supplement, the cover letter, and `Report.pdf` as
    the copy of earlier work that the Computer Society asks for. Build and checks:
    [`paper/ojcs/README.md`](paper/ojcs/README.md).
-   - **Facts for the statement on AI tools.** Commits that name an assistant, over all
-     branches on 2026-12-03 (`git log --all --format=%B`): Claude Fable 5 in 131, Claude
-     Opus 5 in 34, Claude Opus 4.8 in 12, Claude Opus 5.5 in 86 and counting. Commit
-     09c027b (2026-08-17), the first full draft of the paper, names Claude Opus 5. All
-     work since November 2026, the present article included, names Claude Opus 5.5.
+   - **Facts behind the Acknowledgment** (written 2026-12-14). Commits that name an
+     assistant, over all branches on that day (`git log --all --format=%B`): Claude Fable 5
+     in 131 (2026-07-15 to 07-27), Claude Opus 4.8 in 12 (07-24 to 07-25), Claude Opus 5
+     in 34 (07-25 to 09-21), Claude Opus 5.5 in 92 and counting (from 11-14). Commit 09c027b
+     (2026-08-17), the first full draft of the paper, names Claude Opus 5. The drafted
+     contributions rest on the commit authors: the commits of laptop B are Gagandeep
+     Singh's. The work of laptops C and D was committed under a login that names no author,
+     so it is not attributed until the authors say whose it was.
    - **The audit of 2026-12-03 is finished** (see Completed). PDFs built before commit
      ff2da0d hold wrong values and must not be submitted.
    - **Two decisions for the authors.** (a) Three notebooks showed 13 rows of raw data on
