@@ -234,6 +234,13 @@ still public 2026-07-15 — anonymous clone succeeded).
 
 ## Completed
 <!-- - YYYY-MM-DD · item · commit ref · [machine tag: master | laptop-B | ...] -->
+- 2026-12-14 · **AUTHOR CONTRIBUTIONS AS THE AUTHORS GAVE THEM.** The draft from the commit
+  record is replaced by the roles that the user gave: K. Joshi led the project as lead
+  developer and solution architect, ran the experiments of the revision, and prepared the
+  manuscript; G. Singh handled the data; P. Kukreja helped develop the software and the
+  console; S. Alex reviewed the literature and tested the system. The line of R. Garg stays
+  in red. The article keeps 12 pages, with about a fifth of its last column free.
+  `verify_numbers --strict` and `ojcs_crossrefs.py` are clean · ea198b5 · [revision laptop, i5-11300H]
 - 2026-12-14 · **FUNDING, USE OF AI TOOLS, AND A DRAFT OF THE CONTRIBUTIONS.** At the
   authors' request, the first-page note now says that the work received no external funding.
   The Acknowledgment names the four Claude models and what each did, from the commits that
@@ -1828,10 +1835,9 @@ still public 2026-07-15 — anonymous clone succeeded).
    the user's approval was conditioned on.
 
 0. **[authors] SUPPLY THE MISSING CONTENT AND SUBMIT THE ARTICLE.** The article and its
-   supplement are complete except for the text in red: the contributions of R. Garg,
-   P. Kukreja, and S. Alex in the Acknowledgment. The authors also confirm the two
-   contributions drafted from the repository history and the statement on the use of AI
-   tools. All five authors have supplied an ORCID iD, which goes into the IEEE Author Portal
+   supplement are complete except for the text in red: the contribution of R. Garg in the
+   Acknowledgment. The authors also read the statement on the use of AI tools once. All five
+   authors have supplied an ORCID iD, which goes into the IEEE Author Portal
    and not into the manuscript. Four files
    go to the journal: the article, the supplement, the cover letter, and `Report.pdf` as
    the copy of earlier work that the Computer Society asks for. Build and checks:
@@ -1840,10 +1846,9 @@ still public 2026-07-15 — anonymous clone succeeded).
      assistant, over all branches on that day (`git log --all --format=%B`): Claude Fable 5
      in 131 (2026-07-15 to 07-27), Claude Opus 4.8 in 12 (07-24 to 07-25), Claude Opus 5
      in 34 (07-25 to 09-21), Claude Opus 5.5 in 92 and counting (from 11-14). Commit 09c027b
-     (2026-08-17), the first full draft of the paper, names Claude Opus 5. The drafted
-     contributions rest on the commit authors: the commits of laptop B are Gagandeep
-     Singh's. The work of laptops C and D was committed under a login that names no author,
-     so it is not attributed until the authors say whose it was.
+     (2026-08-17), the first full draft of the paper, names Claude Opus 5. The contributions
+     of K. Joshi, G. Singh, P. Kukreja and S. Alex are the roles that the user gave on
+     2026-12-14.
    - **The audit of 2026-12-03 is finished** (see Completed). PDFs built before commit
      ff2da0d hold wrong values and must not be submitted.
    - **Two decisions for the authors.** (a) Three notebooks showed 13 rows of raw data on
