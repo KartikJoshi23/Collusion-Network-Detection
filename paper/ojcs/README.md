@@ -46,9 +46,8 @@ The first check needs the result files in `eval_outputs/`, which git does not ca
 
 ## Before submission
 
-Text in red marks what only the authors can supply: the contributions of R. Garg,
-P. Kukreja, and S. Alex in the Acknowledgment. The authors should also confirm the two
-contributions drafted from the repository history, and the statement on the use of AI tools.
+Text in red marks what only the authors can supply: the contribution of R. Garg in the
+Acknowledgment. The authors should also read the statement on the use of AI tools once.
 Each author also needs an ORCID iD. It is entered in the IEEE Author Portal and does not
 appear in the manuscript. The biographies and photos are added after acceptance and must fit
 into the 12 pages.
