@@ -46,10 +46,13 @@ The first check needs the result files in `eval_outputs/`, which git does not ca
 
 ## Before submission
 
-No text in red remains. The authors should read the Acknowledgment once: it states their
-contributions and their use of AI tools. Each author also needs an ORCID iD. It is entered in
-the IEEE Author Portal and does not appear in the manuscript. The biographies and photos are
-added after acceptance and must fit into the 12 pages.
+The article is ready to submit. No text in red remains, and the placeholders of IEEE's class
+no longer print: the logo text, the line of dates, the DOI, and the volume. IEEE adds them at
+publication; the preamble leaves them out, and the class file stays unmodified. The authors
+should read the Acknowledgment once: it states their contributions and their use of AI tools.
+Each author also needs an ORCID iD. It is entered in the IEEE Author Portal and does not
+appear in the manuscript. The biographies and photos are added after acceptance and must fit
+into the 12 pages.
 
 Four files go to the journal: the article, the supplement, the cover letter, and
 `Report.pdf` from the top folder of this repository. The last one is the course project
